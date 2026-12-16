@@ -376,6 +376,9 @@ body.editing{background:var(--bg)}
 #editor{background:var(--bg);box-shadow:0 60vh 0 var(--bg)}
 body.editing #toast{top:auto;bottom:calc(var(--kbh,0px) + 120px + env(safe-area-inset-bottom));transform:translate(-50%,10px)}
 body.editing #toast.on{transform:translate(-50%,0)}
+/* ---- UI scale ---- */
+#main,header.top .in,#drawer>*,#sheet>*,.ebar,.sym,.efoot,#toast{zoom:var(--ui,.9)}
+.set .seg{justify-self:end}
 .escroll,.dlist{overscroll-behavior:contain}
 body:has(#sheet.full.on) #toast{top:calc(env(safe-area-inset-top) + 70px)}
 .sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.sw button{width:auto;height:auto;aspect-ratio:1;border-radius:10px}
@@ -409,7 +412,8 @@ function seed(){
   return {works:[w],log:{},last:{w:w.id,e:w.episodes[0].id}};
 }
 function norm(d){
-  d.log=d.log||{};d.settings=Object.assign({daily:1000,epGoal:5000,fs:18,lh:2},d.settings||{});
+  d.log=d.log||{};if(d.settings&&d.settings.ui===undefined&&d.settings.fs===18)d.settings.fs=17;
+  d.settings=Object.assign({daily:1000,epGoal:5000,fs:17,lh:2,ui:0.9},d.settings||{});
   d.works.forEach(w=>{w.color=w.color||COLORS[0];w.status=w.status||'연재 중';w.tags=w.tags||[];w.synopsis=w.synopsis||'';w.chars=w.chars||[];w.notes=w.notes||[];
     w.episodes=w.episodes||[];w.episodes.forEach(e=>{e.memo=e.memo||'';e.after=e.after||'';e.snaps=e.snaps||[]})});
   return d;
@@ -417,7 +421,10 @@ function norm(d){
 function load(){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.works))return norm(d)}}catch(e){}return norm(seed())}
 let db=load(),storageOk=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true}catch(e){storageOk=false}return storageOk}
-function applyType(){const r=document.documentElement.style;r.setProperty('--fs',db.settings.fs+'px');r.setProperty('--lh',db.settings.lh)}
+function applyType(){const r=document.documentElement.style;r.setProperty('--fs',db.settings.fs+'px');r.setProperty('--lh',db.settings.lh);r.setProperty('--ui',db.settings.ui||0.9)}
+const UIS=[[0.82,'작게'],[0.9,'보통'],[1,'크게']];
+const uiSeg=id=>`<div class="seg" id="${id}">${UIS.map(([v,l])=>`<button type="button" data-v="${v}" class="${(db.settings.ui||0.9)==v?'cur':''}">${l}</button>`).join('')}</div>`;
+function bindUi(id){const g=$(id);if(g)g.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;db.settings.ui=+b.dataset.v;save();applyType();[...g.children].forEach(x=>x.classList.toggle('cur',x===b));if(cur)autoSize()}}
 applyType();
 
 let view='home',wid=null,wtab='eps',query='';
@@ -507,6 +514,8 @@ function renderSettings(){
   <div class="sec"><h2>집필 목표</h2></div>
   <div class="set"><span>하루 목표 글자 수</span><input type="number" id="sDaily" min="100" step="100" value="${s.daily}" inputmode="numeric"><small>집필실의 목표 막대와 연속 집필 기록에 쓰여요.</small></div>
   <div class="set"><span>회차 목표 글자 수</span><input type="number" id="sEp" min="500" step="500" value="${s.epGoal}" inputmode="numeric"><small>웹소설 한 회차는 보통 공백 포함 5,000자 안팎이에요.</small></div>
+  <div class="sec"><h2>화면 글자 크기</h2></div>
+  <div class="set"><span>메뉴·목록·버튼 글자</span>${uiSeg('sUi')}<small>원고 본문 크기는 아래에서 따로 조절해요.</small></div>
   <div class="sec"><h2>원고 글자</h2></div>
   <div class="set"><span>글자 크기 <b id="fsV">${s.fs}</b>px</span><input type="range" id="sFs" min="15" max="24" step="1" value="${s.fs}"></div>
   <div class="set"><span>줄 간격 <b id="lhV">${s.lh}</b></span><input type="range" id="sLh" min="1.5" max="2.6" step="0.1" value="${s.lh}"></div>
@@ -535,6 +544,7 @@ function render(anim){
   const bind=(id,k,num,cb)=>{const e=$(id);if(e)e.addEventListener('input',()=>{const v=Number(e.value);if(v>0){db.settings[k]=v;save();cb&&cb(v)}})};
   if(anim)countUp();
   document.querySelectorAll('#drawer .nav,#drawer .btn,#drawer .dlab').forEach((e,i)=>e.style.transitionDelay=$('drawer').classList.contains('on')?'0ms':`${60+i*30}ms`);
+  bindUi('sUi');
   bind('sDaily','daily');bind('sEp','epGoal');
   bind('sFs','fs',1,v=>{$('fsV').textContent=v;applyType()});bind('sLh','lh',1,v=>{$('lhV').textContent=v;applyType()});
 }
@@ -758,9 +768,11 @@ function snapList(){
 function typeForm(){
   const s=db.settings;
   sheet(`<h3>글자 크기 · 줄 간격</h3>
+  <div class="set"><span>화면 글자</span>${uiSeg('tUi')}</div>
   <div class="set"><span>글자 크기 <b id="tF">${s.fs}</b>px</span><input type="range" id="tFs" min="15" max="24" step="1" value="${s.fs}"></div>
   <div class="set"><span>줄 간격 <b id="tL">${s.lh}</b></span><input type="range" id="tLh" min="1.5" max="2.6" step="0.1" value="${s.lh}"></div>
   <div class="row"><button class="btn" data-s="no">완료</button></div>`,()=>{},false);
+  bindUi('tUi');
   $('tFs').oninput=e=>{s.fs=+e.target.value;$('tF').textContent=s.fs;applyType();autoSize();save()};
   $('tLh').oninput=e=>{s.lh=+e.target.value;$('tL').textContent=s.lh;applyType();autoSize();save()};
 }
