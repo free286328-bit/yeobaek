@@ -633,15 +633,62 @@ function countUp(){document.querySelectorAll('[data-count]').forEach(el=>{const 
 /* ---------- sheets ---------- */
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)}
 function closeAll(){$('sheet').classList.remove('on');$('scrim').classList.remove('on')}
-function sheet(html,onOk){
-  const s=$('sheet');s.classList.remove('full');s.innerHTML=html;s.scrollTop=0;
+/* ---------- form drafts: kept while typing, offered again after the app is reopened ---------- */
+const DKEY='yeobaek-draft';let formCtx=null,pendingCtx=null,draftT=null,restoring=false;
+const ctxOf=(k,...a)=>{pendingCtx={k,a}};
+const getDraft=()=>{try{return JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){return null}};
+const clearDraft=()=>{clearTimeout(draftT);try{localStorage.removeItem(DKEY)}catch(e){}};
+function snapDraft(){
+  const sh=$('sheet');if(!formCtx||restoring||!sh.classList.contains('full')||!sh.classList.contains('on'))return;
+  const d={...formCtx,t:Date.now(),title:sh.querySelector('.fhead b')?.textContent||'',f:{},cv:{},seg:{},pick:{},ap:{},open:[]};
+  sh.querySelectorAll('input[id]:not([type=file]),textarea[id]').forEach(e=>{if(!e.dataset.cv)d.f[e.id]=e.value});
+  sh.querySelectorAll('[data-cv]').forEach(e=>d.cv[e.dataset.cv]=e.value);
+  sh.querySelectorAll('.pick[id]').forEach(p=>d.pick[p.id]=[...p.querySelectorAll('button.cur[data-c]')].map(b=>b.dataset.c));
+  sh.querySelectorAll('[id]').forEach(g=>{if(g.classList.contains('pick'))return;const c=g.querySelector(':scope>[data-v].cur');if(c)d.seg[g.id]=c.dataset.v});
+  sh.querySelectorAll('[data-ap]').forEach(g=>{const c=g.querySelector('.cur');if(c)d.ap[g.dataset.ap]=c.dataset.v});
+  sh.querySelectorAll('details.cvd[open]').forEach(x=>d.open.push(x.dataset.id));
+  try{localStorage.setItem(DKEY,JSON.stringify(d))}catch(e){}
+}
+const queueDraft=()=>{clearTimeout(draftT);draftT=setTimeout(snapDraft,250)};
+$('sheet').addEventListener('input',queueDraft);
+$('sheet').addEventListener('click',()=>setTimeout(queueDraft,0));
+addEventListener('pagehide',snapDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)snapDraft()});
+function reopenForm(d){
+  const k=d.k,a=d.a||[];
+  if(k==='plan')planForm(a[0]?S(a[0])||null:null,a[1]||{});
+  else if(k==='char')charForm(a[0]?C(a[0])||null:null);
+  else if(k==='series')seriesForm(a[0]?R(a[0])||null:null);
+  else if(k==='codex')codexForm(a[0]?X(a[0])||null:null,a[1]||null);
+  else if(k==='idea')ideaForm(a[0]?db.ideas.find(i=>i.id===a[0])||null:null,a[1]||null);
+  else if(k==='scard'){const st=S(a[0]),c=C(a[1]);if(st&&c){if(!cur||cur!==st)openStory(st);storyCharForm(st,c)}else return false}
+  else return false;
+  restoring=true;const sh=$('sheet');
+  const click=el=>el&&el.click();
+  Object.entries(d.pick||{}).forEach(([pid,want])=>{const p=$(pid);if(!p)return;p.querySelectorAll('button[data-c]').forEach(b=>{const on=b.classList.contains('cur'),w=want.includes(b.dataset.c);if(on!==w)click(b)})});
+  Object.entries(d.seg||{}).forEach(([gid,v])=>{const g=$(gid);if(!g)return;const b=[...g.children].find(x=>x.dataset&&x.dataset.v===v);if(b&&!b.classList.contains('cur'))click(b)});
+  Object.entries(d.f||{}).forEach(([id,v])=>{const e=$(id);if(e&&e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}});
+  (d.open||[]).forEach(id=>{const x=sh.querySelector(`details.cvd[data-id="${id}"]`);if(x)x.open=true});
+  Object.entries(d.cv||{}).forEach(([key,v])=>{const e=sh.querySelector(`[data-cv="${key}"]`);if(e&&e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}});
+  Object.entries(d.ap||{}).forEach(([id,v])=>{const b=sh.querySelector(`[data-ap="${id}"] [data-v="${v}"]`);if(b&&!b.classList.contains('cur'))click(b)});
+  requestAnimationFrame(()=>sh.querySelectorAll('textarea').forEach(grow));
+  restoring=false;snapDraft();return true;
+}
+function offerDraft(){
+  const d=getDraft();if(!d)return;if(Date.now()-d.t>30*864e5){clearDraft();return}
+  sheet(`<h3>작성하던 내용이 있어요</h3><p>‘${esc(d.title||'입력 창')}’에 적던 내용이 저장돼 있어요. (${fmt(d.t)})</p><div class="row"><button class="btn ghost" data-s="no">버리기</button><button class="btn" data-s="ok">이어서 쓰기</button></div>`,()=>{setTimeout(()=>{if(!reopenForm(d)){clearDraft();toast('이어서 열 수 없는 내용이에요')}},280)});
+}
+function sheet(html,onOk,full){
+  const s=$('sheet'),prevForm=full?null:formCtx;if(!full){formCtx=null}s.classList.remove('full');s.innerHTML=html;s.scrollTop=0;
   s.querySelectorAll('input,textarea').forEach(i=>i.setAttribute('autocomplete','off'));
   requestAnimationFrame(()=>s.querySelectorAll('textarea').forEach(grow));
   s.classList.add('on');$('scrim').classList.add('on');
-  s.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(b.dataset.s==='ok'){if(!onOk||onOk()!==false)closeAll()}else if(b.dataset.s==='no')closeAll()};
+  s.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const was=formCtx;
+    if(b.dataset.s==='ok'){if(!onOk||onOk()!==false){if(was||prevForm)clearDraft();if(formCtx===was)formCtx=null;closeAll()}}
+    else if(b.dataset.s==='no'){if(was)clearDraft();else if(getDraft()&&/작성하던 내용/.test(s.textContent))clearDraft();formCtx=null;closeAll()}};
 }
 function fsheet(title,body,ok,onOk){
-  sheet(`<div class="fhead"><button class="fbtn" data-s="no">취소</button><b>${esc(title)}</b><button class="fbtn fok" data-s="ok">${esc(ok)}</button></div><div class="fbody">${body}</div>`,onOk);$('sheet').classList.add('full');
+  sheet(`<div class="fhead"><button class="fbtn" data-s="no">취소</button><b>${esc(title)}</b><button class="fbtn fok" data-s="ok">${esc(ok)}</button></div><div class="fbody">${body}</div>`,onOk,true);$('sheet').classList.add('full');
+  formCtx=pendingCtx;pendingCtx=null;
 }
 function ask(title,msg,okLabel,onOk){
   sheet(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="btn ghost" data-s="no">취소</button><button class="btn" data-s="ok" style="background:var(--red);color:#fff">${esc(okLabel)}</button></div>`,onOk);
@@ -706,6 +753,7 @@ function cvRead(boxId,sel,tmp,parentFn){
   return out;
 }
 function storyCharForm(s,c){
+  ctxOf('scard',s.id,c.id);
   const p=parentCard(c.id,s.seriesId),e=effCard(s,c.id),tmp={[c.id]:{...e}};
   fsheet(`${c.name}`,`<div id="scv"></div>`,'저장',()=>{
     const o=cvRead('scv',[c.id],tmp,()=>p);s.cv=s.cv||{};if(o[c.id])s.cv[c.id]=o[c.id];else delete s.cv[c.id];save();if(cur===s)fillEditor();if((tmp.__ap||{})[c.id]!=='base')toast('이 원고의 인물 카드를 저장했어요')});
@@ -714,6 +762,7 @@ function storyCharForm(s,c){
 
 /* ---------- story plan ---------- */
 function planForm(s,preset={}){
+  ctxOf('plan',s?s.id:null,preset);
   const isNew=!s,sel=(s?s.charIds:(preset.charIds||[])).slice();let pov=s?s.pov:'',frame=s?s.frame:(db.settings.lastFrame||'goal');
   const fv={want:s?.want||'',block:s?.block||'',change:s?.change||'',turn:s?.turn||''};
   const scenes=s?s.scenes.slice():(preset.scene?[preset.scene]:[]);
@@ -756,6 +805,7 @@ function planForm(s,preset={}){
 
 /* ---------- series ---------- */
 function seriesForm(r){
+  ctxOf('series',r?r.id:null);
   const sel=r?r.charIds.slice():[];
   fsheet(r?'작품 기획':'새 연재 작품',`
   <label for="rT">작품 제목</label><input id="rT" value="${esc(r?.title||'')}" placeholder="예: 비가 그친 도시">
@@ -788,6 +838,7 @@ function epMenu(s){
 
 /* ---------- codex ---------- */
 function codexForm(x,preSer){
+  ctxOf('codex',x?x.id:null,preSer||null);
   let cat=x?x.cat:(cxCat!=='all'?cxCat:'장소'),ser=x?(x.seriesId||''):(preSer||'');
   fsheet(x?'설정 고치기':'새 설정',`
   <div class="lab2"><b>분류</b></div><div class="seg" id="xCat">${CATS.map(k=>`<button type="button" data-v="${k}" class="${cat===k?'cur':''}">${k}</button>`).join('')}</div>
@@ -807,6 +858,7 @@ function codexForm(x,preSer){
 
 /* ---------- characters ---------- */
 function charForm(c){
+  ctxOf('char',c?c.id:null);
   let color=c?c.color:COLORS[db.chars.length%COLORS.length];
   fsheet(c?'인물 카드 고치기':'새 인물',`
   <label for="cN">이름</label><input id="cN" value="${esc(c?.name||'')}" placeholder="예: 서윤">
@@ -828,6 +880,7 @@ function charForm(c){
 
 /* ---------- scene drawer ---------- */
 function ideaForm(x,preChar){
+  ctxOf('idea',x?x.id:null,preChar||null);
   const sel=x?x.charIds.slice():(preChar?[preChar]:[]);
   fsheet(x?'아이디어 고치기':'아이디어',`
   <label for="iT">장면, 대사, 소재</label><textarea id="iT" style="min-height:120px" placeholder="예: 비 오는 날 옥상에서 둘이 싸우는 장면">${esc(x?.text||'')}</textarea>
@@ -1174,6 +1227,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;
   else if(cur)closeEditor()});
 
 fitViewport();render(true);
+setTimeout(offerDraft,700);
 if(migrated)setTimeout(()=>toast('새 구조로 옮겼어요. 예전 회차는 ‘작품’에 있어요'),600);
 }
 </script>
