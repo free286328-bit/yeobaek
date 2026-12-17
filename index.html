@@ -126,6 +126,9 @@ details.g .gb p{margin:0 0 8px}details.g .gb b{color:var(--acc);font-weight:500}
 .sr-card span{font-size:12.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ep-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .ep-row .card{margin-bottom:12px}.ep-row .icon{margin-bottom:12px}
+.cvb{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#ffffff04}
+.cvb textarea{min-height:60px!important;margin-top:8px;font-size:15px!important}
+.cvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cvh .av{width:28px;height:28px;font-size:12px}.cvh b{font-weight:500;font-size:14.5px}.cvh .core{font-size:12px;color:var(--faint);flex-basis:100%}
 .ep-no{font:500 17px "Cormorant Garamond","Noto Serif KR",serif;color:var(--acc);width:2.4em;text-align:center;margin-bottom:12px}
 </style>
 
@@ -341,9 +344,9 @@ function norm(d){
   d.v=2;d.chars=d.chars||[];d.stories=d.stories||[];d.series=d.series||[];d.ideas=d.ideas||[];d.log=d.log||{};
   d.settings=Object.assign({daily:500,fs:17,lh:2,ui:0.9,planOpen:true},d.settings||{});
   d.chars.forEach((c,i)=>{c.color=c.color||COLORS[i%COLORS.length];['line','who','likes','fears','inner','voice','memo'].forEach(k=>c[k]=c[k]||'')});
-  d.stories.forEach(s=>{s.charIds=s.charIds||[];s.scenes=s.scenes||[];s.checks=s.checks||{};s.snaps=s.snaps||[];['title','want','block','change','pov','body','memo'].forEach(k=>s[k]=s[k]||'');s.status=ST[s.status]?s.status:'draft'});
+  d.stories.forEach(s=>{s.charIds=s.charIds||[];s.scenes=s.scenes||[];s.checks=s.checks||{};s.snaps=s.snaps||[];['title','want','block','change','pov','body','memo'].forEach(k=>s[k]=s[k]||'');s.status=ST[s.status]?s.status:'draft';s.cv=s.cv||{}});
   d.ideas.forEach(x=>{x.charIds=x.charIds||[];x.text=x.text||''});
-  d.series.forEach(r=>{r.charIds=r.charIds||[];['title','line','goal','wall','end','memo'].forEach(k=>r[k]=r[k]||'')});
+  d.series.forEach(r=>{r.charIds=r.charIds||[];r.cv=r.cv||{};['title','line','goal','wall','end','memo'].forEach(k=>r[k]=r[k]||'')});
   d.stories.forEach(s=>{if(s.seriesId&&!d.series.some(r=>r.id===s.seriesId))s.seriesId=null});
   return d;
 }
@@ -357,6 +360,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true}
 save();
 const S=id=>db.stories.find(s=>s.id===id),C=id=>db.chars.find(c=>c.id===id),R=id=>db.series.find(r=>r.id===id);
 const eps=r=>db.stories.filter(s=>s.seriesId===r.id).sort((a,b)=>(a.order||0)-(b.order||0));
+const cvOf=(s,id)=>{const own=(s.cv||{})[id]||{},r=s.seriesId&&R(s.seriesId),sv=r?(r.cv||{})[id]||{}:{};return {set:own.set||sv.set||'',diff:own.diff||sv.diff||''}};
+const cvLine=v=>[v.set,v.diff].filter(Boolean).join(' / ');
 const epNo=s=>{const r=s.seriesId&&R(s.seriesId);return r?eps(r).indexOf(s)+1:0};
 const names=ids=>ids.map(C).filter(Boolean).map(c=>c.name).join(', ');
 const avH=(c,cls='')=>`<span class="av ${cls}" style="background:${esc(c.color)}">${esc((c.name||'?').slice(0,1))}</span>`;
@@ -428,7 +433,7 @@ function renderChars(){
   ${db.chars.length?`<div class="ch-grid">${db.chars.map(c=>`<button class="ch-card" data-act="openChar" data-c="${c.id}">${avH(c)}<b>${esc(c.name)}</b><p>${esc(c.line||'한 줄 소개가 비어 있어요')}</p><small>이야기 ${db.stories.filter(s=>s.charIds.includes(c.id)).length}편${c.sample?' · 연습 예시':''}</small></button>`).join('')}</div>`
    :'<div class="empty">아직 인물이 없어요.<br>좋아하는 인물을 한 명 만들어 보세요. 직접 만든 인물이어도, 다른 작품의 인물이어도 괜찮아요.</div>'}`;
 }
-const CF=[['who','어떤 사람인가요?','성격, 나이, 하는 일, 습관'],['likes','좋아하는 것',''],['fears','두려워하는 것','약점이나 모순이 있어야 사람처럼 느껴져요'],['inner','겉모습과 속마음','겉으로 보이는 모습과 속마음이 다른 부분'],['voice','말투 · 자주 하는 말','대사가 이 인물만 할 수 있는 말이 되게 해 줘요'],['memo','메모','관계, 과거, 그 밖에 기억할 것']];
+const CF=[['who','변하지 않는 핵심','어떤 이야기에 가도 이 인물이라고 느껴지는 본성과 가치관'],['likes','좋아하는 것',''],['fears','두려워하는 것','약점이나 모순이 있어야 사람처럼 느껴져요'],['inner','겉모습과 속마음','겉으로 보이는 모습과 속마음이 다른 부분'],['voice','말투 · 자주 하는 말','대사가 이 인물만 할 수 있는 말이 되게 해 줘요'],['memo','메모','관계, 과거, 그 밖에 기억할 것']];
 function renderChar(){
   const c=C(cid);if(!c){view='chars';return renderChars()}
   const st=recent(db.stories.filter(s=>s.charIds.includes(c.id))),ids=db.ideas.filter(x=>x.charIds.includes(c.id)&&!x.used);
@@ -436,6 +441,7 @@ function renderChar(){
   <div class="ch-head">${avH(c)}<div><h1>${esc(c.name)}</h1><div class="sub">${esc(c.line||'')}</div></div></div>
   <div class="row"><button class="btn" data-act="newStory" data-c="${c.id}">＋ ${esc(c.name)}의 새 이야기</button><button class="btn ghost" data-act="editChar" data-c="${c.id}">인물 카드 고치기</button></div>
   <div class="facts">${CF.map(([k,l,h])=>c[k]?`<div class="fact"><small>${l}</small><div>${esc(c[k])}</div></div>`:`<div class="fact q"><small>${l}</small><div>${h||'비어 있어요'} — ‘인물 카드 고치기’에서 채워 보세요</div></div>`).join('')}</div>
+  ${(()=>{const vs=st.map(x=>({x,v:cvOf(x,c.id)})).filter(o=>o.v.set||o.v.diff);return vs.length?`<div class="sec"><h2>이야기마다 다른 ${esc(c.name)}</h2></div>${vs.map(o=>`<div class="fact"><small>${esc(o.x.title||'제목 없는 이야기')}</small><div>${esc(o.v.set)}${o.v.diff?`<br><span style="color:var(--mute)">달라진 모습 · ${esc(o.v.diff)}</span>`:''}</div></div>`).join('')}`:''})()}
   <div class="sec"><h2>${esc(c.name)}의 이야기 ${st.length}</h2></div>
   ${st.length?st.map(storyCard).join(''):'<div class="empty">아직 이 인물의 이야기가 없어요.</div>'}
   ${ids.length?`<div class="sec"><h2>이 인물로 쓰고 싶은 장면</h2></div>${ids.map(ideaCard).join('')}`:''}`;
@@ -456,6 +462,7 @@ function renderGuide(){
   <div class="box"><h3>처음엔 이 네 줄만</h3>새 이야기를 시작할 때 이것만 정하고 쓰세요. 나머지는 고쳐 쓸 때 봐요.<ol><li><b style="font-weight:500">인물</b> — 누구의 이야기인가</li><li><b style="font-weight:500">원하는 것</b> — 이번 편에서 무엇을 원하나</li><li><b style="font-weight:500">막는 것</b> — 무엇이 방해하나</li><li><b style="font-weight:500">결말</b> — 끝에 무엇이 달라지나</li></ol></div>
   <div style="margin-top:18px">${GUIDE.map((g,i)=>`<details class="g"${i<1?' open':''}><summary><em>${i+1}</em>${g.k}<span>⌄</span></summary><div class="gb"><p>${esc(g.d)}</p><p><b>스스로 물어보기</b> · ${esc(g.q)}</p><p><b>자주 하는 실수</b> · ${esc(g.m)}</p></div></details>`).join('')}</div>
   <div class="box"><h3>어휘가 막힐 때</h3>딱 맞는 말이 안 떠오르면 <b style="color:var(--acc);font-weight:500">[ ]</b> 버튼을 눌러 원하는 느낌만 적고 넘어가세요. 예: 그녀는 [차갑고 무심한 느낌으로] 대답했다.<br>나중에 ⋯ → ‘Claude에게 피드백 받기’로 복사해서 보여 주면, 그 자리에 쓸 표현을 골라 볼 수 있어요.</div>
+  <div class="box"><h3>한 인물을 여러 이야기에 데려갈 때</h3>직업, 나이, 사는 곳, 주변 사람은 이야기마다 바꿔도 돼요. 환경이 바뀌면 겉으로 드러나는 모습도 자연스럽게 달라져요.<br>대신 <b style="color:var(--acc);font-weight:500">핵심</b> 하나는 지켜 주세요. 무엇을 가장 두려워하는지, 무엇을 지키려 하는지, 말버릇 같은 것들이요. 그게 남아 있어야 어느 이야기에서든 “아, 이 인물이다” 하고 알아볼 수 있어요.<br>핵심까지 바꾸고 싶어지면, 그건 새 인물을 만드는 게 더 자연스러울 수 있어요.</div>
   <div class="box"><h3>시리즈로 길게 쓰고 싶을 때</h3><ol><li><b style="font-weight:500">큰 계획은 대충</b> — 시리즈 전체에서 원하는 것, 가장 큰 벽, 생각해 둔 결말 정도만. 결말은 몰라도 돼요.</li><li><b style="font-weight:500">각 편은 짧은 이야기처럼</b> — 편마다 네 줄 계획을 세우고, 그 편 안에서 무언가 하나는 달라지게 해요.</li><li><b style="font-weight:500">편과 편은 "그래서, 그런데"로</b> — 지난 편 끝의 변화가 다음 편의 시작이 되게 해요.</li><li><b style="font-weight:500">잊으면 안 되는 건 메모에</b> — 설정, 떡밥, 인물 관계는 시리즈 메모와 인물 카드에 적어 둬요.</li><li><b style="font-weight:500">완벽하게 정하고 시작하지 않기</b> — 몇 편 써 보다가 큰 계획을 고쳐도 괜찮아요.</li></ol></div>
   <div class="box"><h3>쓰는 순서</h3><ol><li>네 줄 계획 세우기 (구상)</li><li>쉬운 말로 멈추지 말고 끝까지 쓰기 (초고)</li><li>‘고쳐 쓰기 점검’으로 흐름과 장면 먼저, 문장과 어휘는 그다음 (고쳐 쓰기)</li><li>다 고쳤으면 완성</li></ol></div>`;
 }
@@ -531,13 +538,28 @@ function copyText(t,msg){
     setTimeout(()=>{const c=$('cpT');c&&c.select()},260)});
 }
 const pickH=(sel,id)=>`<div class="pick" id="${id}">${db.chars.map(c=>`<button type="button" data-c="${c.id}" class="${sel.includes(c.id)?'cur':''}">${avH(c)}${esc(c.name)}</button>`).join('')}<button type="button" class="add" data-add="1">＋ 새 인물</button></div>`;
-function bindPick(id,sel){
+function bindPick(id,sel,onChange){
   const p=$(id);if(!p)return;
   p.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.add){const box=document.createElement('div');box.className='row';box.style.marginTop='10px';box.innerHTML='<input id="npName" placeholder="인물 이름" style="flex:1"><button type="button" class="btn ghost" id="npOk">추가</button>';p.after(box);b.remove();const inp=$('npName');inp.focus();
       $('npOk').onclick=()=>{const v=inp.value.trim();if(!v){inp.focus();return}const c={id:uid(),name:v,color:COLORS[db.chars.length%COLORS.length],line:'',who:'',likes:'',fears:'',inner:'',voice:'',memo:'',created:Date.now(),updated:Date.now()};db.chars.push(c);save();sel.push(c.id);
-        const nb=document.createElement('button');nb.type='button';nb.dataset.c=c.id;nb.className='cur';nb.innerHTML=avH(c)+esc(c.name);p.appendChild(nb);box.remove();toast(`${v}을(를) 인물에 추가했어요`)};return}
-    const k=b.dataset.c,i=sel.indexOf(k);if(i<0)sel.push(k);else sel.splice(i,1);b.classList.toggle('cur',i<0)};
+        const nb=document.createElement('button');nb.type='button';nb.dataset.c=c.id;nb.className='cur';nb.innerHTML=avH(c)+esc(c.name);p.appendChild(nb);box.remove();toast(`${v}을(를) 인물에 추가했어요`);onChange&&onChange()};return}
+    const k=b.dataset.c,i=sel.indexOf(k);if(i<0)sel.push(k);else sel.splice(i,1);b.classList.toggle('cur',i<0);onChange&&onChange()};
+}
+
+/* ---------- per-story character version ---------- */
+function cvBox(boxId,sel,tmp,fallback){
+  const el=$(boxId);if(!el)return;
+  [...el.querySelectorAll('[data-cv]')].forEach(t=>{const [id,k]=t.dataset.cv.split('|');tmp[id]=tmp[id]||{};tmp[id][k]=t.value});
+  const cs=sel.map(C).filter(Boolean);
+  el.innerHTML=cs.length?`<div class="lab2"><b>이번 이야기 속 인물</b>직업, 나이, 환경이 이야기마다 달라도 괜찮아요. 바뀌는 것만 적고, 핵심은 인물 카드를 따라가요.</div>${cs.map(c=>{const v=tmp[c.id]||{},f=fallback?fallback(c.id):{};return `<div class="cvb"><div class="cvh">${avH(c)}<b>${esc(c.name)}</b><span class="core">핵심 · ${esc(c.who||c.line||'인물 카드가 비어 있어요')}</span></div>
+    <textarea data-cv="${c.id}|set" placeholder="${esc(f.set?'시리즈 설정: '+f.set:'이번엔 어떤 설정? 예: 바닷가 마을의 고등학생, 할머니와 둘이 산다')}">${esc(v.set||'')}</textarea>
+    <textarea data-cv="${c.id}|diff" placeholder="${esc(f.diff?'시리즈 설정: '+f.diff:'그 환경 때문에 달라 보이는 모습 예: 여기선 겁이 많은 대신 눈치가 빠르다')}">${esc(v.diff||'')}</textarea></div>`}).join('')}`:'';
+  requestAnimationFrame(()=>el.querySelectorAll('textarea').forEach(grow));
+}
+function cvRead(boxId,sel,tmp){
+  const el=$(boxId);if(el)el.querySelectorAll('[data-cv]').forEach(t=>{const [id,k]=t.dataset.cv.split('|');tmp[id]=tmp[id]||{};tmp[id][k]=t.value.trim()});
+  const out={};sel.forEach(id=>{const v=tmp[id];if(v&&(v.set||v.diff))out[id]={set:v.set||'',diff:v.diff||''}});return out;
 }
 
 /* ---------- story plan ---------- */
@@ -550,7 +572,7 @@ function planForm(s,preset={}){
   fsheet(isNew?(sr?`${sr.title} ${eps(sr).length+1}편`:'새 이야기'):'계획 고치기',`
   ${sr?`<div class="box" style="margin-top:16px;font-size:13px"><b style="color:var(--acc);font-weight:500">시리즈 큰 계획</b><br>원하는 것: ${esc(sr.goal||'미정')}<br>가장 큰 벽: ${esc(sr.wall||'미정')}${prev&&isNew?`<br><br><b style="color:var(--acc);font-weight:500">지난 편의 끝</b><br>${esc(prev.change||prev.title||'적어 둔 것이 없어요')}`:''}</div>`:''}
   <p class="note" style="margin-top:14px">네 줄을 다 채우지 못해도 괜찮아요. 쓰다 보면 보이기도 해요.</p>
-  <div class="lab2"><b>1. 누구의 이야기인가요?</b>여러 명을 골라도 돼요</div>${pickH(sel,'pPick')}
+  <div class="lab2"><b>1. 누구의 이야기인가요?</b>여러 명을 골라도 돼요</div>${pickH(sel,'pPick')}<div id="pCv"></div>
   <label for="pW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">2. 이번 편에서 원하는 것</b>거창하지 않아도 돼요. 왜 원하는지도 생각해 보세요.</label><textarea id="pW" placeholder="예: 오늘만은 친구에게 먼저 사과하고 싶다">${esc(s?.want||'')}</textarea>
   <label for="pB"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">3. 그걸 막는 것</b>다른 사람, 상황, 아니면 인물 자신의 두려움이나 망설임</label><textarea id="pB" placeholder="예: 먼저 말을 꺼내면 지는 것 같아서 자존심이 상한다">${esc(s?.block||'')}</textarea>
   <label for="pC"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">4. 끝에 달라지는 것</b>원하는 걸 얻든 못 얻든, 처음과 무엇이 달라지나요? 아직 모르면 비워 두세요.</label><textarea id="pC" placeholder="예: 사과는 못 했지만, 친구가 먼저 웃어 줬다">${esc(s?.change||'')}</textarea>
@@ -561,14 +583,15 @@ function planForm(s,preset={}){
   ${db.series.length?`<div class="lab2"><b>시리즈</b>시리즈의 한 편이면 골라 주세요</div><div class="seg" id="pSer"><button type="button" data-v="" class="${ser?'':'cur'}">따로 한 편</button>${db.series.map(r=>`<button type="button" data-v="${r.id}" class="${ser===r.id?'cur':''}">${esc(r.title)}</button>`).join('')}</div>`:''}
   <label for="pM">메모 (나만 보기)</label><textarea id="pM" placeholder="떠오르는 대사, 꼭 넣을 것, 참고할 것">${esc(s?.memo||'')}</textarea>
   `,isNew?'쓰기 시작':'저장',()=>{
-    const d={charIds:sel,want:$('pW').value.trim(),block:$('pB').value.trim(),change:$('pC').value.trim(),pov,title:$('pT').value.trim(),memo:$('pM').value.trim(),updated:Date.now()};
+    const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp),want:$('pW').value.trim(),block:$('pB').value.trim(),change:$('pC').value.trim(),pov,title:$('pT').value.trim(),memo:$('pM').value.trim(),updated:Date.now()};
     const nextOrder=id=>{const r=R(id);return r?Math.max(0,...eps(r).map(x=>x.order||0))+1:0};
     if(s){if((s.seriesId||'')!==ser){s.seriesId=ser||null;s.order=ser?nextOrder(ser):0}Object.assign(s,d);save();if(cur&&cur===s)fillEditor();else render();toast('계획을 저장했어요');return}
     const ns=Object.assign({id:uid(),status:'idea',body:'',scenes,checks:{},snaps:[],created:Date.now(),seriesId:ser||null,order:ser?nextOrder(ser):0},d);
     db.stories.push(ns);if(preset.ideaId){const x=db.ideas.find(i=>i.id===preset.ideaId);if(x)x.used=true}
     save();setTimeout(()=>openStory(ns),280);
   });
-  bindPick('pPick',sel);
+  const cvTmp=JSON.parse(JSON.stringify(s?s.cv||{}:{})),fb=id=>{const r=ser&&R(ser);return r?(r.cv||{})[id]||{}:{}};
+  bindPick('pPick',sel,()=>cvBox('pCv',sel,cvTmp,fb));cvBox('pCv',sel,cvTmp,fb);
   $('pPov').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;pov=b.dataset.v;[...$('pPov').children].forEach(x=>x.classList.toggle('cur',x===b))};
   const ps=$('pSer');if(ps)ps.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ser=b.dataset.v;[...ps.children].forEach(x=>x.classList.toggle('cur',x===b))};
 }
@@ -580,18 +603,19 @@ function seriesForm(r){
   <p class="note" style="margin-top:14px">시리즈는 짧은 이야기 여러 편이 이어진 거예요. 큰 계획은 대충 잡고, 각 편은 지금처럼 네 줄 계획으로 써요.</p>
   <label for="rT">시리즈 제목</label><input id="rT" value="${esc(r?.title||'')}" placeholder="예: 비가 그친 도시">
   <label for="rL">한 줄 소개</label><input id="rL" value="${esc(r?.line||'')}" placeholder="예: 사라진 언니의 편지를 따라가는 이야기">
-  <div class="lab2"><b>주인공</b>편마다 새로 고르지 않아도 기본으로 들어가요</div>${pickH(sel,'rPick')}
+  <div class="lab2"><b>주인공</b>편마다 새로 고르지 않아도 기본으로 들어가요</div>${pickH(sel,'rPick')}<div id="rCv"></div>
   <label for="rG"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">시리즈 전체에서 원하는 것</b>각 편의 ‘원하는 것’보다 큰, 끝까지 가는 목표</label><textarea id="rG" placeholder="예: 언니가 왜 사라졌는지 알아내고 싶다">${esc(r?.goal||'')}</textarea>
   <label for="rW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">가장 큰 벽</b>시리즈 내내 주인공을 막는 것</label><textarea id="rW" placeholder="예: 진실을 알면 가족이 무너질까 봐 두렵다">${esc(r?.wall||'')}</textarea>
   <label for="rE"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">생각해 둔 결말</b>몰라도 괜찮아요. 쓰다가 바뀌어도 돼요.</label><textarea id="rE" placeholder="예: 언니를 찾지는 못하지만, 언니를 놓아줄 수 있게 된다">${esc(r?.end||'')}</textarea>
   <label for="rM">설정 · 떡밥 메모</label><textarea id="rM" placeholder="세계관, 장소, 나중에 풀 비밀, 인물 관계처럼 편이 길어져도 잊으면 안 되는 것">${esc(r?.memo||'')}</textarea>
   ${r?'<div class="row" style="margin-top:30px;justify-content:flex-start"><button type="button" class="btn danger" id="rDel">시리즈 삭제</button></div>':''}`,r?'저장':'만들기',()=>{
     const t=$('rT').value.trim();if(!t){toast('시리즈 제목을 적어 주세요');$('rT').focus();return false}
-    const d={title:t,line:$('rL').value.trim(),charIds:sel,goal:$('rG').value.trim(),wall:$('rW').value.trim(),end:$('rE').value.trim(),memo:$('rM').value.trim(),updated:Date.now()};
+    const d={title:t,line:$('rL').value.trim(),charIds:sel,cv:cvRead('rCv',sel,cvT),goal:$('rG').value.trim(),wall:$('rW').value.trim(),end:$('rE').value.trim(),memo:$('rM').value.trim(),updated:Date.now()};
     if(r){Object.assign(r,d);save();render();return}
     const nr=Object.assign({id:uid(),created:Date.now()},d);db.series.push(nr);save();setTimeout(()=>go('series',nr.id),0);
   });
-  bindPick('rPick',sel);
+  const cvT=JSON.parse(JSON.stringify(r?r.cv||{}:{}));
+  bindPick('rPick',sel,()=>cvBox('rCv',sel,cvT));cvBox('rCv',sel,cvT);
   const del=$('rDel');if(del)del.onclick=()=>ask('시리즈를 삭제할까요?',`‘${r.title}’의 큰 계획이 지워져요. ${eps(r).length}편의 이야기는 지워지지 않고 ‘따로 한 편’으로 남아요.`,'삭제',()=>{eps(r).forEach(x=>x.seriesId=null);db.series=db.series.filter(x=>x!==r);save();setTimeout(()=>go('stories'),0)});
 }
 function epMenu(s){
@@ -609,7 +633,8 @@ function charForm(c){
   let color=c?c.color:COLORS[db.chars.length%COLORS.length];
   fsheet(c?'인물 카드 고치기':'새 인물',`
   <label for="cN">이름</label><input id="cN" value="${esc(c?.name||'')}" placeholder="예: 서윤">
-  <label for="cL">한 줄 소개</label><input id="cL" value="${esc(c?.line||'')}" placeholder="예: 겁 많은 고3, 그림을 그린다">
+  <label for="cL">한 줄 소개</label><input id="cL" value="${esc(c?.line||'')}" placeholder="예: 겁이 많지만 한번 정하면 끝까지 가는 사람">
+  <p class="note">직업, 나이, 사는 곳 같은 설정은 이야기마다 달라도 돼요. 그건 각 이야기의 계획에 따로 적고, 여기엔 <b style="color:var(--acc);font-weight:500">어디에 데려다 놓아도 변하지 않는 핵심</b>을 적어요.</p>
   ${CF.map(([k,l,h])=>`<label for="c_${k}">${l}${h?` · ${h}`:''}</label><textarea id="c_${k}">${esc(c?.[k]||'')}</textarea>`).join('')}
   <label>색</label><div class="sw" id="cSw">${COLORS.map(x=>`<button type="button" data-v="${x}" style="background:${x}" class="${x===color?'cur':''}" aria-label="색 ${x}"></button>`).join('')}</div>
   ${c?'<div class="row" style="margin-top:30px;justify-content:flex-start"><button type="button" class="btn danger" id="cDel">인물 삭제</button></div>':''}
@@ -720,7 +745,7 @@ function fillEditor(){
   const head=s.want?`원하는 것 · ${s.want}`:'네 줄 계획을 세워 보세요';
   $('plan').className='plan'+(db.settings.planOpen?' open':'');
   $('plan').innerHTML=`<button class="ph" data-act="planToggle"><b>계획</b><span>${esc(head)}</span><i>⌄</i></button><div class="pb">
-   ${L('인물',cs.map(c=>c.name+(c.line?` — ${c.line}`:'')).join('\n'))}${L('원하는 것',s.want)}${L('막는 것',s.block)}${L('달라지는 것',s.change)}${L('시점',s.pov?POV[s.pov]:'')}
+   ${L('인물',cs.map(c=>{const v=cvLine(cvOf(s,c.id));return c.name+(v?` — 이번엔: ${v}`:(c.line?` — ${c.line}`:''))}).join('\n'))}${L('원하는 것',s.want)}${L('막는 것',s.block)}${L('달라지는 것',s.change)}${L('시점',s.pov?POV[s.pov]:'')}
    ${s.scenes.length?L('넣을 장면',s.scenes.map(x=>'· '+x).join('\n')):''}${s.memo?L('메모',s.memo):''}
    <div class="pe"><button data-act="editPlan">계획 고치기</button></div></div>`;
   const H={idea:'계획이 섰으면 바로 써 보세요. 쓰기 시작하면 초고 단계로 바뀌어요.',draft:'초고 단계예요. 고치지 말고 끝까지 가세요. 막히는 말은 [ ]로 표시하고 넘어가요.',revise:'고쳐 쓰기 단계예요. ⋯ → ‘고쳐 쓰기 점검’에서 흐름과 장면부터 보세요.',done:''};
@@ -807,7 +832,7 @@ ${prev?`지난 편의 끝: ${prev.change||prev.title||'미정'}
 
 ${serTxt}
 ■ 계획
-인물: ${cs.map(c=>c.name+(c.line?` (${c.line})`:'')).join(', ')||'미정'}
+인물: ${cs.map(c=>{const v=cvLine(cvOf(s,c.id));return `${c.name}${c.who||c.line?` (핵심: ${c.who||c.line})`:''}${v?` — 이번 이야기 설정: ${v}`:''}`}).join(' / ')||'미정'}
 원하는 것: ${s.want||'미정'}
 막는 것: ${s.block||'미정'}
 끝에 달라지는 것: ${s.change||'미정'}
@@ -843,7 +868,7 @@ function tools(){
 }
 function castSheet(){
   const cs=cur.charIds.map(C).filter(Boolean);
-  sheet(`<h3>인물 카드</h3>${cs.length?cs.map(c=>`<div style="display:flex;gap:12px;align-items:center;margin:16px 0 4px">${avH(c)}<div><b style="font-weight:500">${esc(c.name)}</b><div class="sub">${esc(c.line)}</div></div></div>${CF.filter(([k])=>c[k]).map(([k,l])=>`<div class="pl"><small>${l}</small><div>${esc(c[k])}</div></div>`).join('')}`).join(''):'<p>이 이야기에 정한 인물이 없어요. ‘계획 고치기’에서 고를 수 있어요.</p>'}
+  sheet(`<h3>인물 카드</h3>${cs.length?cs.map(c=>{const v=cvOf(cur,c.id);return `<div style="display:flex;gap:12px;align-items:center;margin:16px 0 4px">${avH(c)}<div><b style="font-weight:500">${esc(c.name)}</b><div class="sub">${esc(c.line)}</div></div></div>${v.set||v.diff?`<div class="box" style="margin:8px 0;padding:12px 14px;font-size:13px"><b style="color:var(--acc);font-weight:500">이번 이야기에서</b><br>${esc(v.set)}${v.diff?`<br>${esc(v.diff)}`:''}</div>`:''}${CF.filter(([k])=>c[k]).map(([k,l])=>`<div class="pl"><small>${l}</small><div>${esc(c[k])}</div></div>`).join('')}`}).join(''):'<p>이 이야기에 정한 인물이 없어요. ‘계획 고치기’에서 고를 수 있어요.</p>'}
   <div class="row"><button class="btn ghost" data-s="no">닫기</button></div>`);
 }
 function pullIdea(){
