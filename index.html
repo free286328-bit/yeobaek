@@ -126,6 +126,10 @@ details.g .gb p{margin:0 0 8px}details.g .gb b{color:var(--acc);font-weight:500}
 .sr-card span{font-size:12.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ep-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .ep-row .card{margin-bottom:12px}.ep-row .icon{margin-bottom:12px}
+.frs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.frs button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:#ffffff05;padding:8px 12px;text-align:left;color:var(--mute);font-size:13.5px}
+.frs button b{font-weight:500}
+.frs button.cur{border-color:var(--acc);color:var(--ink);background:#cdb88a12;box-shadow:inset 0 1px 0 #ffffff0a}
 .cvd{border:1px solid var(--line);border-radius:16px;margin-top:10px;background:linear-gradient(180deg,#1d1d1c,#171716);box-shadow:inset 0 1px 0 #ffffff0a;overflow:hidden}
 .cvd summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer}
 .cvd summary::-webkit-details-marker{display:none}
@@ -178,7 +182,7 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
 .plan.open .ph i{transform:rotate(180deg)}
 .plan .pb{display:none;padding:0 14px 12px}
 .plan.open .pb{display:block}
-.pl{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid #ffffff0d;font-size:13px;line-height:1.7}
+.pl{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid #ffffff0d;font-size:13px;line-height:1.7}
 .pl small{color:var(--faint);font-size:12px}
 .pl div{white-space:pre-line}.pl .no{color:var(--faint)}
 .plan .pe{display:flex;justify-content:flex-end;padding-top:6px}
@@ -319,17 +323,28 @@ const GUIDE=[
  {k:'대화',d:'인물이 주고받는 말. 성격을 보여 주는 가장 좋은 도구예요.',q:'이 대사는 이 인물만 할 수 있는 말인가요?',m:'모든 인물의 말투가 같은 것, 서로 아는 사실을 설명하듯 말하는 것("너도 알다시피…").'},
  {k:'보여 주기',d:'"그는 긴장했다" 대신 "그는 같은 문장을 세 번째 읽고 있었다"처럼 독자가 느끼게 쓰기.',q:'감정을 이름으로 말해 버린 곳이 있나요?',m:'감정을 전부 이름으로 말하는 것. 다만 중요한 순간에만 보여 줘도 충분해요.'}
 ];
-const CHECKS=[
- ['want','인물이 이번 편에서 원하는 것이 글에 드러나나요?','원하는 것'],
- ['block','원하는 것이 너무 쉽게 이뤄지지 않나요?','갈등'],
- ['change','끝에 처음과 달라진 것이 있나요?','구성'],
- ['link','장면들이 "그리고"가 아니라 "그래서, 그런데"로 이어지나요?','구성'],
+const FR={
+ goal:{n:'원하는 것과 갈등',d:'인물이 무언가를 원하고, 무언가가 막아서는 이야기. 처음 쓸 때 이야기가 가장 잘 굴러가는 틀이에요.',f:[['want','이번 편에서 원하는 것','거창하지 않아도 돼요. 왜 원하는지도 생각해 보세요.','예: 오늘만은 친구에게 먼저 사과하고 싶다'],['block','그걸 막는 것','다른 사람, 상황, 아니면 인물 자신의 두려움이나 망설임','예: 먼저 말을 꺼내면 지는 것 같아서 자존심이 상한다'],['change','끝에 달라지는 것','원하는 걸 얻든 못 얻든, 처음과 무엇이 달라지나요? 아직 모르면 비워 두세요.','예: 사과는 못 했지만, 친구가 먼저 웃어 줬다']]},
+ mood:{n:'일상 · 분위기',d:'큰 사건 없이 한 순간이나 감정을 그리는 이야기. 갈등 대신 분위기와 작은 마음의 움직임이 중심이에요.',f:[['want','보여 주고 싶은 순간','어떤 장면을 독자에게 보여 주고 싶나요?','예: 퇴근길 버스에서 졸다가 종점까지 가 버린 밤'],['block','그 순간의 분위기 · 감정','소리, 빛, 냄새처럼 감각으로 떠올려 보세요','예: 피곤한데 이상하게 마음이 편하다. 창밖으로 가로등이 하나씩 지나간다'],['change','끝에 남는 것','작은 깨달음, 여운, 혹은 아무 일도 없었다는 안도','예: 내일도 이 버스를 타고 싶어진다']]},
+ ksj:{n:'기승전결',d:'갈등 대신 뜻밖의 전환으로 끌고 가는 이야기. 싸움이 없어도 ‘전’에서 시선이 한 번 바뀌어요.',f:[['want','기 · 시작','인물과 평범한 상황','예: 매일 같은 시간에 고양이 밥을 주는 서윤'],['block','승 · 이어짐','그 상황이 조금씩 이어지거나 쌓여요','예: 어느 날부터 밥그릇 옆에 작은 도토리가 놓여 있다'],['turn','전 · 뜻밖의 전환','예상 못 한 무언가가 끼어들어요. 싸움이 아니어도 돼요.','예: 도토리를 두고 간 건 고양이가 아니라 옆집 꼬마였다'],['change','결 · 마무리','전환 덕분에 상황이나 마음이 다르게 보여요','예: 이제 밥은 둘이서 준다']]},
+ free:{n:'자유롭게',d:'틀 없이 떠오르는 대로 적어요. 쓰다가 언제든 다른 틀로 바꿀 수 있어요.',f:[['want','어떤 이야기인가요?','생각나는 대로 적어요','예: 비 오는 날 우산을 같이 쓰게 된 두 사람 이야기']]}
+};
+const frOf=s=>FR[s.frame]||FR.goal;
+const CHECKS_F={
+ goal:[['want','인물이 이번 편에서 원하는 것이 글에 드러나나요?','원하는 것'],['block','원하는 것이 너무 쉽게 이뤄지지 않나요?','갈등'],['change','끝에 처음과 달라진 것이 있나요?','구성'],['link','장면들이 "그리고"가 아니라 "그래서, 그런데"로 이어지나요?','구성']],
+ mood:[['want','보여 주고 싶은 순간이 장면으로 그려지나요? 설명으로 넘기지 않았나요?','장면'],['block','분위기를 감정 이름 대신 소리, 빛, 냄새, 몸의 감각으로 보여 줬나요?','보여 주기'],['change','끝에 작은 마음의 움직임이나 여운이 남나요?','구성'],['link','군더더기 장면 없이 그 순간에 집중했나요?','장면']],
+ ksj:[['want','‘기’에서 인물과 평범한 상황이 금방 그려지나요?','기'],['block','‘승’이 너무 길거나 지루하지 않나요?','승'],['turn','‘전’이 정말 뜻밖인가요? 그러면서도 앞에 작은 단서가 있었나요?','전'],['change','‘결’에서 전환 덕분에 무언가가 다르게 보이나요?','결']],
+ free:[['want','이 이야기에서 결국 무엇을 보여 주고 싶은지 한 문장으로 말할 수 있나요?','중심'],['change','끝에 처음과 달라진 것이나 남는 것이 있나요?','구성']]
+};
+const CHECKS_C=[
  ['scene','장면마다 무언가 바뀌나요? 아무 일도 없는 장면은 없나요?','장면'],
  ['pov','시점이 섞이지 않았나요? 정한 인물이 모르는 속마음을 쓰지 않았나요?','시점'],
  ['bg','배경 설명을 처음에 몰아 쓰지 않았나요?','배경'],
  ['talk','대사가 그 인물만 할 수 있는 말인가요? 말투가 다 똑같지 않나요?','대화'],
  ['show','중요한 순간의 감정을 이름 대신 행동이나 모습으로 보여 줬나요?','보여 주기']
 ];
+const checksOf=s=>[...(CHECKS_F[s.frame]||CHECKS_F.goal),...CHECKS_C];
+const planHead=s=>{const f=frOf(s).f[0];return s[f[0]]?`${f[1]} · ${s[f[0]]}`:''};
 const EMO=/(슬펐|슬펐다|슬프다|화가 ?났|화났|기뻤|기쁘다|행복했|행복하다|무서웠|두려웠|긴장했|외로웠|설렜|짜증(이 ?)?났|불안했|당황했|놀랐|부끄러웠|서운했|억울했|우울했|답답했|신났|감동했|미안했|고마웠|속상했|허전했|그리웠|질투(가 ?)?났|싫었다|좋았다|기분이 (좋|나빴|이상))/;
 
 /* ---------- data ---------- */
@@ -358,7 +373,7 @@ function norm(d){
   d.settings=Object.assign({daily:500,fs:17,lh:2,ui:0.9,planOpen:true},d.settings||{});
   d.chars.forEach((c,i)=>{c.color=c.color||COLORS[i%COLORS.length];['line','set','who','likes','fears','inner','voice','memo'].forEach(k=>c[k]=c[k]||'')});
   const mig=o=>{Object.keys(o.cv||{}).forEach(id=>{const v=o.cv[id];if(v&&v.diff){const b=d.chars.find(c=>c.id===id);v.who=((b&&b.who)?b.who+'\n':'')+'이 이야기에서: '+v.diff;delete v.diff}})};
-  d.stories.forEach(s=>{s.charIds=s.charIds||[];s.scenes=s.scenes||[];s.checks=s.checks||{};s.snaps=s.snaps||[];['title','want','block','change','pov','body','memo'].forEach(k=>s[k]=s[k]||'');s.status=ST[s.status]?s.status:'draft';s.cv=s.cv||{};mig(s)});
+  d.stories.forEach(s=>{s.charIds=s.charIds||[];s.scenes=s.scenes||[];s.checks=s.checks||{};s.snaps=s.snaps||[];['title','want','block','change','turn','pov','body','memo'].forEach(k=>s[k]=s[k]||'');s.frame=FR[s.frame]?s.frame:'goal';s.status=ST[s.status]?s.status:'draft';s.cv=s.cv||{};mig(s)});
   d.ideas.forEach(x=>{x.charIds=x.charIds||[];x.text=x.text||''});
   d.series.forEach(r=>{r.charIds=r.charIds||[];r.cv=r.cv||{};mig(r);['title','line','goal','wall','end','memo'].forEach(k=>r[k]=r[k]||'')});
   d.stories.forEach(s=>{if(s.seriesId&&!d.series.some(r=>r.id===s.seriesId))s.seriesId=null});
@@ -392,7 +407,7 @@ let view='home',cid=null,rid=null,sFilter='all',iFilter='open',query='';
 
 function storyCard(s,inSer){
   const cs=s.charIds.map(C).filter(Boolean),mk=marksOf(s.body).length;
-  const line=s.want?`원하는 것 · ${s.want}`:(s.body||'아직 비어 있는 이야기예요.');
+  const line=planHead(s)||s.body||'아직 비어 있는 이야기예요.';
   return `<button class="card" data-act="openStory" data-s="${s.id}">
    <div class="top"><span class="st st-${s.status}">${ST[s.status]}</span>${!inSer&&s.seriesId&&R(s.seriesId)?`<span style="color:var(--acc)">${esc(R(s.seriesId).title)} ${epNo(s)}편</span>`:''}${cs.length?`<span>${esc(names(s.charIds))}</span>`:''}<span>· ${n(cnt(s.body))}자</span>${mk?`<span style="color:var(--acc)">· 고칠 곳 ${mk}</span>`:''}${s.sample?'<span>· 연습 예시</span>':''}</div>
    <h3>${esc(s.title||'제목 없는 이야기')}</h3><p>${esc(line)}</p></button>`;
@@ -480,6 +495,7 @@ function renderGuide(){
   <div class="box"><h3>처음엔 이 네 줄만</h3>새 이야기를 시작할 때 이것만 정하고 쓰세요. 나머지는 고쳐 쓸 때 봐요.<ol><li><b style="font-weight:500">인물</b> — 누구의 이야기인가</li><li><b style="font-weight:500">원하는 것</b> — 이번 편에서 무엇을 원하나</li><li><b style="font-weight:500">막는 것</b> — 무엇이 방해하나</li><li><b style="font-weight:500">결말</b> — 끝에 무엇이 달라지나</li></ol></div>
   <div style="margin-top:18px">${GUIDE.map((g,i)=>`<details class="g"${i<1?' open':''}><summary><em>${i+1}</em>${g.k}<span>⌄</span></summary><div class="gb"><p>${esc(g.d)}</p><p><b>스스로 물어보기</b> · ${esc(g.q)}</p><p><b>자주 하는 실수</b> · ${esc(g.m)}</p></div></details>`).join('')}</div>
   <div class="box"><h3>어휘가 막힐 때</h3>딱 맞는 말이 안 떠오르면 <b style="color:var(--acc);font-weight:500">[ ]</b> 버튼을 눌러 원하는 느낌만 적고 넘어가세요. 예: 그녀는 [차갑고 무심한 느낌으로] 대답했다.<br>나중에 ⋯ → ‘Claude에게 피드백 받기’로 복사해서 보여 주면, 그 자리에 쓸 표현을 골라 볼 수 있어요.</div>
+  <div class="box"><h3>갈등이 없는 이야기도 괜찮아요</h3>갈등은 싸움만 뜻하지 않아요. 망설임, 어색함, 작은 아쉬움도 갈등이에요. 그래도 모든 이야기에 갈등이 필요한 건 아니에요.<br>다만 거의 모든 이야기에는 <b style="color:var(--acc);font-weight:500">무언가가 움직이는 것</b>이 있어요. 마음이 조금 바뀌거나, 몰랐던 걸 알게 되거나, 여운이 남거나요. 아무것도 움직이지 않으면 이야기보다는 묘사에 가까워져요.<br>새 이야기를 만들 때 틀을 고를 수 있어요.<ol><li><b style="font-weight:500">원하는 것과 갈등</b> — 이야기가 가장 잘 굴러가요</li><li><b style="font-weight:500">일상 · 분위기</b> — 한 순간과 감정, 끝의 여운</li><li><b style="font-weight:500">기승전결</b> — 갈등 대신 ‘전’의 뜻밖의 전환</li><li><b style="font-weight:500">자유롭게</b> — 틀 없이</li></ol></div>
   <div class="box"><h3>한 인물을 여러 이야기에 데려갈 때</h3>기본 인물 카드를 만들어 두고, 이야기마다 그 이야기용으로 카드를 고쳐 쓰면 돼요. 직업, 나이, 사는 곳, 주변 사람은 마음껏 바꿔도 돼요. 환경이 바뀌면 겉으로 드러나는 모습도 자연스럽게 달라져요.<br>대신 <b style="color:var(--acc);font-weight:500">핵심</b> 하나는 지켜 주세요. 무엇을 가장 두려워하는지, 무엇을 지키려 하는지, 말버릇 같은 것들이요. 그게 남아 있어야 어느 이야기에서든 “아, 이 인물이다” 하고 알아볼 수 있어요.<br>핵심까지 바꾸고 싶어지면, 그건 새 인물을 만드는 게 더 자연스러울 수 있어요.</div>
   <div class="box"><h3>시리즈로 길게 쓰고 싶을 때</h3><ol><li><b style="font-weight:500">큰 계획은 대충</b> — 시리즈 전체에서 원하는 것, 가장 큰 벽, 생각해 둔 결말 정도만. 결말은 몰라도 돼요.</li><li><b style="font-weight:500">각 편은 짧은 이야기처럼</b> — 편마다 네 줄 계획을 세우고, 그 편 안에서 무언가 하나는 달라지게 해요.</li><li><b style="font-weight:500">편과 편은 "그래서, 그런데"로</b> — 지난 편 끝의 변화가 다음 편의 시작이 되게 해요.</li><li><b style="font-weight:500">잊으면 안 되는 건 메모에</b> — 설정, 떡밥, 인물 관계는 시리즈 메모와 인물 카드에 적어 둬요.</li><li><b style="font-weight:500">완벽하게 정하고 시작하지 않기</b> — 몇 편 써 보다가 큰 계획을 고쳐도 괜찮아요.</li></ol></div>
   <div class="box"><h3>쓰는 순서</h3><ol><li>네 줄 계획 세우기 (구상)</li><li>쉬운 말로 멈추지 말고 끝까지 쓰기 (초고)</li><li>‘고쳐 쓰기 점검’으로 흐름과 장면 먼저, 문장과 어휘는 그다음 (고쳐 쓰기)</li><li>다 고쳤으면 완성</li></ol></div>`;
@@ -596,18 +612,20 @@ function storyCharForm(s,c){
 
 /* ---------- story plan ---------- */
 function planForm(s,preset={}){
-  const isNew=!s,sel=(s?s.charIds:(preset.charIds||[])).slice();let pov=s?s.pov:'';
+  const isNew=!s,sel=(s?s.charIds:(preset.charIds||[])).slice();let pov=s?s.pov:'',frame=s?s.frame:(db.settings.lastFrame||'goal');
+  const fv={want:s?.want||'',block:s?.block||'',change:s?.change||'',turn:s?.turn||''};
   const scenes=s?s.scenes.slice():(preset.scene?[preset.scene]:[]);
   let ser=s?(s.seriesId||''):(preset.seriesId||'');
   const sr=ser&&R(ser),prev=sr?eps(sr).filter(x=>x!==s).slice(-1)[0]:null;
   if(isNew&&sr&&!sel.length)sr.charIds.forEach(i=>sel.push(i));
   fsheet(isNew?(sr?`${sr.title} ${eps(sr).length+1}편`:'새 이야기'):'계획 고치기',`
   ${sr?`<div class="box" style="margin-top:16px;font-size:13px"><b style="color:var(--acc);font-weight:500">시리즈 큰 계획</b><br>원하는 것: ${esc(sr.goal||'미정')}<br>가장 큰 벽: ${esc(sr.wall||'미정')}${prev&&isNew?`<br><br><b style="color:var(--acc);font-weight:500">지난 편의 끝</b><br>${esc(prev.change||prev.title||'적어 둔 것이 없어요')}`:''}</div>`:''}
-  <p class="note" style="margin-top:14px">네 줄을 다 채우지 못해도 괜찮아요. 쓰다 보면 보이기도 해요.</p>
+  <p class="note" style="margin-top:14px">다 채우지 못해도 괜찮아요. 쓰다 보면 보이기도 해요.</p>
   <div class="lab2"><b>1. 누구의 이야기인가요?</b>여러 명을 골라도 돼요</div>${pickH(sel,'pPick')}<div id="pCv"></div>
-  <label for="pW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">2. 이번 편에서 원하는 것</b>거창하지 않아도 돼요. 왜 원하는지도 생각해 보세요.</label><textarea id="pW" placeholder="예: 오늘만은 친구에게 먼저 사과하고 싶다">${esc(s?.want||'')}</textarea>
-  <label for="pB"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">3. 그걸 막는 것</b>다른 사람, 상황, 아니면 인물 자신의 두려움이나 망설임</label><textarea id="pB" placeholder="예: 먼저 말을 꺼내면 지는 것 같아서 자존심이 상한다">${esc(s?.block||'')}</textarea>
-  <label for="pC"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">4. 끝에 달라지는 것</b>원하는 걸 얻든 못 얻든, 처음과 무엇이 달라지나요? 아직 모르면 비워 두세요.</label><textarea id="pC" placeholder="예: 사과는 못 했지만, 친구가 먼저 웃어 줬다">${esc(s?.change||'')}</textarea>
+  <div class="lab2"><b>2. 어떤 틀로 쓸까요?</b>갈등이 없는 이야기도 괜찮아요. 쓰다가 바꿔도 돼요.</div>
+  <div class="frs" id="pFr">${Object.entries(FR).map(([k,f])=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"><b>${f.n}</b></button>`).join('')}</div>
+  <p class="note" id="pFd" style="margin-top:10px"></p>
+  <div id="pF"></div>
   <div class="lab2"><b>시점</b>누구의 눈으로 보여 줄까요? 처음엔 1인칭이 쓰기 편해요.</div>
   <div class="seg" id="pPov">${Object.entries(POV).map(([k,l])=>`<button type="button" data-v="${k}" class="${pov===k?'cur':''}">${l}</button>`).join('')}</div>
   ${scenes.length?`<div class="lab2"><b>넣고 싶은 장면</b></div>${scenes.map(x=>`<div class="idea" style="cursor:default"><p style="margin:0">${esc(x)}</p></div>`).join('')}`:''}
@@ -615,7 +633,7 @@ function planForm(s,preset={}){
   ${db.series.length?`<div class="lab2"><b>시리즈</b>시리즈의 한 편이면 골라 주세요</div><div class="seg" id="pSer"><button type="button" data-v="" class="${ser?'':'cur'}">따로 한 편</button>${db.series.map(r=>`<button type="button" data-v="${r.id}" class="${ser===r.id?'cur':''}">${esc(r.title)}</button>`).join('')}</div>`:''}
   <label for="pM">메모 (나만 보기)</label><textarea id="pM" placeholder="떠오르는 대사, 꼭 넣을 것, 참고할 것">${esc(s?.memo||'')}</textarea>
   `,isNew?'쓰기 시작':'저장',()=>{
-    const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp,pf),want:$('pW').value.trim(),block:$('pB').value.trim(),change:$('pC').value.trim(),pov,title:$('pT').value.trim(),memo:$('pM').value.trim(),updated:Date.now()};
+    const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp,pf),...readF(),frame,pov,title:$('pT').value.trim(),memo:$('pM').value.trim(),updated:Date.now()};
     const nextOrder=id=>{const r=R(id);return r?Math.max(0,...eps(r).map(x=>x.order||0))+1:0};
     if(s){if((s.seriesId||'')!==ser){s.seriesId=ser||null;s.order=ser?nextOrder(ser):0}Object.assign(s,d);save();if(cur&&cur===s)fillEditor();else render();toast('계획을 저장했어요');return}
     const ns=Object.assign({id:uid(),status:'idea',body:'',scenes,checks:{},snaps:[],created:Date.now(),seriesId:ser||null,order:ser?nextOrder(ser):0},d);
@@ -623,6 +641,12 @@ function planForm(s,preset={}){
     save();setTimeout(()=>openStory(ns),280);
   });
   const cvTmp={},pf=id=>parentCard(id,ser);if(s)s.charIds.forEach(id=>{cvTmp[id]={...effCard(s,id)}});
+  const readF=()=>{document.querySelectorAll('#pF [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const o={};['want','block','change','turn'].forEach(k=>o[k]=(fv[k]||'').trim());db.settings.lastFrame=frame;return o};
+  const drawF=()=>{document.querySelectorAll('#pF [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const f=FR[frame];$('pFd').textContent=f.d;
+    $('pF').innerHTML=f.f.map(([k,l,h,ph],i)=>`<label for="pf_${k}"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">${i+3}. ${l}</b>${h}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(fv[k]||'')}</textarea>`).join('');
+    requestAnimationFrame(()=>$('pF').querySelectorAll('textarea').forEach(grow))};
+  drawF();
+  $('pFr').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;frame=b.dataset.v;[...$('pFr').children].forEach(x=>x.classList.toggle('cur',x===b));drawF()};
   bindPick('pPick',sel,()=>cvBox('pCv',sel,cvTmp,pf,'이 이야기'));cvBox('pCv',sel,cvTmp,pf,'이 이야기');
   $('pPov').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;pov=b.dataset.v;[...$('pPov').children].forEach(x=>x.classList.toggle('cur',x===b))};
   const ps=$('pSer');if(ps)ps.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ser=b.dataset.v;[...ps.children].forEach(x=>x.classList.toggle('cur',x===b))};
@@ -774,10 +798,10 @@ function fillEditor(){
   const sr=s.seriesId&&R(s.seriesId);$('eLbl').textContent=(sr?`${sr.title} ${epNo(s)}편`:(cs.length?names(s.charIds):'인물 미정'))+' · '+(s.title||'제목 없는 이야기');
   if($('eTitle').value!==s.title&&document.activeElement!==$('eTitle'))$('eTitle').value=s.title;
   const L=(l,v)=>`<div class="pl"><small>${l}</small><div class="${v?'':'no'}">${esc(v||'아직 비어 있어요')}</div></div>`;
-  const head=s.want?`원하는 것 · ${s.want}`:'네 줄 계획을 세워 보세요';
+  const head=planHead(s)||'계획을 세워 보세요';
   $('plan').className='plan'+(db.settings.planOpen?' open':'');
   $('plan').innerHTML=`<button class="ph" data-act="planToggle"><b>계획</b><span>${esc(head)}</span><i>⌄</i></button><div class="pb">
-   ${L('인물',cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id).length;return e.name+((e.set||e.line)?` — ${e.set||e.line}`:'')+(k?' (이 이야기용)':'')}).join('\n'))}${L('원하는 것',s.want)}${L('막는 것',s.block)}${L('달라지는 것',s.change)}${L('시점',s.pov?POV[s.pov]:'')}
+   ${L('인물',cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id).length;return e.name+((e.set||e.line)?` — ${e.set||e.line}`:'')+(k?' (이 이야기용)':'')}).join('\n'))}${L('틀',frOf(s).n)}${frOf(s).f.map(([k,l])=>L(l,s[k])).join('')}${L('시점',s.pov?POV[s.pov]:'')}
    ${s.scenes.length?L('넣을 장면',s.scenes.map(x=>'· '+x).join('\n')):''}${s.memo?L('메모',s.memo):''}
    <div class="pe"><button data-act="editPlan">계획 고치기</button></div></div>`;
   const H={idea:'계획이 섰으면 바로 써 보세요. 쓰기 시작하면 초고 단계로 바뀌어요.',draft:'초고 단계예요. 고치지 말고 끝까지 가세요. 막히는 말은 [ ]로 표시하고 넘어가요.',revise:'고쳐 쓰기 단계예요. ⋯ → ‘고쳐 쓰기 점검’에서 흐름과 장면부터 보세요.',done:''};
@@ -839,7 +863,7 @@ function checkSheet(){
   const F=(title,tip,arr,len)=>arr.length?`<div class="grp">${title} · ${arr.length}</div><p class="note" style="margin:0 0 4px">${tip}</p>${arr.map((x,i)=>`<button class="find" data-a="${x.i}" data-l="${len?len(x):x.t.length}">${ctx(b,x.i,len?len(x):x.t.length)}</button>`).join('')}`:'';
   sheet(`<h3>고쳐 쓰기 점검</h3><p>흐름과 장면을 먼저, 문장과 어휘는 그다음에 보세요.</p>
   <div class="grp">스스로 물어보기</div>
-  ${CHECKS.map(([k,q,g])=>`<label class="ck"><input type="checkbox" data-ck="${k}" ${s.checks[k]?'checked':''}><span>${esc(q)}<small>${g}${k==='pov'&&s.pov?` · 정한 시점: ${POV[s.pov]}`:''}</small></span></label>`).join('')}
+  ${checksOf(s).map(([k,q,g])=>`<label class="ck"><input type="checkbox" data-ck="${k}" ${s.checks[k]?'checked':''}><span>${esc(q)}<small>${g}${k==='pov'&&s.pov?` · 정한 시점: ${POV[s.pov]}`:''}</small></span></label>`).join('')}
   <div class="grp" style="margin-top:28px">글에서 찾아 본 것</div>
   ${!emo.length&&!longs.length&&!and.length&&!mk.length?'<p class="note">눈에 띄는 것이 없어요.</p>':''}
   ${F('감정을 이름으로 말한 문장','"슬펐다", "놀랐다"처럼 감정을 말해 버린 곳이에요. 중요한 순간이라면 행동이나 모습으로 보여 줄 수 있을지 생각해 보세요. 다 바꿀 필요는 없어요.',emo)}
@@ -866,9 +890,8 @@ ${serTxt}
 ■ 계획
 인물:
 ${cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id);return `- ${e.name}${e.line?` — ${e.line}`:''}${e.set?`\n  설정: ${e.set}`:''}${e.who?`\n  성격·핵심: ${e.who}`:''}${e.fears?`\n  두려워하는 것: ${e.fears}`:''}${e.voice?`\n  말투: ${e.voice}`:''}${k.length?`\n  (기본 카드에서 이 이야기용으로 바꾼 것: ${k.map(x=>CK.find(y=>y[0]===x)[1]).join(', ')})`:''}`}).join('\n')||'미정'}
-원하는 것: ${s.want||'미정'}
-막는 것: ${s.block||'미정'}
-끝에 달라지는 것: ${s.change||'미정'}
+이야기 틀: ${frOf(s).n}
+${frOf(s).f.map(([k,l])=>`${l}: ${s[k]||'미정'}`).join('\n')}
 시점: ${s.pov?POV[s.pov]:'미정'}
 ${s.scenes.length?`넣고 싶은 장면: ${s.scenes.join(' / ')}\n`:''}단계: ${ST[s.status]}
 
@@ -877,7 +900,7 @@ ${s.scenes.length?`넣고 싶은 장면: ${s.scenes.join(' / ')}\n`:''}단계: $
 ${s.body}
 
 ■ 봐 줬으면 하는 것
-- 흐름과 장면: 원하는 것·갈등·변화가 잘 드러나는지
+- 흐름과 장면: ${s.frame==='mood'?'분위기와 순간이 잘 그려지는지, 끝에 여운이 남는지':s.frame==='ksj'?'기승전결, 특히 ‘전’이 뜻밖이면서 자연스러운지':'원하는 것·갈등·변화가 잘 드러나는지'}
 - [ ]로 표시한 곳에 쓸 수 있는 표현 몇 가지
 - 시점, 대화, 보여 주기에서 고칠 점`;
 }
