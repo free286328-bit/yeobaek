@@ -499,7 +499,7 @@ function renderWork(){
    <div style="color:var(--mute);font-size:14px">${esc(metaLine(w))}</div>
    <h1>${esc(w.title||'제목 없음')}</h1>
    <div class="sub"><span class="tag${w.status==='완결'?'':' gray'}">${esc(w.status)}</span> ${w.episodes.length}화 · 완성 ${done}화 · ${n(total(w))}자</div>
-   <p style="margin:10px 0 0;color:var(--mute)">${esc(w.desc||'')}</p>
+   <p style="margin:10px 0 0;color:var(--mute);white-space:pre-line">${esc(w.desc||'')}</p>
    ${w.tags.length?`<div class="chips">${w.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join('')}</div>`:''}
    <button class="sub" data-act="editWork" style="margin-top:8px;min-height:40px;text-decoration:underline">작품 정보</button></div></div>
   <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="${wtab===k?'cur':''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}</div>
@@ -575,7 +575,7 @@ function workForm(w){
   fsheet(w?'작품 정보':'새 작품',`
   <label for="fT">제목</label><input id="fT" value="${esc(w?.title||'')}" placeholder="예: 빛이 사라진 자리">
   <label for="fG">장르</label><input id="fG" value="${esc(w?.genre||'')}" placeholder="예: 판타지 · 로맨스">
-  <label for="fD">한 줄 소개</label><input id="fD" value="${esc(w?.desc||'')}" placeholder="독자에게 보여줄 한 문장">
+  <label for="fD">작품 소개</label><textarea id="fD" style="min-height:110px" placeholder="독자에게 보여줄 작품 소개예요. 길게 써도, 여러 줄로 써도 괜찮아요.">${esc(w?.desc||'')}</textarea>
   <label for="fTag">태그 (쉼표로 구분)</label><input id="fTag" value="${esc((w?.tags||[]).join(', '))}" placeholder="예: 회귀, 성장, 학원">
   <label>연재 상태</label><div class="seg" id="fSt">${STATUS.map(x=>`<button type="button" data-v="${x}" class="${x===status?'cur':''}">${x}</button>`).join('')}</div>
   <label>표지 색</label><div class="sw" id="fC">${COLORS.map(c=>`<button type="button" data-v="${c}" style="background:${c}" class="${c===color?'cur':''}" aria-label="표지 색 ${c}"></button>`).join('')}</div>
