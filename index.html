@@ -188,7 +188,7 @@ header.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap
 #sheet h3{font-size:22px;margin:0 0 14px}
 #sheet label{display:block;color:var(--mute);font-size:14px;margin:14px 0 6px}
 #sheet input:not([type=range]),#sheet textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px}
-#sheet textarea{min-height:90px;resize:vertical}
+#sheet textarea{min-height:90px;resize:none;overflow:hidden}
 #sheet .row{justify-content:flex-end;margin-top:22px}
 #sheet p{color:var(--mute);margin:0}
 #sheet .menu{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;border-bottom:1px solid var(--line);font-size:17px}
@@ -553,7 +553,7 @@ function go(v,id){view=v;if(id!==undefined&&id!==wid){wid=id;wtab='eps'}closeAll
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)}
 function closeAll(){$('drawer').classList.remove('on');$('sheet').classList.remove('on');$('scrim').classList.remove('on')}
 function sheet(html,onOk,focus=true){
-  const s=$('sheet');s.classList.remove('full');s.innerHTML=html;s.querySelectorAll('input,textarea').forEach(i=>{i.autocomplete='off';i.setAttribute('autocomplete','off')});s.scrollTop=0;s.classList.add('on');$('scrim').classList.add('on');
+  const s=$('sheet');s.classList.remove('full');s.innerHTML=html;requestAnimationFrame(()=>s.querySelectorAll('textarea').forEach(grow));s.querySelectorAll('input,textarea').forEach(i=>{i.autocomplete='off';i.setAttribute('autocomplete','off')});s.scrollTop=0;s.classList.add('on');$('scrim').classList.add('on');
   s.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(b.dataset.s==='ok'){if(onOk()!==false)closeAll()}else if(b.dataset.s==='no')closeAll()};
   const first=s.querySelector('input:not([type=range]),textarea');if(focus&&first)setTimeout(()=>first.focus(),250);
 }
@@ -674,13 +674,23 @@ function openEditor(w,e){
   cur={w,e};prevCount=cnt(e.body);base=e.body;
   db.last={w:w.id,e:e.id};save();
   $('eLbl').textContent=`${w.title} / ${w.episodes.indexOf(e)+1}화`;
-  $('eTitle').value=e.title||'';$('eBody').value=e.body||'';
+  $('eTitle').value=e.title||'';$('eBody').value=e.body||'';$('eBody').style.height='';lastLen=0;
   $('eSt').textContent='저장됨';updateFoot();
   document.body.classList.add('editing');$('editor').classList.remove('out');$('editor').classList.add('on');document.body.style.overflow='hidden';
   autoSize();$('eScroll').scrollTop=0;
   if(!e.body)setTimeout(()=>$('eBody').focus(),50);
 }
-function autoSize(){const b=$('eBody'),sc=$('eScroll'),y=sc.scrollTop;b.style.height='auto';b.style.height=b.scrollHeight+'px';sc.scrollTop=y}
+let lastLen=0;
+function autoSize(){const b=$('eBody'),sc=$('eScroll'),y=sc.scrollTop,L=b.value.length;
+  if(L<lastLen||!b.style.height){b.style.height='auto'}
+  if(b.scrollHeight>b.clientHeight||b.style.height==='auto')b.style.height=b.scrollHeight+'px';
+  lastLen=L;sc.scrollTop=y}
+/* every other writing box grows with its text too */
+function grow(t){if(!t||t.id==='eBody'||t.id==='restoreTxt'||t.id==='cpT')return;
+  const box=t.closest('.fbody,#sheet'),y=box?box.scrollTop:0;
+  t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';if(box)box.scrollTop=y;
+  if(box&&t.selectionEnd>=t.value.length-1){const r=t.getBoundingClientRect(),br=box.getBoundingClientRect();if(r.bottom>br.bottom-16)box.scrollTop+=r.bottom-br.bottom+24}}
+document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});
 function updateFoot(){
   const b=cur.e.body,c=cnt(b),g=db.settings.epGoal;
   $('eCnt').textContent=`${n(c)}자 / 목표 ${n(g)} · 공백 제외 ${n(cntNoSp(b))} · 오늘 ${n(db.log[dayKey()]||0)}`;
@@ -702,6 +712,8 @@ function closeEditor(){clearTimeout(saveT);if(cur){if(cur.e.body!==base)snap(cur
 $('eTitle').addEventListener('input',onEdit);
 $('eBody').addEventListener('input',onEdit);
 ['focus','click','keyup'].forEach(x=>$('eBody').addEventListener(x,()=>setTimeout(keepCaret,x==='focus'?350:0)));
+$('eBody').addEventListener('compositionend',()=>{autoSize();keepCaret()});
+document.fonts&&document.fonts.ready.then(()=>{if(cur){$('eBody').style.height='';autoSize()}});
 addEventListener('pagehide',()=>{if(cur)save()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur)save()});
 
