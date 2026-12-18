@@ -790,6 +790,7 @@ function planForm(s,preset={}){
   <div class="lab2"><b>2. 기획 양식</b>쓰다가 바꿔도 적어 둔 내용은 남아요</div>
   <div class="frs" id="pFr">${[...FRK,...(frame==='goal'?['goal']:[])].map(k=>[k,FR[k]]).map(([k,f])=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"><b>${f.n}</b></button>`).join('')}</div>
   <p class="note" id="pFd" style="margin-top:10px"></p>
+  <div id="pCont"></div>
   <div id="pF"></div>
   <div class="lab2"><b>시점</b></div>
   <div class="seg" id="pPov">${Object.entries(POV).map(([k,l])=>`<button type="button" data-v="${k}" class="${pov===k?'cur':''}">${l}</button>`).join('')}</div>
@@ -800,6 +801,7 @@ function planForm(s,preset={}){
   `,isNew?'쓰기 시작':'저장',()=>{
     const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp,pf),...readF(),frame,pov,title:$('pT').value.trim(),memo:$('pM').value.trim(),updated:Date.now()};
     const nextOrder=id=>{const r=R(id);return r?Math.max(0,...eps(r).map(x=>x.order||0))+1:0};
+    if(frame==='ep'&&cont){const [t,id]=cont.split(':');if(t==='r'&&R(id))ser=id;else if(t==='s'&&S(id))ser=groupStory(S(id)).id}
     if(s){if((s.seriesId||'')!==ser){s.seriesId=ser||null;s.order=ser?nextOrder(ser):0}Object.assign(s,d);save();if(cur&&cur===s)fillEditor();else render();toast('계획을 저장했어요');return}
     const ns=Object.assign({id:uid(),status:'idea',body:'',scenes,checks:{},snaps:[],created:Date.now(),seriesId:ser||null,order:ser?nextOrder(ser):0},d);
     db.stories.push(ns);if(preset.ideaId){const x=db.ideas.find(i=>i.id===preset.ideaId);if(x)x.used=true}
@@ -816,6 +818,17 @@ function planForm(s,preset={}){
   $('pPov').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;pov=b.dataset.v;[...$('pPov').children].forEach(x=>x.classList.toggle('cur',x===b))};
   const serNote=()=>{const n=$('pSerN');if(!n)return;const r=ser&&R(ser);n.textContent=r?(eps(r).filter(x=>x!==s).length?`‘${r.title}’의 ${s&&s.seriesId===ser?epNo(s):eps(r).length+1}화로 들어가요.`:`‘${r.title}’의 첫 원고예요. 한 편으로 끝내도, 나중에 이어 써도 돼요.`):db.series.length?'어느 작품에도 속하지 않는 원고예요. 한 편으로 끝나는 글도, 길게 이어 쓸 글도 괜찮아요.':'어느 작품에도 속하지 않는 원고예요. 구상을 먼저 적고 여러 편으로 쓰고 싶다면 ‘새 작품’을 골라 보세요.'};serNote();
   let frameTouched=!isNew;$('pFr').addEventListener('click',()=>{frameTouched=true},true);
+  // where an "이어 쓰는 화" continues: a work (r:id) or a lone story (s:id) that becomes a work on save
+  let cont=ser?'r:'+ser:'',autoPrev=fv.prev||'';
+  const lastOf=v=>{if(!v)return null;const [t,id]=v.split(':');if(t==='r'){const r=R(id);return r?eps(r).filter(x=>x!==s).slice(-1)[0]||null:null}return S(id)};
+  const drawCont=()=>{const box=$('pCont');if(!box)return;const show=frame==='ep';const psb=$('pSer');if(psb){psb.style.display=show?'none':'';if(psb.previousElementSibling)psb.previousElementSibling.style.display=show?'none':''}
+    if(!show){box.innerHTML='';return}
+    const works=db.series,lone=recent(db.stories.filter(x=>!x.seriesId&&x!==s)).slice(0,12);
+    box.innerHTML=`<div class="lab2"><b>어디에 이어 쓸까요?</b>고른 이야기 뒤에 다음 화로 붙어요</div><div class="seg" id="pCo"><button type="button" data-v="" class="${cont?'':'cur'}">나중에 정하기</button>${works.map(r=>`<button type="button" data-v="r:${r.id}" class="${cont==='r:'+r.id?'cur':''}">${esc(r.title)} <span style="opacity:.6">${eps(r).filter(x=>x!==s).length}화</span></button>`).join('')}${lone.map(x=>`<button type="button" data-v="s:${x.id}" class="${cont==='s:'+x.id?'cur':''}">${esc(x.title||'제목 없음')}</button>`).join('')}</div><p class="note" style="margin-top:8px">${cont?(()=>{const l=lastOf(cont),[t,id]=cont.split(':'),nm=t==='r'?R(id).title:(S(id).title||'제목 없음'),k=t==='r'?eps(R(id)).filter(x=>x!==s).length+1:2;return `‘${esc(nm)}’의 ${k}화가 돼요.${t==='s'?' 저장하면 두 편이 하나의 작품으로 묶여요.':''}`})():'고르지 않으면 따로 있는 이야기로 저장돼요. 나중에 ‘기획 고치기’에서 골라도 돼요.'}</p>`;
+    $('pCo').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;cont=b.dataset.v;const l=lastOf(cont),pe=$('pf_prev');
+      if(pe&&(!pe.value.trim()||pe.value===autoPrev)){autoPrev=l?endOf(l):'';pe.value=autoPrev;fv.prev=autoPrev;grow(pe)}drawCont()}};
+  drawCont();
+  $('pFr').addEventListener('click',()=>drawCont());
   const ps=$('pSer');if(ps)ps.onclick=e=>{if(e.target.closest('[data-new]')){const f=readF();const pre={title:$('pT').value.trim(),line:f.logline,syn:[f.syn,f.a1,f.a2,f.a3,f.a4].filter(Boolean).join('\n')||[f.want,f.block,f.turn,f.change].filter(Boolean).join('\n'),charIds:sel.slice()};clearDraft();seriesForm(null,pre);return}const b=e.target.closest('[data-v]');if(!b)return;ser=b.dataset.v;[...ps.children].forEach(x=>x.classList.toggle('cur',x===b));serNote();
     if(!frameTouched){const nf=(ser&&eps(R(ser)).some(x=>x!==s))?'ep':(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden?db.settings.lastFrame:'syn');if(nf!==frame){frame=nf;[...$('pFr').children].forEach(x=>x.classList.toggle('cur',x.dataset.v===frame));drawF()}}
     const r=ser&&R(ser),pv=r?eps(r).filter(x=>x!==s).slice(-1)[0]:null;if(r&&pv&&!(fv.prev||'').trim()){fv.prev=endOf(pv);const e=$('pf_prev');if(e){e.value=fv.prev;grow(e)}}};
@@ -1147,9 +1160,13 @@ function tools(){
   ]);
 }
 // a story becomes a multi-part work the moment the writer asks for a next piece — no upfront decision
+function groupStory(s){
+  let r=s.seriesId&&R(s.seriesId);if(r)return r;const now=Date.now();
+  r={id:uid(),title:s.title||'제목 없는 이야기',line:s.logline||'',syn:[s.syn,s.a1,s.a2,s.a3,s.a4].filter(Boolean).join('\n'),charIds:s.charIds.slice(),cv:JSON.parse(JSON.stringify(s.cv||{})),goal:'',wall:'',end:'',memo:'',target:0,due:'',created:now,updated:now};
+  db.series.push(r);s.seriesId=r.id;s.order=1;s.cv={};save();return r;
+}
 function nextPiece(s){
-  let r=s.seriesId&&R(s.seriesId);
-  if(!r){const now=Date.now();r={id:uid(),title:s.title||'제목 없는 이야기',line:s.logline||'',syn:[s.syn,s.a1,s.a2,s.a3,s.a4].filter(Boolean).join('\n'),charIds:s.charIds.slice(),cv:JSON.parse(JSON.stringify(s.cv||{})),goal:'',wall:'',end:'',memo:'',target:0,due:'',created:now,updated:now};db.series.push(r);s.seriesId=r.id;s.order=1;s.cv={};save();setTimeout(()=>toast('앞 편과 함께 하나의 작품으로 묶었어요'),400)}
+  const was=!!s.seriesId,r=groupStory(s);if(!was)setTimeout(()=>toast('앞 편과 함께 하나의 작품으로 묶었어요'),400);
   const rid0=r.id;if(cur)closeEditor();closeAll();setTimeout(()=>planForm(null,{seriesId:rid0}),cur?0:300);
 }
 function castSheet(){
