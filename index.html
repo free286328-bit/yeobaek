@@ -363,18 +363,25 @@ const GUIDE=[
  {k:'대화',d:'인물이 주고받는 말. 성격을 보여 주는 가장 좋은 도구예요.',q:'이 대사는 이 인물만 할 수 있는 말인가요?',m:'모든 인물의 말투가 같은 것, 서로 아는 사실을 설명하듯 말하는 것("너도 알다시피…").'},
  {k:'보여 주기',d:'"그는 긴장했다" 대신 "그는 같은 문장을 세 번째 읽고 있었다"처럼 독자가 느끼게 쓰기.',q:'감정을 이름으로 말해 버린 곳이 있나요?',m:'감정을 전부 이름으로 말하는 것. 다만 중요한 순간에만 보여 줘도 충분해요.'}
 ];
+// planning templates — all the same kind of thing: a way to lay out the plot before writing
 const FR={
- goal:{n:'욕망과 갈등',d:'인물이 무언가를 원하고, 무언가가 막아서는 이야기.',f:[['want','원하는 것','거창하지 않아도 돼요. 왜 원하는지도 생각해 보세요.','예: 오늘만은 친구에게 먼저 사과하고 싶다'],['block','그걸 막는 것','다른 사람, 상황, 아니면 인물 자신의 두려움이나 망설임','예: 먼저 말을 꺼내면 지는 것 같아서 자존심이 상한다'],['change','끝에 달라지는 것','원하는 걸 얻든 못 얻든, 처음과 무엇이 달라지나요? 아직 모르면 비워 두세요.','예: 사과는 못 했지만, 친구가 먼저 웃어 줬다']]},
- mood:{n:'일상 · 분위기',d:'큰 사건 없이 한 순간과 감정을 그리는 이야기.',f:[['want','보여 주고 싶은 순간','어떤 장면을 독자에게 보여 주고 싶나요?','예: 퇴근길 버스에서 졸다가 종점까지 가 버린 밤'],['block','그 순간의 분위기 · 감정','소리, 빛, 냄새처럼 감각으로 떠올려 보세요','예: 피곤한데 이상하게 마음이 편하다. 창밖으로 가로등이 하나씩 지나간다'],['change','끝에 남는 것','작은 깨달음, 여운, 혹은 아무 일도 없었다는 안도','예: 내일도 이 버스를 타고 싶어진다']]},
- ksj:{n:'기승전결',d:'갈등 대신 뜻밖의 전환으로 끌고 가는 이야기.',f:[['want','기 · 시작','인물과 평범한 상황','예: 매일 같은 시간에 고양이 밥을 주는 서윤'],['block','승 · 이어짐','그 상황이 조금씩 이어지거나 쌓여요','예: 어느 날부터 밥그릇 옆에 작은 도토리가 놓여 있다'],['turn','전 · 뜻밖의 전환','예상 못 한 무언가가 끼어들어요. 싸움이 아니어도 돼요.','예: 도토리를 두고 간 건 고양이가 아니라 옆집 꼬마였다'],['change','결 · 마무리','전환 덕분에 상황이나 마음이 다르게 보여요','예: 이제 밥은 둘이서 준다']]},
- free:{n:'자유',d:'틀 없이 줄거리를 적어요.',f:[['want','줄거리','생각나는 대로 적어요','예: 비 오는 날 우산을 같이 쓰게 된 두 사람 이야기']]}
+ syn:{n:'시놉시스',d:'한 문장 요약과 줄거리. 가장 가볍고, 어떤 이야기에도 맞아요.',f:[['logline','한 문장 요약','누가, 무엇 때문에, 어떻게 되는 이야기인가요?','예: 사라진 언니 앞으로 온 편지를 받은 동생이, 보낸 사람을 찾아 낯선 골목을 헤맨다'],['syn','줄거리','처음부터 끝까지 흐름을 편하게 적어요','시작, 중간, 끝을 몇 문장으로']]},
+ three:{n:'3막 구조',d:'발단 · 전개 · 절정 · 결말. 사건과 갈등이 있는 이야기에 가장 널리 쓰여요.',f:[['a1','발단','인물과 일상, 그리고 그걸 흔드는 사건','예: 퇴근길, 지도에 없는 골목에서 언니 이름이 적힌 편지를 발견한다'],['a2','전개','일이 커지고, 방해나 갈등이 쌓여요','예: 보낸 사람을 찾을수록 가족이 숨긴 일이 드러난다'],['a3','절정','가장 큰 선택이나 맞섬','예: 편지를 끝까지 읽을지, 덮을지 정해야 한다'],['a4','결말','그 결과로 무엇이 달라지나요?','예: 언니를 찾지는 못하지만, 언니를 놓아준다']]},
+ ksj:{n:'기승전결',d:'큰 갈등 없이 ‘전’의 뜻밖의 전환으로 끌고 가요. 짧은 글과 일상물에 잘 맞아요.',f:[['want','기','인물과 평범한 상황','예: 매일 같은 시간에 고양이 밥을 주는 서윤'],['block','승','상황이 이어지거나 조금씩 쌓여요','예: 어느 날부터 밥그릇 옆에 도토리가 놓여 있다'],['turn','전','예상 못 한 전환','예: 도토리를 두고 간 건 옆집 꼬마였다'],['change','결','전환 덕분에 달라 보이는 것','예: 이제 밥은 둘이서 준다']]},
+ ep:{n:'연재 회차',d:'연재 한 화를 짜는 양식. 지난 화에서 받고, 이번 화의 사건을 쓰고, 다음 화가 궁금하게 끝내요.',f:[['prev','이어받는 것','지난 화가 끝난 자리','예: 편지에 적힌 주소를 알아냈다'],['event','이번 화의 사건','이번 화에서 벌어지는 일과 달라지는 것','예: 주소의 집에 가 보지만 아무도 없고, 같은 편지가 쌓여 있다'],['hook','끝 장면','다음 화가 궁금해지게 끝내는 장면이나 한 줄','예: 맨 위 편지의 보낸 날짜가 어제다']]},
+ sketch:{n:'장면 스케치',d:'사건보다 한 순간과 분위기를 그리는 짧은 글. 일상물, 분위기 글에 맞아요.',f:[['want','순간','보여 주고 싶은 장면','예: 퇴근길 버스에서 졸다가 종점까지 가 버린 밤'],['block','감각 · 분위기','소리, 빛, 냄새, 몸의 감각','예: 창밖으로 가로등이 하나씩 지나가고, 이상하게 마음이 편하다'],['change','여운','끝에 남는 마음이나 이미지','예: 내일도 이 버스를 타고 싶어진다']]},
+ goal:{hidden:1,n:'욕망과 갈등 (이전 양식)',d:'예전 양식이에요. 다른 양식으로 바꿔도 적어 둔 내용은 메모로 남아요.',f:[['want','원하는 것','',''],['block','막는 것','',''],['change','달라지는 것','','']]}
 };
-const frOf=s=>FR[s.frame]||FR.goal;
+const FRK=['syn','three','ksj','ep','sketch'];
+const frOf=s=>FR[s.frame]||FR.syn;
+const FKEYS=['logline','syn','a1','a2','a3','a4','want','block','change','turn','prev','event','hook'];
 const CHECKS_F={
- goal:[['want','인물이 이번 편에서 원하는 것이 글에 드러나나요?','원하는 것'],['block','원하는 것이 너무 쉽게 이뤄지지 않나요?','갈등'],['change','끝에 처음과 달라진 것이 있나요?','구성'],['link','장면들이 "그리고"가 아니라 "그래서, 그런데"로 이어지나요?','구성']],
- mood:[['want','보여 주고 싶은 순간이 장면으로 그려지나요? 설명으로 넘기지 않았나요?','장면'],['block','분위기를 감정 이름 대신 소리, 빛, 냄새, 몸의 감각으로 보여 줬나요?','보여 주기'],['change','끝에 작은 마음의 움직임이나 여운이 남나요?','구성'],['link','군더더기 장면 없이 그 순간에 집중했나요?','장면']],
- ksj:[['want','‘기’에서 인물과 평범한 상황이 금방 그려지나요?','기'],['block','‘승’이 너무 길거나 지루하지 않나요?','승'],['turn','‘전’이 정말 뜻밖인가요? 그러면서도 앞에 작은 단서가 있었나요?','전'],['change','‘결’에서 전환 덕분에 무언가가 다르게 보이나요?','결']],
- free:[['want','이 이야기에서 결국 무엇을 보여 주고 싶은지 한 문장으로 말할 수 있나요?','중심'],['change','끝에 처음과 달라진 것이나 남는 것이 있나요?','구성']]
+ syn:[['want','한 문장 요약대로 이야기가 흘러가나요? 중간에 다른 이야기가 되지 않았나요?','중심'],['change','끝에 처음과 달라진 것이나 남는 것이 있나요?','구성']],
+ three:[['want','발단의 사건이 빨리 나오나요? 앞부분이 설명으로만 채워지지 않았나요?','발단'],['block','전개에서 갈등이 점점 커지나요? 너무 쉽게 풀리지 않나요?','전개'],['turn','절정에서 인물이 스스로 선택하나요?','절정'],['change','결말에서 무엇이 달라졌는지 보이나요?','결말'],['link','장면들이 "그리고"가 아니라 "그래서, 그런데"로 이어지나요?','구성']],
+ ksj:[['want','‘기’에서 인물과 상황이 금방 그려지나요?','기'],['block','‘승’이 너무 길거나 지루하지 않나요?','승'],['turn','‘전’이 정말 뜻밖인가요? 그러면서도 앞에 작은 단서가 있었나요?','전'],['change','‘결’에서 전환 덕분에 무언가가 다르게 보이나요?','결']],
+ ep:[['want','지난 화를 안 읽은 독자도 따라올 수 있게 앞부분이 자연스러운가요?','이어받기'],['block','이번 화 안에서 무언가 하나는 달라지나요?','사건'],['turn','마지막 장면이 다음 화를 궁금하게 만드나요?','끝 장면'],['link','설정집과 어긋나는 곳은 없나요?','설정']],
+ sketch:[['want','보여 주고 싶은 순간이 장면으로 그려지나요?','장면'],['block','분위기를 감정 이름 대신 감각으로 보여 줬나요?','감각'],['change','끝에 작은 마음의 움직임이나 여운이 남나요?','여운']],
+ goal:[['want','인물이 원하는 것이 글에 드러나나요?','원하는 것'],['block','원하는 것이 너무 쉽게 이뤄지지 않나요?','갈등'],['change','끝에 처음과 달라진 것이 있나요?','구성']]
 };
 const CHECKS_C=[
  ['scene','장면마다 무언가 바뀌나요? 아무 일도 없는 장면은 없나요?','장면'],
@@ -383,7 +390,7 @@ const CHECKS_C=[
  ['talk','대사가 그 인물만 할 수 있는 말인가요? 말투가 다 똑같지 않나요?','대화'],
  ['show','중요한 순간의 감정을 이름 대신 행동이나 모습으로 보여 줬나요?','보여 주기']
 ];
-const checksOf=s=>[...(CHECKS_F[s.frame]||CHECKS_F.goal),...CHECKS_C];
+const checksOf=s=>[...(CHECKS_F[s.frame]||CHECKS_F.syn),...CHECKS_C];
 const planHead=s=>{const f=frOf(s).f[0];return s[f[0]]?`${f[1]} · ${s[f[0]]}`:''};
 const EMO=/(슬펐|슬펐다|슬프다|화가 ?났|화났|기뻤|기쁘다|행복했|행복하다|무서웠|두려웠|긴장했|외로웠|설렜|짜증(이 ?)?났|불안했|당황했|놀랐|부끄러웠|서운했|억울했|우울했|답답했|신났|감동했|미안했|고마웠|속상했|허전했|그리웠|질투(가 ?)?났|싫었다|좋았다|기분이 (좋|나빴|이상))/;
 
@@ -391,7 +398,7 @@ const EMO=/(슬펐|슬펐다|슬프다|화가 ?났|화났|기뻤|기쁘다|행�
 function seed(){
   const now=Date.now(),c={id:uid(),name:'서윤',color:COLORS[0],line:'겁이 많지만 한번 정하면 고집이 센 스물일곱',who:'조용하고 말수가 적다. 남의 부탁을 잘 거절하지 못한다.',likes:'비 그친 뒤의 냄새, 손으로 쓴 편지',fears:'잊어버리는 것. 특히 언니에 대한 기억이 흐려지는 것',inner:'겉으로는 담담하지만, 사실은 언니가 사라진 날을 매일 떠올린다.',voice:'말끝을 흐린다. "…그런가." 를 자주 쓴다.',memo:'',sample:true,created:now,updated:now};
   const body='비가 그친 뒤에도 도시는 한동안 젖어 있었다. 가로등 아래 고인 물이 [희미하게? 더 쓸쓸한 느낌으로] 빛났다. 서윤은 우산을 접어 든 채 낯선 골목 앞에 멈춰 섰다. 지도에는 없는 길이었다.\n\n오래된 우체통 하나가 담벼락에 기대어 있었다. 녹슨 입구 사이로 누렇게 바랜 봉투 모서리가 삐죽 나와 있었다. 받는 사람의 이름을 읽는 순간, 서윤은 너무 놀랐다. 그것은 십 년 전에 사라진 언니의 이름이었다.';
-  const s={id:uid(),title:'비가 그친 저녁',charIds:[c.id],want:'언니 앞으로 온 편지를 누가 보냈는지 알고 싶다',block:'편지를 열어 보면 언니가 정말 돌아오지 않는다는 걸 확인하게 될까 봐 무섭다',change:'',pov:'3',status:'draft',body,scenes:['우체통에서 언니 이름이 적힌 편지를 발견하는 장면'],memo:'',checks:{},snaps:[],sample:true,created:now,updated:now};
+  const s={id:uid(),title:'비가 그친 저녁',charIds:[c.id],frame:'three',a1:'비 그친 저녁, 지도에 없는 골목의 우체통에서 십 년 전 사라진 언니 앞으로 온 편지를 발견한다',a2:'편지를 보낸 사람을 찾을수록 가족이 숨겨 온 일이 드러난다',a3:'',a4:'',pov:'3',status:'draft',body,scenes:['우체통에서 언니 이름이 적힌 편지를 발견하는 장면'],memo:'',checks:{},snaps:[],sample:true,created:now,updated:now};
   return {v:2,chars:[c],stories:[s],ideas:[{id:uid(),text:'편지를 보낸 사람이 사실 언니의 오랜 친구였다는 걸 알게 되는 장면',charIds:[c.id],used:false,sample:true,created:now},{id:uid(),text:'비 오는 날 옥상에서 둘이 싸우는 장면',charIds:[],used:false,sample:true,created:now}],log:{},last:s.id};
 }
 function fromV1(o){
@@ -413,7 +420,7 @@ function norm(d){
   d.settings=Object.assign({daily:500,fs:17,lh:2,ui:0.9,planOpen:true,paper:false,tw:false,hints:false,lastBackup:0},d.settings||{});
   d.chars.forEach((c,i)=>{c.color=c.color||COLORS[i%COLORS.length];['line','set','who','likes','fears','inner','voice','memo'].forEach(k=>c[k]=c[k]||'')});
   const mig=o=>{Object.keys(o.cv||{}).forEach(id=>{const v=o.cv[id];if(v&&v.diff){const b=d.chars.find(c=>c.id===id);v.who=((b&&b.who)?b.who+'\n':'')+'이 이야기에서: '+v.diff;delete v.diff}})};
-  d.stories.forEach(s=>{s.charIds=s.charIds||[];s.scenes=s.scenes||[];s.checks=s.checks||{};s.snaps=s.snaps||[];['title','want','block','change','turn','pov','body','memo'].forEach(k=>s[k]=s[k]||'');s.frame=FR[s.frame]?s.frame:'goal';s.status=ST[s.status]?s.status:'draft';s.cv=s.cv||{};mig(s)});
+  d.stories.forEach(s=>{s.charIds=s.charIds||[];s.scenes=s.scenes||[];s.checks=s.checks||{};s.snaps=s.snaps||[];['title','pov','body','memo',...FKEYS].forEach(k=>s[k]=s[k]||'');if(s.frame==='mood')s.frame='sketch';if(s.frame==='free'){s.frame='syn';if(!s.syn){s.syn=s.want;s.want=''}}if(!s.frame||!FR[s.frame])s.frame=(s.want||s.block||s.change)?'goal':'syn';s.status=ST[s.status]?s.status:'draft';s.cv=s.cv||{};mig(s)});
   d.ideas.forEach(x=>{x.charIds=x.charIds||[];x.text=x.text||''});
   d.series.forEach(r=>{r.charIds=r.charIds||[];r.cv=r.cv||{};mig(r);r.target=+r.target||0;r.due=r.due||'';['title','line','goal','wall','end','memo'].forEach(k=>r[k]=r[k]||'')});
   d.stories.forEach(s=>{if(s.seriesId&&!d.series.some(r=>r.id===s.seriesId))s.seriesId=null});
@@ -508,7 +515,7 @@ function renderSeries(){
   <div class="row"><button class="btn" data-act="newEp" data-r="${r.id}">＋ ${e.length+1}화 쓰기</button><button class="btn ghost" data-act="editSeries" data-r="${r.id}">작품 기획</button><button class="btn ghost" data-act="exportWork" data-r="${r.id}">내보내기</button></div>
   <div class="sec"><h2>회차</h2>${e.length>1?'<span class="sub" style="font-size:12px">⋯ 로 순서 바꾸기</span>':''}</div>
   ${e.length?e.map((x,i)=>`<div class="ep-row"><span class="ep-no">${i+1}</span>${storyCard(x,1)}<button class="icon" data-act="epMenu" data-s="${x.id}" aria-label="${i+1}화 메뉴"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button></div>`).join(''):'<div class="empty">아직 회차가 없어요.</div>'}
-  ${last&&last.change?`<p class="note" style="margin-top:4px">지난 화의 끝 · ${esc(last.change)}</p>`:''}
+  ${last&&(last.hook||last.a4||last.change)?`<p class="note" style="margin-top:4px">지난 화의 끝 · ${esc(last.hook||last.a4||last.change)}</p>`:''}
   <div class="sec"><h2>작품 기획</h2></div>
   <div class="facts" style="margin-top:0">${L('주인공이 끝까지 원하는 것',r.goal,'비어 있어요')}${L('가장 큰 벽',r.wall,'비어 있어요')}${L('결말 구상',r.end,'아직 정하지 않았어요')}${r.memo?L('떡밥 · 메모',r.memo):''}</div>
   <div class="sec"><h2>이 작품의 설정 ${cx.length}</h2><button data-act="newCodex" data-r="${r.id}">＋ 설정 추가</button></div>
@@ -559,7 +566,7 @@ function renderGuide(){
   <div class="box"><h3>처음엔 이 네 줄만</h3>새 원고를 시작할 때 이것만 정해도 충분해요.<ol><li><b style="font-weight:500">인물</b> — 누구의 이야기인가</li><li><b style="font-weight:500">원하는 것</b> — 이번 원고에서 무엇을 원하나</li><li><b style="font-weight:500">막는 것</b> — 무엇이 방해하나</li><li><b style="font-weight:500">결말</b> — 끝에 무엇이 달라지나</li></ol></div>
   <div style="margin-top:18px">${GUIDE.map((g,i)=>`<details class="g"${i<1?' open':''}><summary><em>${i+1}</em>${g.k}<span>⌄</span></summary><div class="gb"><p>${esc(g.d)}</p><p><b>스스로 물어보기</b> · ${esc(g.q)}</p><p><b>자주 하는 실수</b> · ${esc(g.m)}</p></div></details>`).join('')}</div>
   <div class="box"><h3>어휘가 막힐 때</h3>딱 맞는 말이 안 떠오르면 <b style="color:var(--acc);font-weight:500">[ ]</b> 버튼을 눌러 원하는 느낌만 적고 넘어가세요. 예: 그녀는 [차갑고 무심한 느낌으로] 대답했다.<br>나중에 ⋯ → ‘Claude에게 피드백 받기’로 복사해서 보여 주면, 그 자리에 쓸 표현을 골라 볼 수 있어요.</div>
-  <div class="box"><h3>갈등이 없는 이야기도 괜찮아요</h3>갈등은 싸움만 뜻하지 않아요. 망설임, 어색함, 작은 아쉬움도 갈등이에요. 그래도 모든 이야기에 갈등이 필요한 건 아니에요.<br>다만 거의 모든 이야기에는 <b style="color:var(--acc);font-weight:500">무언가가 움직이는 것</b>이 있어요. 마음이 조금 바뀌거나, 몰랐던 걸 알게 되거나, 여운이 남거나요. 아무것도 움직이지 않으면 이야기보다는 묘사에 가까워져요.<br>기획의 ‘구성’에서 고를 수 있어요.<ol><li><b style="font-weight:500">욕망과 갈등</b> — 이야기가 가장 잘 굴러가요</li><li><b style="font-weight:500">일상 · 분위기</b> — 한 순간과 감정, 끝의 여운</li><li><b style="font-weight:500">기승전결</b> — 갈등 대신 ‘전’의 뜻밖의 전환</li><li><b style="font-weight:500">자유</b> — 틀 없이</li></ol></div>
+  <div class="box"><h3>기획 양식 고르기</h3>모두 ‘쓰기 전에 줄거리를 어떻게 짜 둘지’를 정하는 양식이에요. 이야기마다 맞는 걸 고르면 돼요.<ol><li><b style="font-weight:500">시놉시스</b> — 한 문장 요약과 줄거리. 무엇이든</li><li><b style="font-weight:500">3막 구조</b> — 발단 · 전개 · 절정 · 결말. 사건과 갈등이 있는 이야기</li><li><b style="font-weight:500">기승전결</b> — 갈등 대신 뜻밖의 전환. 짧은 글, 일상물</li><li><b style="font-weight:500">연재 회차</b> — 이어받기 · 사건 · 끝 장면. 연재 한 화</li><li><b style="font-weight:500">장면 스케치</b> — 순간 · 감각 · 여운. 분위기 글</li></ol>갈등이 없는 이야기도 괜찮아요. 다만 거의 모든 이야기에는 무언가 움직이는 것, 마음의 변화나 깨달음, 여운이 있어요.</div>
   <div class="box"><h3>한 인물을 여러 이야기에 데려갈 때</h3>기본 인물 카드를 만들어 두고, 이야기마다 그 이야기용으로 카드를 고쳐 쓰면 돼요. 직업, 나이, 사는 곳, 주변 사람은 마음껏 바꿔도 돼요. 환경이 바뀌면 겉으로 드러나는 모습도 자연스럽게 달라져요.<br>대신 <b style="color:var(--acc);font-weight:500">핵심</b> 하나는 지켜 주세요. 무엇을 가장 두려워하는지, 무엇을 지키려 하는지, 말버릇 같은 것들이요. 그게 남아 있어야 어느 이야기에서든 “아, 이 인물이다” 하고 알아볼 수 있어요.<br>핵심까지 바꾸고 싶어지면, 그건 새 인물을 만드는 게 더 자연스러울 수 있어요.</div>
   <div class="box"><h3>연재로 길게 쓸 때</h3><ol><li><b style="font-weight:500">작품 기획은 대충</b> — 주인공이 끝까지 원하는 것, 가장 큰 벽, 결말 구상 정도만.</li><li><b style="font-weight:500">회차는 한 편처럼</b> — 회차마다 기획을 세우고, 그 화 안에서 무언가 하나는 달라지게.</li><li><b style="font-weight:500">회차와 회차는 "그래서, 그런데"로</b> — 지난 화 끝의 변화가 다음 화의 시작이 되게.</li><li><b style="font-weight:500">설정은 설정집에</b> — 장소, 세계관, 떡밥은 길어질수록 흔들려요.</li></ol></div>
   <div class="box"><h3>초고와 퇴고</h3><ol><li>초고는 쉬운 말로 끝까지 — 막히는 말은 [ ]로 표시</li><li>퇴고는 흐름과 장면 먼저, 문장과 어휘는 그다음</li><li>퇴고 도우미로 반복어, 같은 끝맺음, 긴 문장 확인</li></ol></div></div>`;
@@ -763,18 +770,21 @@ function storyCharForm(s,c){
 /* ---------- story plan ---------- */
 function planForm(s,preset={}){
   ctxOf('plan',s?s.id:null,preset);
-  const isNew=!s,sel=(s?s.charIds:(preset.charIds||[])).slice();let pov=s?s.pov:'',frame=s?s.frame:(db.settings.lastFrame||'goal');
-  const fv={want:s?.want||'',block:s?.block||'',change:s?.change||'',turn:s?.turn||''};
+  const isNew=!s,sel=(s?s.charIds:(preset.charIds||[])).slice();let pov=s?s.pov:'',frame=s?s.frame:null;
+  const fv={};FKEYS.forEach(k=>fv[k]=s?.[k]||'');
   const scenes=s?s.scenes.slice():(preset.scene?[preset.scene]:[]);
   let ser=s?(s.seriesId||''):(preset.seriesId||'');
   const sr=ser&&R(ser),prev=sr?eps(sr).filter(x=>x!==s).slice(-1)[0]:null;
+  if(!frame)frame=sr?'ep':(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden?db.settings.lastFrame:'syn');
+  const endOf=x=>x?(x.hook||x.a4||x.change||x.event||''):'';
+  if(isNew&&sr&&prev&&!fv.prev)fv.prev=endOf(prev);
   if(isNew&&sr&&!sel.length)sr.charIds.forEach(i=>sel.push(i));
   fsheet(isNew?(sr?`${sr.title} ${eps(sr).length+1}화`:'새 단편'):'기획',`
-  ${sr?`<div class="box" style="margin-top:16px;font-size:13px"><b style="color:var(--acc);font-weight:500">작품 기획</b><br>원하는 것: ${esc(sr.goal||'미정')}<br>가장 큰 벽: ${esc(sr.wall||'미정')}${prev&&isNew?`<br><br><b style="color:var(--acc);font-weight:500">지난 화의 끝</b><br>${esc(prev.change||prev.title||'적어 둔 것이 없어요')}`:''}</div>`:''}
+  ${sr?`<div class="box" style="margin-top:16px;font-size:13px"><b style="color:var(--acc);font-weight:500">작품 기획</b>${sr.line?`<br>${esc(sr.line)}`:''}${sr.goal?`<br>끝까지 원하는 것: ${esc(sr.goal)}`:''}${sr.wall?`<br>가장 큰 벽: ${esc(sr.wall)}`:''}${sr.end?`<br>결말 구상: ${esc(sr.end)}`:''}${!sr.line&&!sr.goal&&!sr.wall&&!sr.end?'<br>아직 비어 있어요':''}${prev&&isNew?`<br><br><b style="color:var(--acc);font-weight:500">지난 화의 끝</b><br>${esc(endOf(prev)||prev.title||'적어 둔 것이 없어요')}`:''}</div>`:''}
   <p class="note" style="margin-top:14px">비워 둔 칸은 나중에 채워도 돼요. 바로 ‘쓰기 시작’을 눌러도 괜찮아요.</p>
   <div class="lab2"><b>1. 등장인물</b>여러 명을 골라도 돼요</div>${pickH(sel,'pPick')}<div id="pCv"></div>
-  <div class="lab2"><b>2. 구성</b>쓰다가 바꿔도 내용은 남아요</div>
-  <div class="frs" id="pFr">${Object.entries(FR).map(([k,f])=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"><b>${f.n}</b></button>`).join('')}</div>
+  <div class="lab2"><b>2. 기획 양식</b>쓰다가 바꿔도 적어 둔 내용은 남아요</div>
+  <div class="frs" id="pFr">${[...FRK,...(frame==='goal'?['goal']:[])].map(k=>[k,FR[k]]).map(([k,f])=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"><b>${f.n}</b></button>`).join('')}</div>
   <p class="note" id="pFd" style="margin-top:10px"></p>
   <div id="pF"></div>
   <div class="lab2"><b>시점</b></div>
@@ -792,7 +802,7 @@ function planForm(s,preset={}){
     save();setTimeout(()=>openStory(ns),280);
   });
   const cvTmp={},pf=id=>parentCard(id,ser);if(s)s.charIds.forEach(id=>{cvTmp[id]={...effCard(s,id)}});
-  const readF=()=>{document.querySelectorAll('#pF [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const o={};['want','block','change','turn'].forEach(k=>o[k]=(fv[k]||'').trim());db.settings.lastFrame=frame;return o};
+  const readF=()=>{document.querySelectorAll('#pF [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const o={};FKEYS.forEach(k=>o[k]=(fv[k]||'').trim());if(!sr)db.settings.lastFrame=frame;return o};
   const drawF=()=>{document.querySelectorAll('#pF [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const f=FR[frame];$('pFd').textContent=f.d;
     $('pF').innerHTML=f.f.map(([k,l,h,ph],i)=>`<label for="pf_${k}"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">${i+3}. ${l}</b>${h}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(fv[k]||'')}</textarea>`).join('');
     requestAnimationFrame(()=>$('pF').querySelectorAll('textarea').forEach(grow))};
@@ -975,7 +985,7 @@ function fillEditor(){
   const head=planHead(s)||'기획을 적어 두면 쓰는 동안 여기서 볼 수 있어요';
   $('plan').className='plan'+(db.settings.planOpen?' open':'');
   $('plan').innerHTML=`<button class="ph" data-act="planToggle"><b>기획</b><span>${esc(head)}</span><i>⌄</i></button><div class="pb">
-   ${L('인물',cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id).length;return e.name+((e.set||e.line)?` — ${e.set||e.line}`:'')+(k?' (이 원고용)':'')}).join('\n'))}${L('틀',frOf(s).n)}${frOf(s).f.map(([k,l])=>L(l,s[k])).join('')}${L('시점',s.pov?POV[s.pov]:'')}
+   ${L('인물',cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id).length;return e.name+((e.set||e.line)?` — ${e.set||e.line}`:'')+(k?' (이 원고용)':'')}).join('\n'))}${L('양식',frOf(s).n)}${frOf(s).f.map(([k,l])=>L(l,s[k])).join('')}${L('시점',s.pov?POV[s.pov]:'')}
    ${s.scenes.length?L('넣을 장면',s.scenes.map(x=>'· '+x).join('\n')):''}${s.memo?L('메모',s.memo):''}
    <div class="pe"><button data-act="editPlan">기획 고치기</button></div></div>`;
   const H={idea:'쓰기 시작하면 초고 단계로 바뀌어요.',draft:'초고는 끝까지 밀고 나가요. 막히는 말은 [ ]로 표시하고 넘어가요.',revise:'⋯ → 퇴고 도우미에서 반복어, 끝맺음, 긴 문장을 확인할 수 있어요.',done:''};
@@ -1084,7 +1094,7 @@ function fbText(s){
 주인공이 끝까지 원하는 것: ${sr.goal||'미정'}
 가장 큰 벽: ${sr.wall||'미정'}
 결말 구상: ${sr.end||'미정'}
-${prev?`지난 화의 끝: ${prev.change||prev.title||'미정'}
+${prev?`지난 화의 끝: ${prev.hook||prev.a4||prev.change||prev.title||'미정'}
 `:''}
 `:'';
   return `[여백] 이 원고에 피드백 부탁해요.
@@ -1093,7 +1103,7 @@ ${serTxt}
 ■ 기획
 인물:
 ${cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id);return `- ${e.name}${e.line?` — ${e.line}`:''}${e.set?`\n  설정: ${e.set}`:''}${e.who?`\n  성격·핵심: ${e.who}`:''}${e.fears?`\n  두려워하는 것: ${e.fears}`:''}${e.voice?`\n  말투: ${e.voice}`:''}${k.length?`\n  (기본 카드에서 이 원고용으로 바꾼 것: ${k.map(x=>CK.find(y=>y[0]===x)[1]).join(', ')})`:''}`}).join('\n')||'미정'}
-구성: ${frOf(s).n}
+기획 양식: ${frOf(s).n}
 ${frOf(s).f.map(([k,l])=>`${l}: ${s[k]||'미정'}`).join('\n')}
 시점: ${s.pov?POV[s.pov]:'미정'}
 ${s.scenes.length?`넣을 장면: ${s.scenes.join(' / ')}\n`:''}단계: ${ST[s.status]}
@@ -1103,7 +1113,7 @@ ${s.scenes.length?`넣을 장면: ${s.scenes.join(' / ')}\n`:''}단계: ${ST[s.s
 ${s.body}
 
 ■ 봐 줬으면 하는 것
-- 흐름과 장면: ${s.frame==='mood'?'분위기와 순간이 잘 그려지는지, 끝에 여운이 남는지':s.frame==='ksj'?'기승전결, 특히 ‘전’이 뜻밖이면서 자연스러운지':'원하는 것·갈등·변화가 잘 드러나는지'}
+- 흐름과 장면: ${({sketch:'분위기와 순간이 잘 그려지는지, 끝에 여운이 남는지',ksj:'기승전결, 특히 ‘전’이 뜻밖이면서 자연스러운지',three:'발단·전개·절정·결말의 흐름과 갈등이 잘 쌓이는지',ep:'지난 화와 자연스럽게 이어지는지, 끝 장면이 다음 화를 궁금하게 하는지',syn:'한 문장 요약대로 이야기가 흘러가는지'})[s.frame]||'원하는 것·갈등·변화가 잘 드러나는지'}
 - [ ]로 표시한 곳에 쓸 수 있는 표현 몇 가지
 - 시점, 대화, 보여 주기에서 고칠 점`;
 }
