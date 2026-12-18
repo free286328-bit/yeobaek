@@ -367,7 +367,7 @@ const GUIDE=[
 const FR={
  syn:{n:'시놉시스',d:'한 문장 요약과 줄거리. 가장 가볍고, 어떤 이야기에도 맞아요.',f:[['logline','한 문장 요약','누가, 무엇 때문에, 어떻게 되는 이야기인가요?','예: 사라진 언니 앞으로 온 편지를 받은 동생이, 보낸 사람을 찾아 낯선 골목을 헤맨다'],['syn','줄거리','처음부터 끝까지 흐름을 편하게 적어요','시작, 중간, 끝을 몇 문장으로']]},
  three:{n:'3막 구조',d:'발단 · 전개 · 절정 · 결말. 사건과 갈등이 있는 이야기에 가장 널리 쓰여요.',f:[['a1','발단','인물과 일상, 그리고 그걸 흔드는 사건','예: 퇴근길, 지도에 없는 골목에서 언니 이름이 적힌 편지를 발견한다'],['a2','전개','일이 커지고, 방해나 갈등이 쌓여요','예: 보낸 사람을 찾을수록 가족이 숨긴 일이 드러난다'],['a3','절정','가장 큰 선택이나 맞섬','예: 편지를 끝까지 읽을지, 덮을지 정해야 한다'],['a4','결말','그 결과로 무엇이 달라지나요?','예: 언니를 찾지는 못하지만, 언니를 놓아준다']]},
- ksj:{n:'기승전결',d:'큰 갈등 없이 ‘전’의 뜻밖의 전환으로 끌고 가요. 짧은 글과 일상물에 잘 맞아요.',f:[['want','기','인물과 평범한 상황','예: 매일 같은 시간에 고양이 밥을 주는 서윤'],['block','승','상황이 이어지거나 조금씩 쌓여요','예: 어느 날부터 밥그릇 옆에 도토리가 놓여 있다'],['turn','전','예상 못 한 전환','예: 도토리를 두고 간 건 옆집 꼬마였다'],['change','결','전환 덕분에 달라 보이는 것','예: 이제 밥은 둘이서 준다']]},
+ ksj:{n:'기승전결',d:'큰 갈등 없이 ‘전’의 뜻밖의 전환으로 끌고 가요. 짧은 글과 일상물에 잘 맞아요.',f:[['want','기','인물과 평범한 상황','예: 매일 같은 시간에 고양이 밥을 주는 소이'],['block','승','상황이 이어지거나 조금씩 쌓여요','예: 어느 날부터 밥그릇 옆에 도토리가 놓여 있다'],['turn','전','예상 못 한 전환','예: 도토리를 두고 간 건 옆집 꼬마였다'],['change','결','전환 덕분에 달라 보이는 것','예: 이제 밥은 둘이서 준다']]},
  ep:{n:'연재 회차',d:'연재 한 화를 짜는 양식. 지난 화에서 받고, 이번 화의 사건을 쓰고, 다음 화가 궁금하게 끝내요.',f:[['prev','이어받는 것','지난 화가 끝난 자리','예: 편지에 적힌 주소를 알아냈다'],['event','이번 화의 사건','이번 화에서 벌어지는 일과 달라지는 것','예: 주소의 집에 가 보지만 아무도 없고, 같은 편지가 쌓여 있다'],['hook','끝 장면','다음 화가 궁금해지게 끝내는 장면이나 한 줄','예: 맨 위 편지의 보낸 날짜가 어제다']]},
  sketch:{n:'장면 스케치',d:'사건보다 한 순간과 분위기를 그리는 짧은 글. 일상물, 분위기 글에 맞아요.',f:[['want','순간','보여 주고 싶은 장면','예: 퇴근길 버스에서 졸다가 종점까지 가 버린 밤'],['block','감각 · 분위기','소리, 빛, 냄새, 몸의 감각','예: 창밖으로 가로등이 하나씩 지나가고, 이상하게 마음이 편하다'],['change','여운','끝에 남는 마음이나 이미지','예: 내일도 이 버스를 타고 싶어진다']]},
  goal:{hidden:1,n:'욕망과 갈등 (이전 양식)',d:'예전 양식이에요. 다른 양식으로 바꿔도 적어 둔 내용은 메모로 남아요.',f:[['want','원하는 것','',''],['block','막는 것','',''],['change','달라지는 것','','']]}
@@ -396,8 +396,8 @@ const EMO=/(슬펐|슬펐다|슬프다|화가 ?났|화났|기뻤|기쁘다|행�
 
 /* ---------- data ---------- */
 function seed(){
-  const now=Date.now(),c={id:uid(),name:'서윤',color:COLORS[0],line:'겁이 많지만 한번 정하면 고집이 센 스물일곱',who:'조용하고 말수가 적다. 남의 부탁을 잘 거절하지 못한다.',likes:'비 그친 뒤의 냄새, 손으로 쓴 편지',fears:'잊어버리는 것. 특히 언니에 대한 기억이 흐려지는 것',inner:'겉으로는 담담하지만, 사실은 언니가 사라진 날을 매일 떠올린다.',voice:'말끝을 흐린다. "…그런가." 를 자주 쓴다.',memo:'',sample:true,created:now,updated:now};
-  const body='비가 그친 뒤에도 도시는 한동안 젖어 있었다. 가로등 아래 고인 물이 [희미하게? 더 쓸쓸한 느낌으로] 빛났다. 서윤은 우산을 접어 든 채 낯선 골목 앞에 멈춰 섰다. 지도에는 없는 길이었다.\n\n오래된 우체통 하나가 담벼락에 기대어 있었다. 녹슨 입구 사이로 누렇게 바랜 봉투 모서리가 삐죽 나와 있었다. 받는 사람의 이름을 읽는 순간, 서윤은 너무 놀랐다. 그것은 십 년 전에 사라진 언니의 이름이었다.';
+  const now=Date.now(),c={id:uid(),name:'소이',color:COLORS[0],line:'겁이 많지만 한번 정하면 고집이 센 스물일곱',who:'조용하고 말수가 적다. 남의 부탁을 잘 거절하지 못한다.',likes:'비 그친 뒤의 냄새, 손으로 쓴 편지',fears:'잊어버리는 것. 특히 언니에 대한 기억이 흐려지는 것',inner:'겉으로는 담담하지만, 사실은 언니가 사라진 날을 매일 떠올린다.',voice:'말끝을 흐린다. "…그런가." 를 자주 쓴다.',memo:'',sample:true,created:now,updated:now};
+  const body='비가 그친 뒤에도 도시는 한동안 젖어 있었다. 가로등 아래 고인 물이 [희미하게? 더 쓸쓸한 느낌으로] 빛났다. 소이는 우산을 접어 든 채 낯선 골목 앞에 멈춰 섰다. 지도에는 없는 길이었다.\n\n오래된 우체통 하나가 담벼락에 기대어 있었다. 녹슨 입구 사이로 누렇게 바랜 봉투 모서리가 삐죽 나와 있었다. 받는 사람의 이름을 읽는 순간, 소이는 너무 놀랐다. 그것은 십 년 전에 사라진 언니의 이름이었다.';
   const s={id:uid(),title:'비가 그친 저녁',charIds:[c.id],frame:'three',a1:'비 그친 저녁, 지도에 없는 골목의 우체통에서 십 년 전 사라진 언니 앞으로 온 편지를 발견한다',a2:'편지를 보낸 사람을 찾을수록 가족이 숨겨 온 일이 드러난다',a3:'',a4:'',pov:'3',status:'draft',body,scenes:['우체통에서 언니 이름이 적힌 편지를 발견하는 장면'],memo:'',checks:{},snaps:[],sample:true,created:now,updated:now};
   return {v:2,chars:[c],stories:[s],ideas:[{id:uid(),text:'편지를 보낸 사람이 사실 언니의 오랜 친구였다는 걸 알게 되는 장면',charIds:[c.id],used:false,sample:true,created:now},{id:uid(),text:'비 오는 날 옥상에서 둘이 싸우는 장면',charIds:[],used:false,sample:true,created:now}],log:{},last:s.id};
 }
@@ -422,6 +422,7 @@ function norm(d){
   const mig=o=>{Object.keys(o.cv||{}).forEach(id=>{const v=o.cv[id];if(v&&v.diff){const b=d.chars.find(c=>c.id===id);v.who=((b&&b.who)?b.who+'\n':'')+'이 이야기에서: '+v.diff;delete v.diff}})};
   d.stories.forEach(s=>{s.charIds=s.charIds||[];s.scenes=s.scenes||[];s.checks=s.checks||{};s.snaps=s.snaps||[];['title','pov','body','memo',...FKEYS].forEach(k=>s[k]=s[k]||'');if(s.frame==='mood')s.frame='sketch';if(s.frame==='free'){s.frame='syn';if(!s.syn){s.syn=s.want;s.want=''}}if(!s.frame||!FR[s.frame])s.frame=(s.want||s.block||s.change)?'goal':'syn';s.status=ST[s.status]?s.status:'draft';s.cv=s.cv||{};mig(s)});
   d.ideas.forEach(x=>{x.charIds=x.charIds||[];x.text=x.text||''});
+  const ren=t=>(t||'').replace(/서윤(은|을|과|아)?/g,(m,j)=>'소이'+({은:'는',을:'를',과:'와',아:'야'}[j]||''));d.chars.forEach(c=>{if(c.sample)['name','line','set','who','likes','fears','inner','voice','memo'].forEach(k=>c[k]=ren(c[k]))});d.stories.forEach(x=>{if(x.sample)['title','body','memo',...FKEYS].forEach(k=>x[k]=ren(x[k]))});d.ideas.forEach(x=>{if(x.sample)x.text=ren(x.text)});
   d.series.forEach(r=>{r.charIds=r.charIds||[];r.cv=r.cv||{};mig(r);r.target=+r.target||0;r.due=r.due||'';['title','line','goal','wall','end','memo'].forEach(k=>r[k]=r[k]||'')});
   d.stories.forEach(s=>{if(s.seriesId&&!d.series.some(r=>r.id===s.seriesId))s.seriesId=null});
   return d;
@@ -871,7 +872,7 @@ function charForm(c){
   ctxOf('char',c?c.id:null);
   let color=c?c.color:COLORS[db.chars.length%COLORS.length];
   fsheet(c?'인물 카드 고치기':'새 인물',`
-  <label for="cN">이름</label><input id="cN" value="${esc(c?.name||'')}" placeholder="예: 서윤">
+  <label for="cN">이름</label><input id="cN" value="${esc(c?.name||'')}" placeholder="예: 소이">
   <label for="cL">한 줄 소개</label><input id="cL" value="${esc(c?.line||'')}" placeholder="예: 겁이 많지만 한번 정하면 끝까지 가는 사람">
   <p class="note">여기엔 이 인물의 기본 모습을 적어요. 이야기마다 직업이나 환경, 성격이 달라지면 그 이야기의 계획에서 <b style="color:var(--acc);font-weight:500">이 이야기용으로</b> 고칠 수 있어요. 기본 카드는 그대로 남아요.</p>
   ${CK.slice(1).map(([k,l,h])=>`<label for="c_${k}">${l}${h?` · ${h}`:''}</label><textarea id="c_${k}">${esc(c?.[k]||'')}</textarea>`).join('')}
@@ -1151,7 +1152,7 @@ function pullIdea(){
   menu('어떤 아이디어를 가져올까요?',open.slice(0,15).map(x=>({l:x.text.length>40?x.text.slice(0,40)+'…':x.text,s:names(x.charIds),f:()=>{cur.scenes.push(x.text);x.used=true;save();closeAll();db.settings.planOpen=true;fillEditor();toast('기획의 ‘넣을 장면’에 들어갔어요')}})),'고른 아이디어는 기획에 들어가고, 사용함으로 표시돼요.');
 }
 function findForm(){
-  sheet(`<h3>찾기 · 바꾸기</h3><label for="fF">찾을 말</label><input id="fF" placeholder="예: 서윤">
+  sheet(`<h3>찾기 · 바꾸기</h3><label for="fF">찾을 말</label><input id="fF" placeholder="예: 소이">
   <p id="fN" style="margin-top:8px;font-size:13px">　</p>
   <label for="fR">바꿀 말</label><input id="fR" placeholder="비워 두면 지워져요">
   <div class="row"><button class="btn ghost" data-s="next" style="margin-right:auto">다음 찾기</button><button class="btn ghost" data-s="no">취소</button><button class="btn" data-s="ok">모두 바꾸기</button></div>`,()=>{
