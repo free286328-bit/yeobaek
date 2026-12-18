@@ -151,7 +151,7 @@ details.rv summary b{font-weight:500}details.rv summary>span:last-child{margin-l
 #editor.paper .sym button{background:#0000000a;border-color:#00000014;color:var(--pink)}#editor.paper .sym button:first-child{color:#8a6d32;border-color:#8a6d3255}
 #editor.paper .efoot .cnt{color:var(--pmute)}#editor.paper .efoot button{border-color:#00000020;color:var(--pmute)}#editor.paper #eMarks{color:#8a6d32;border-color:#8a6d3266}
 #editor.paper .plan{background:#0000000a;border-color:#00000014}#editor.paper .plan .ph,#editor.paper .pl{color:#4b463e;border-color:#0000000f}#editor.paper .plan .ph b,#editor.paper .plan .pe button{color:#8a6d32}#editor.paper .pl small,#editor.paper .pl .no,#editor.paper .hint{color:#9a9386}
-#editor.paper .ebar .sv{color:#9a9386}#editor.paper #exitFocus{background:#e6e1d6;border-color:#00000014;color:var(--pmute)}
+#editor.paper .ebar .sv{color:#9a9386}#editor.paper .eq button{border-color:#0000001a;color:var(--pmute)}#editor.paper .eq button:hover{color:var(--pink);border-color:#8a6d3266}#editor.paper #exitFocus{background:#e6e1d6;border-color:#00000014;color:var(--pmute)}
 .ep-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
 .ep-row.solo{grid-template-columns:minmax(0,1fr) auto}.ep-row .card{margin-bottom:12px}.ep-row .icon{margin-bottom:12px}
 .seg button.newser{border-style:dashed;color:var(--acc)}
@@ -207,6 +207,10 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
 #editor.out{animation:sheetDown .26s ease-in forwards}
 .ebar{display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;border-bottom:1px solid var(--line);background:#121211cc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .ebar .lbl{flex:1;color:var(--mute);font-size:12.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:2px}
+.eq{display:none;gap:6px;margin:0 8px;overflow-x:auto}
+.eq button{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--mute);white-space:nowrap;flex:none}
+.eq button:hover{color:var(--ink);border-color:#cdb88a66}
+@media (min-width:900px){.eq{display:flex}}
 .ebar .sv{color:var(--faint);font-size:12px;padding:0 4px;white-space:nowrap}
 .sv.saving{color:var(--acc)}.sv.saving::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:middle;animation:pulse 1s ease-in-out infinite}
 .escroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -245,6 +249,7 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
   <div class="ebar">
     <button class="icon" data-act="closeEditor" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="lbl" id="eLbl"></div>
+    <div class="eq" aria-label="빠른 도구"><button data-act="tq" data-q="next">다음 편</button><button data-act="tq" data-q="check">퇴고 도우미</button><button data-act="tq" data-q="cast">설정집</button><button data-act="tq" data-q="find">찾기</button><button data-act="tq" data-q="snaps">버전 기록</button><button data-act="tq" data-q="export">내보내기</button><button data-act="tq" data-q="focus">집중 모드</button></div>
     <span class="sv" id="eSv">저장됨</span>
     <button class="icon" data-act="tools" aria-label="집필 도구"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
   </div>
@@ -1154,7 +1159,7 @@ function tools(){
     {l:'지금 버전 보관',f:()=>{snap(s,s.body,'직접 보관');save();closeAll();toast('지금 버전을 보관했어요')}},
     {l:'집중 모드',f:()=>{closeAll();$('editor').classList.add('focus');$('eBody').focus()}},
     {l:'보기 설정',s:`${db.settings.paper?'종이':'먹색'}${db.settings.tw?' · 타자기':''}`,f:typeForm},
-    {l:'내보내기',s:'포스타입 · TXT',f:()=>exportMenu(s.title,`${s.title||'제목 없음'}\n\n${s.body}`,`${sr?sr.title+' '+epNo(s)+'화 ':''}${s.title||'원고'}`)},
+    {l:'내보내기',s:'포스타입 · TXT',f:()=>exportCur()},
     {l:'Claude에게 피드백 받기',s:'기획과 원고를 복사',f:()=>{closeAll();copyText(fbText(s),'복사했어요. Claude 대화에 붙여넣으세요')}},
     {l:'원고 삭제',danger:true,f:()=>ask('원고를 삭제할까요?',`‘${s.title||'제목 없음'}’(${n(cnt(s.body))}자)이 지워져요. 되돌릴 수 없어요.`,'삭제',()=>{const id=s.id;db.stories=db.stories.filter(x=>x!==s);if(db.last===id)db.last=null;base=s.body;cur=null;save();const ed=$('editor');ed.classList.remove('on','focus');document.body.classList.remove('editing');document.body.style.overflow='';render()})}
   ]);
@@ -1169,6 +1174,7 @@ function nextPiece(s){
   const was=!!s.seriesId,r=groupStory(s);if(!was)setTimeout(()=>toast('앞 편과 함께 하나의 작품으로 묶었어요'),400);
   const rid0=r.id;if(cur)closeEditor();closeAll();setTimeout(()=>planForm(null,{seriesId:rid0}),cur?0:300);
 }
+function exportCur(){const s=cur,sr=s.seriesId&&R(s.seriesId);exportMenu(s.title,`${s.title||'제목 없음'}\n\n${s.body}`,`${sr?sr.title+' '+epNo(s)+'화 ':''}${s.title||'원고'}`)}
 function castSheet(){
   const cs=cur.charIds.map(C).filter(Boolean);
   const cx=db.codex.filter(x=>!x.seriesId||x.seriesId===cur.seriesId);
@@ -1252,6 +1258,7 @@ document.addEventListener('click',ev=>{
   else if(a==='planToggle'){db.settings.planOpen=!db.settings.planOpen;save();$('plan').classList.toggle('open',db.settings.planOpen)}
   else if(a==='editPlan')planForm(cur);
   else if(a==='tools')tools();
+  else if(a==='tq'&&cur){({next:()=>nextPiece(cur),check:checkSheet,cast:castSheet,find:findForm,snaps:snapList,export:exportCur,focus:()=>{$('editor').classList.add('focus');$('eBody').focus()}})[b.dataset.q]()}
   else if(a==='marks')marksSheet();
   else if(a==='status')statusMenu();
   else if(a==='focus')$('editor').classList.toggle('focus');
