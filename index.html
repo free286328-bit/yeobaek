@@ -1065,7 +1065,9 @@ function closeEditor(){
 $('eTitle').addEventListener('input',onEdit);
 $('eBody').addEventListener('input',onEdit);
 const qIns=(t,v,s,e,c)=>{t.setRangeText(v,s,e,'end');t.setSelectionRange(s+c,s+c);onEdit()};
-$('eBody').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&(e.code==='Quote'||e.key==="'"||e.key==='"')){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;qIns(t,'“'+t.value.slice(a,b)+'”',a,b,a===b?1:b-a+2)}});
+$('eBody').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&(e.code==='Quote'||e.key==="'"||e.key==='"')){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;qIns(t,'“'+t.value.slice(a,b)+'”',a,b,a===b?1:b-a+2)}
+else if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.code==='Period'||e.key==='.')){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;qIns(t,'…',a,b,1)}});
+$('eBody').addEventListener('input',e=>{if(e.inputType!=='insertText'||e.data!=='.')return;const t=e.target,p=t.selectionStart;if(p===t.selectionEnd&&p>=3&&t.value.slice(p-3,p)==='...')qIns(t,'…',p-3,p,1)});
 ['focus','click','keyup'].forEach(x=>$('eBody').addEventListener(x,()=>setTimeout(keepCaret,x==='focus'?350:0)));
 $('eBody').addEventListener('compositionend',()=>{autoSize();keepCaret()});
 document.fonts&&document.fonts.ready.then(()=>{if(cur){$('eBody').style.height='';autoSize()}});
