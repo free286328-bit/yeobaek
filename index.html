@@ -375,7 +375,7 @@ const FR={
  syn:{n:'시놉시스',d:'한 문장 요약과 줄거리. 가장 가볍고, 어떤 이야기에도 맞아요.',f:[['logline','한 문장 요약','누가, 무엇 때문에, 어떻게 되는 이야기인가요?','예: 사라진 언니 앞으로 온 편지를 받은 동생이, 보낸 사람을 찾아 낯선 골목을 헤맨다'],['syn','줄거리','처음부터 끝까지 흐름을 편하게 적어요','시작, 중간, 끝을 몇 문장으로']]},
  three:{n:'3막 구조',d:'발단 · 전개 · 절정 · 결말. 사건과 갈등이 있는 이야기에 가장 널리 쓰여요.',f:[['a1','발단','인물과 일상, 그리고 그걸 흔드는 사건','예: 퇴근길, 지도에 없는 골목에서 언니 이름이 적힌 편지를 발견한다'],['a2','전개','일이 커지고, 방해나 갈등이 쌓여요','예: 보낸 사람을 찾을수록 가족이 숨긴 일이 드러난다'],['a3','절정','가장 큰 선택이나 맞섬','예: 편지를 끝까지 읽을지, 덮을지 정해야 한다'],['a4','결말','그 결과로 무엇이 달라지나요?','예: 언니를 찾지는 못하지만, 언니를 놓아준다']]},
  ksj:{n:'기승전결',d:'큰 갈등 없이 ‘전’의 뜻밖의 전환으로 끌고 가요. 짧은 글과 일상물에 잘 맞아요.',f:[['want','기','인물과 평범한 상황','예: 매일 같은 시간에 고양이 밥을 주는 소이'],['block','승','상황이 이어지거나 조금씩 쌓여요','예: 어느 날부터 밥그릇 옆에 도토리가 놓여 있다'],['turn','전','예상 못 한 전환','예: 도토리를 두고 간 건 옆집 꼬마였다'],['change','결','전환 덕분에 달라 보이는 것','예: 이제 밥은 둘이서 준다']]},
- ep:{hidden:1,n:'이어 쓰는 화 (이전 양식)',d:'앞 화에 이어지는 한 화를 짜는 양식. 지난 화에서 받고, 이번 화의 사건을 쓰고, 다음 화가 궁금하게 끝내요.',f:[['prev','이어받는 것','지난 화가 끝난 자리','예: 편지에 적힌 주소를 알아냈다'],['event','이번 화의 사건','이번 화에서 벌어지는 일과 달라지는 것','예: 주소의 집에 가 보지만 아무도 없고, 같은 편지가 쌓여 있다'],['hook','끝 장면','다음 화가 궁금해지게 끝내는 장면이나 한 줄','예: 맨 위 편지의 보낸 날짜가 어제다']]},
+ ep:{n:'회차 기획',d:'이번 화만 가볍게 짜요. 작품 전체의 기획(구조, 줄거리)은 작품에 따로 있어서 매번 다시 적지 않아도 돼요.',f:[['prev','앞 화에서 이어받는 것','앞 화가 끝난 자리. 자동으로 채워져요','예: 편지에 적힌 주소를 알아냈다'],['event','이번 화에서 일어날 일','몇 줄이면 충분해요. 무엇이 일어나고, 무엇이 달라지나요?','예: 주소의 집에 가 보지만 아무도 없고, 같은 편지가 쌓여 있다'],['hook','끝 장면','다음 화가 궁금해지게 끝낼 장면이나 한 줄 (선택)','예: 맨 위 편지의 보낸 날짜가 어제다']]},
  sketch:{n:'장면 스케치',d:'사건보다 한 순간과 분위기를 그리는 짧은 글. 일상물, 분위기 글에 맞아요.',f:[['want','순간','보여 주고 싶은 장면','예: 퇴근길 버스에서 졸다가 종점까지 가 버린 밤'],['block','감각 · 분위기','소리, 빛, 냄새, 몸의 감각','예: 창밖으로 가로등이 하나씩 지나가고, 이상하게 마음이 편하다'],['change','여운','끝에 남는 마음이나 이미지','예: 내일도 이 버스를 타고 싶어진다']]},
  goal:{hidden:1,n:'욕망과 갈등 (이전 양식)',d:'예전 양식이에요. 다른 양식으로 바꿔도 적어 둔 내용은 메모로 남아요.',f:[['want','원하는 것','',''],['block','막는 것','',''],['change','달라지는 것','','']]}
 };
@@ -386,7 +386,7 @@ const CHECKS_F={
  syn:[['want','한 문장 요약대로 이야기가 흘러가나요? 중간에 다른 이야기가 되지 않았나요?','중심'],['change','끝에 처음과 달라진 것이나 남는 것이 있나요?','구성']],
  three:[['want','발단의 사건이 빨리 나오나요? 앞부분이 설명으로만 채워지지 않았나요?','발단'],['block','전개에서 갈등이 점점 커지나요? 너무 쉽게 풀리지 않나요?','전개'],['turn','절정에서 인물이 스스로 선택하나요?','절정'],['change','결말에서 무엇이 달라졌는지 보이나요?','결말'],['link','장면들이 "그리고"가 아니라 "그래서, 그런데"로 이어지나요?','구성']],
  ksj:[['want','‘기’에서 인물과 상황이 금방 그려지나요?','기'],['block','‘승’이 너무 길거나 지루하지 않나요?','승'],['turn','‘전’이 정말 뜻밖인가요? 그러면서도 앞에 작은 단서가 있었나요?','전'],['change','‘결’에서 전환 덕분에 무언가가 다르게 보이나요?','결']],
- ep:[['want','지난 화를 안 읽은 독자도 따라올 수 있게 앞부분이 자연스러운가요?','이어받기'],['block','이번 화 안에서 무언가 하나는 달라지나요?','사건'],['turn','마지막 장면이 다음 화를 궁금하게 만드나요?','끝 장면'],['link','설정집과 어긋나는 곳은 없나요?','설정']],
+ ep:[['block','이번 화 안에서 무언가 하나는 달라지나요?','사건'],['link','설정집과 어긋나는 곳은 없나요?','설정']],
  sketch:[['want','보여 주고 싶은 순간이 장면으로 그려지나요?','장면'],['block','분위기를 감정 이름 대신 감각으로 보여 줬나요?','감각'],['change','끝에 작은 마음의 움직임이나 여운이 남나요?','여운']],
  goal:[['want','인물이 원하는 것이 글에 드러나나요?','원하는 것'],['block','원하는 것이 너무 쉽게 이뤄지지 않나요?','갈등'],['change','끝에 처음과 달라진 것이 있나요?','구성']]
 };
@@ -398,7 +398,7 @@ const CHECKS_C=[
  ['show','중요한 순간의 감정을 이름 대신 행동이나 모습으로 보여 줬나요?','보여 주기']
 ];
 const checksOf=s=>{const n=s.seriesId?epNo(s):0,r=s.seriesId&&R(s.seriesId),more=r&&eps(r).length>n;return [...(CHECKS_F[s.frame]||CHECKS_F.syn),...(n>1?[['cprev','앞 편을 안 읽은 독자도 따라올 수 있게 시작이 자연스러운가요?','이어 쓰기']]:[]),...(n&&(more||s.hook)?[['chook','마지막 장면이 다음 화를 궁금하게 만드나요?','끝 장면']]:[]),...CHECKS_C]};
-const planHead=s=>{const f=frOf(s).f[0];return s[f[0]]?`${f[1]} · ${s[f[0]]}`:''};
+const planHead=s=>{if(s.frame==='ep'){const v=s.event||s.hook;return v?`이번 화 · ${v}`:''}const f=frOf(s).f[0];return s[f[0]]?`${f[1]} · ${s[f[0]]}`:''};
 const EMO=/(슬펐|슬펐다|슬프다|화가 ?났|화났|기뻤|기쁘다|행복했|행복하다|무서웠|두려웠|긴장했|외로웠|설렜|짜증(이 ?)?났|불안했|당황했|놀랐|부끄러웠|서운했|억울했|우울했|답답했|신났|감동했|미안했|고마웠|속상했|허전했|그리웠|질투(가 ?)?났|싫었다|좋았다|기분이 (좋|나빴|이상))/;
 
 /* ---------- data ---------- */
@@ -431,6 +431,11 @@ function norm(d){
   d.ideas.forEach(x=>{x.charIds=x.charIds||[];x.text=x.text||''});
   const ren=t=>(t||'').replace(/서윤(은|을|과|아)?/g,(m,j)=>'소이'+({은:'는',을:'를',과:'와',아:'야'}[j]||''));d.chars.forEach(c=>{if(c.sample)['name','line','set','who','likes','fears','inner','voice','memo'].forEach(k=>c[k]=ren(c[k]))});d.stories.forEach(x=>{if(x.sample)['title','body','memo',...FKEYS].forEach(k=>x[k]=ren(x[k]))});d.ideas.forEach(x=>{if(x.sample)x.text=ren(x.text)});
   d.series.forEach(r=>{r.charIds=r.charIds||[];r.cv=r.cv||{};mig(r);r.target=+r.target||0;r.due=r.due||'';['title','line','syn','goal','wall','end','memo'].forEach(k=>r[k]=r[k]||'')});
+  if(!d.settings.planMig){d.series.forEach(r=>{const e=d.stories.filter(x=>x.seriesId===r.id).sort((a,b)=>(a.order||0)-(b.order||0)),f=e[0];if(!f||f.frame==='ep'||!FR[f.frame])return;
+    const fr=FR[f.frame],old=[f.syn,f.a1,f.a2,f.a3,f.a4].filter(Boolean).join('\n'),keys=fr.f.map(([k])=>k).filter(k=>!['logline','prev','event','hook'].includes(k));
+    if(r.syn&&r.syn.trim()!==old.trim())return;if(!keys.some(k=>f[k])&&!f.logline)return;
+    r.syn=fr.f.filter(([k])=>keys.includes(k)&&f[k]).map(([k,l])=>k==='syn'?f[k]:`${l}: ${f[k]}`).join('\n');if(!r.line)r.line=f.logline||'';
+    [...keys,'logline'].forEach(k=>f[k]='');f.frame='ep'});d.settings.planMig=1}
   if(!d.settings||!d.settings.ttlMig){d.stories.forEach(x=>{const r=x.seriesId&&d.series.find(y=>y.id===x.seriesId);if(r&&x.title&&x.title.trim()===r.title.trim())x.title=''});d.settings=d.settings||{};d.settings.ttlMig=1}
   d.stories.forEach(s=>{if(s.seriesId&&!d.series.some(r=>r.id===s.seriesId))s.seriesId=null});
   return d;
@@ -449,6 +454,7 @@ const ovOf=(o,id)=>((o&&o.cv)||{})[id]||{};
 function parentCard(id,serId){const c=C(id)||{};const r=serId&&R(serId),so=r?ovOf(r,id):{},o={...c};CKk().forEach(k=>{if(so[k])o[k]=so[k].trim()});return o}
 function effCard(s,id){const p=parentCard(id,s.seriesId),ov=ovOf(s,id),o={...p};CKk().forEach(k=>{if(ov[k])o[k]=ov[k].trim()});return o}
 const diffKeys=(s,id)=>{const b=C(id)||{},e=effCard(s,id);return CKk().filter(k=>(e[k]||'')!==(b[k]||''))};
+const unpiece=(s,r)=>{if(r){s.ep=s.title||'';s.title=r.title||''}s.seriesId=null;s.order=0};
 const ttl=s=>{const r=s&&s.seriesId&&R(s.seriesId);return r?(s.title||`${epNo(s)}화`):(s&&(s.title||s.ep)||'제목 없음')};
 const epTitle=s=>s.seriesId&&R(s.seriesId)?(s.title||''):(s.ep||'');
 const epLbl=s=>{const r=s.seriesId&&R(s.seriesId);return r?(eps(r).length>1?`${r.title} · ${epNo(s)}화`:r.title):''};
@@ -789,7 +795,8 @@ function planForm(s,preset={}){
   let ser=s?(s.seriesId||''):(preset.seriesId||'');
   const sr=ser&&R(ser),prev=sr?eps(sr).filter(x=>x!==s).slice(-1)[0]:null;
   const hasPrev=sr&&eps(sr).some(x=>x!==s);
-  if(!frame)frame=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden?db.settings.lastFrame:'syn');
+  if(!frame&&ser)frame='ep';
+  if(!frame)frame=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden&&db.settings.lastFrame!=='ep'?db.settings.lastFrame:'syn');
   const endOf=x=>{if(!x)return '';const p=x.hook||x.a4||x.change||x.event;if(p)return p;const ss=((x.body||'').match(/[^.!?…\n]+[.!?…”"]*/g)||[]).map(t=>t.trim()).filter(Boolean);return ss.slice(-2).join(' ').slice(-160)};
   if(isNew&&sr&&prev&&!fv.prev)fv.prev=endOf(prev);
   if(isNew&&sr&&!sel.length)sr.charIds.forEach(i=>sel.push(i));
@@ -798,7 +805,7 @@ function planForm(s,preset={}){
   <p class="note" style="margin-top:14px">비워 둔 칸은 나중에 채워도 돼요. 바로 ‘쓰기 시작’을 눌러도 괜찮아요.</p>
   <div class="lab2"><b>1. 등장인물</b>여러 명을 골라도 돼요</div>${pickH(sel,'pPick')}<div id="pCv"></div>
   <div class="lab2"><b>2. 기획 양식</b>쓰다가 바꿔도 적어 둔 내용은 남아요</div>
-  <div class="frs" id="pFr">${[...FRK,...(FR[frame]&&FR[frame].hidden?[frame]:[])].map(k=>[k,FR[k]]).map(([k,f])=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"><b>${f.n}</b></button>`).join('')}</div>
+  <div class="frs" id="pFr">${['ep',...FRK,...(FR[frame]&&FR[frame].hidden?[frame]:[])].map(k=>[k,FR[k]]).map(([k,f])=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"${k==='ep'?' style="grid-column:1/-1"':''}><b>${f.n}</b>${k==='ep'?'<span style="display:block;font-size:12px;color:var(--faint);margin-top:2px">추천 · 이번 화에서 일어날 일과 끝 장면만</span>':''}</button>`).join('')}</div>
   <p class="note" id="pFd" style="margin-top:10px"></p>
   <div id="pF"></div>
   <div id="pCont"></div>
@@ -820,11 +827,11 @@ function planForm(s,preset={}){
     save();setTimeout(()=>openStory(ns),280);
   });
   const cvTmp={},pf=id=>parentCard(id,ser);if(s)s.charIds.forEach(id=>{cvTmp[id]={...effCard(s,id)}});
-  const readF=()=>{document.querySelectorAll('#pF [data-f],#pCont [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const o={};FKEYS.forEach(k=>o[k]=(fv[k]||'').trim());if(!sr)db.settings.lastFrame=frame;return o};
+  const readF=()=>{document.querySelectorAll('#pF [data-f],#pCont [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const o={};FKEYS.forEach(k=>o[k]=(fv[k]||'').trim());if(!sr&&frame!=='ep')db.settings.lastFrame=frame;return o};
   const drawF=()=>{document.querySelectorAll('#pF [data-f],#pCont [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const f=FR[frame];$('pFd').textContent=f.d;
-    $('pF').innerHTML=f.f.map(([k,l,h,ph],i)=>`<label for="pf_${k}"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">${i+3}. ${l}</b>${h}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(fv[k]||'')}</textarea>`).join('');
+    const first=frame==='ep'&&!(openCont&&cont&&posOf(cont).prev);
+    $('pF').innerHTML=f.f.filter(([k])=>!(first&&k==='prev')).map(([k,l,h,ph],i)=>`<label for="pf_${k}"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">${i+3}. ${l}</b>${h}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(fv[k]||'')}</textarea>`).join('');
     requestAnimationFrame(()=>$('pF').querySelectorAll('textarea').forEach(grow))};
-  drawF();
   $('pFr').addEventListener('click',()=>setTimeout(()=>typeof drawCont==='function'&&drawCont(),0));
   $('pFr').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;frame=b.dataset.v;[...$('pFr').children].forEach(x=>x.classList.toggle('cur',x===b));drawF()};
   bindPick('pPick',sel,()=>cvBox('pCv',sel,cvTmp,pf,'이 이야기'));cvBox('pCv',sel,cvTmp,pf,'이 이야기');
@@ -842,7 +849,10 @@ function planForm(s,preset={}){
   const drawT=()=>{const w=$('pTw');if(!w)return;if($('pW'))wVal=$('pW').value;
     if(!isNew||(openCont&&cont)){w.innerHTML='';return}
     w.innerHTML=`<label for="pW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">작품 제목</b>가제여도 괜찮아요. 각 화의 제목은 본문 바로 위 제목 칸에 적어요</label><input id="pW" value="${esc(wVal||'')}" placeholder="나중에 정해도 돼요">`};
-  const drawCont=()=>{const box=$('pCont');if(!box)return;
+  const syncEp=()=>{const fr=$('pFr'),eb=fr&&fr.querySelector('[data-v=ep]');if(!eb)return;const piece=!!(openCont&&cont);eb.hidden=!piece&&frame!=='ep';
+    let nf=null;if(!piece&&frame==='ep'&&isNew&&!frameTouched)nf=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden&&db.settings.lastFrame!=='ep'?db.settings.lastFrame:'syn');else if(piece&&isNew&&!frameTouched&&frame!=='ep')nf='ep';
+    if(nf){frame=nf;[...fr.children].forEach(x=>x.classList.toggle('cur',x.dataset.v===frame));drawF()}};
+  const drawCont=()=>{const box=$('pCont');if(!box)return;syncEp();
     box.querySelectorAll('[data-f]').forEach(t=>fv[t.dataset.f]=t.value);
     const works=db.series,lone=recent(db.stories.filter(x=>!x.seriesId&&x!==s)).slice(0,12);
     if(!openCont){box.innerHTML=(works.length||lone.length)?'<button type="button" class="linkadd" id="pContOpen">＋ 앞 이야기에 이어 쓰기</button>':'';const o=$('pContOpen');if(o)o.onclick=()=>{openCont=true;drawCont()};drawT();return}
@@ -858,9 +868,9 @@ function planForm(s,preset={}){
       if(!(fv.prev||'').trim()||fv.prev===autoPrev){autoPrev=pp.prev?endOf(pp.prev):'';fv.prev=autoPrev}
       const pe=$('pf_prev');if(pe)fv.prev=pe.value===autoPrev?autoPrev:pe.value;drawCont();const n=$('pf_prev');if(n&&!n.value)n.value=fv.prev}};
   if(isNew&&cont&&!(fv.prev||'').trim()){const pp=posOf(cont);if(pp.prev){fv.prev=endOf(pp.prev);autoPrev=fv.prev}}
-  drawCont();
+  drawF();drawCont();
   const ps=$('pSer');if(ps)ps.onclick=e=>{if(e.target.closest('[data-new]')){const f=readF();const pre={title:$('pW')?$('pW').value.trim():'',line:f.logline,syn:[f.syn,f.a1,f.a2,f.a3,f.a4].filter(Boolean).join('\n')||[f.want,f.block,f.turn,f.change].filter(Boolean).join('\n'),charIds:sel.slice()};clearDraft();seriesForm(null,pre);return}const b=e.target.closest('[data-v]');if(!b)return;ser=b.dataset.v;[...ps.children].forEach(x=>x.classList.toggle('cur',x===b));serNote();
-    if(!frameTouched){const nf=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden?db.settings.lastFrame:'syn');if(nf!==frame){frame=nf;[...$('pFr').children].forEach(x=>x.classList.toggle('cur',x.dataset.v===frame));drawF()}}
+    if(!frameTouched){const nf=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden&&db.settings.lastFrame!=='ep'?db.settings.lastFrame:'syn');if(nf!==frame){frame=nf;[...$('pFr').children].forEach(x=>x.classList.toggle('cur',x.dataset.v===frame));drawF()}}
     const r=ser&&R(ser),pv=r?eps(r).filter(x=>x!==s).slice(-1)[0]:null;if(r&&pv&&!(fv.prev||'').trim()){fv.prev=endOf(pv);const e=$('pf_prev');if(e){e.value=fv.prev;grow(e)}}};
 }
 
@@ -882,12 +892,12 @@ function seriesForm(r,pre={}){
   ${r?'<div class="row" style="margin-top:30px;justify-content:flex-start"><button type="button" class="btn danger" id="rDel">작품 삭제</button></div>':''}`,r?'저장':'만들기',()=>{
     const t=$('rT').value.trim();if(!t){toast('작품 제목을 적어 주세요');$('rT').focus();return false}
     const d={title:t,line:$('rL').value.trim(),syn:$('rS').value.trim(),charIds:sel,cv:cvRead('rCv',sel,cvT,rpf),goal:$('rG').value.trim(),wall:$('rW').value.trim(),end:$('rE').value.trim(),memo:$('rM').value.trim(),target:+$('rTg').value||0,due:$('rDu').value||'',updated:Date.now()};
-    if(r){Object.assign(r,d);save();render();return}
+    if(r){Object.assign(r,d);save();render();if(cur)fillEditor();return}
     const nr=Object.assign({id:uid(),created:Date.now()},d);db.series.push(nr);if(pre.story){const st=S(pre.story);if(st){st.seriesId=nr.id;st.order=1;if(!Object.keys(nr.cv||{}).length&&st.cv){nr.cv=JSON.parse(JSON.stringify(st.cv));st.cv={}}if(cur===st)fillEditor()}}save();setTimeout(()=>{if(!cur)go('series',nr.id);toast(pre.story?'작품으로 만들었어요. 이 이야기가 첫 편이에요':'작품을 만들었어요. ‘첫 이야기 쓰기’로 시작하세요')},0);
   });
   const cvT={},rpf=id=>({...(C(id)||{})});if(r)r.charIds.forEach(id=>{const o={...(C(id)||{})};Object.assign(o,Object.fromEntries(Object.entries(ovOf(r,id)).filter(([,v])=>v)));cvT[id]=o});
   bindPick('rPick',sel,()=>cvBox('rCv',sel,cvT,rpf,'이 작품'));cvBox('rCv',sel,cvT,rpf,'이 작품');
-  const del=$('rDel');if(del)del.onclick=()=>ask('작품을 삭제할까요?',`‘${r.title}’의 기획이 지워져요. ${eps(r).length}화의 이야기는 지워지지 않고 따로 된 이야기로 남아요.`,'삭제',()=>{eps(r).forEach(x=>x.seriesId=null);db.series=db.series.filter(x=>x!==r);save();setTimeout(()=>go('stories'),0)});
+  const del=$('rDel');if(del)del.onclick=()=>ask('작품을 삭제할까요?',`‘${r.title}’의 기획이 지워져요. ${eps(r).length}화의 이야기는 지워지지 않고 따로 된 이야기로 남아요.`,'삭제',()=>{eps(r).forEach(x=>unpiece(x,r));db.series=db.series.filter(x=>x!==r);save();setTimeout(()=>go('stories'),0)});
 }
 function epMenu(s){
   const r=R(s.seriesId),e=eps(r),i=e.indexOf(s);
@@ -895,7 +905,7 @@ function epMenu(s){
   menu(`${i+1}화${s.title?' · '+s.title:''}`,[
     {l:'앞으로 옮기기',disabled:i===0,f:()=>swap(i-1)},
     {l:'뒤로 옮기기',disabled:i===e.length-1,f:()=>swap(i+1)},
-    {l:'작품에서 빼기',s:'따로 된 이야기로 남아요',f:()=>{s.seriesId=null;save();closeAll();render()}}
+    {l:'작품에서 빼기',s:'따로 된 이야기로 남아요',f:()=>{unpiece(s,R(s.seriesId));save();closeAll();render()}}
   ]);
 }
 
@@ -1035,12 +1045,12 @@ function fillEditor(){
   const sr=s.seriesId&&R(s.seriesId);$('eLbl').textContent=sr?epLbl(s):(s.title||'이야기');$('eTitle').placeholder=sr?`${epNo(s)}화 제목`:'제목';
   if($('eTitle').value!==epTitle(s)&&document.activeElement!==$('eTitle'))$('eTitle').value=epTitle(s);
   const L=(l,v)=>`<div class="pl"><small>${l}</small><div class="${v?'':'no'}">${esc(v||'아직 비어 있어요')}</div></div>`;
-  const head=planHead(s)||'기획을 적어 두면 쓰는 동안 여기서 볼 수 있어요';
+  const head=planHead(s)||(sr&&sr.line?`작품 · ${sr.line}`:'기획을 적어 두면 쓰는 동안 여기서 볼 수 있어요');
   $('plan').className='plan'+(db.settings.planOpen?' open':'');
   $('plan').innerHTML=`<button class="ph" data-act="planToggle"><b>기획</b><span>${esc(head)}</span><i>⌄</i></button><div class="pb">
-   ${L('인물',cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id).length;return e.name+((e.set||e.line)?` — ${e.set||e.line}`:'')+(k?' (이 이야기용)':'')}).join('\n'))}${L('양식',frOf(s).n)}${s.prev&&s.frame!=='ep'?L('이어받는 것',s.prev):''}${frOf(s).f.map(([k,l])=>L(l,s[k])).join('')}${s.hook&&s.frame!=='ep'?L('끝 장면',s.hook):''}${L('시점',s.pov?POV[s.pov]:'')}
+   ${sr?`<div class="pl"><small>작품 기획</small><div class="${sr.line||sr.syn?'':'no'}" style="white-space:pre-line">${esc([sr.line,sr.syn].filter(Boolean).join('\n')||'작품 기획에서 전체 구상을 적어 두세요')}</div></div>`:''}${L('인물',cs.map(c=>{const e=effCard(s,c.id),k=diffKeys(s,c.id).length;return e.name+((e.set||e.line)?` — ${e.set||e.line}`:'')+(k?' (이 이야기용)':'')}).join('\n'))}${L('양식',frOf(s).n)}${s.prev&&s.frame!=='ep'?L('이어받는 것',s.prev):''}${frOf(s).f.filter(([k])=>!(k==='prev'&&s.frame==='ep'&&!(sr&&epNo(s)>1))).map(([k,l])=>L(l,s[k])).join('')}${s.hook&&s.frame!=='ep'?L('끝 장면',s.hook):''}${L('시점',s.pov?POV[s.pov]:'')}
    ${s.scenes.length?L('넣을 장면',s.scenes.map(x=>'· '+x).join('\n')):''}${s.memo?L('메모',s.memo):''}
-   <div class="pe"><button data-act="editPlan">기획 고치기</button></div></div>`;
+   <div class="pe">${sr?`<button data-act="editSeries" data-r="${sr.id}">작품 기획 고치기</button>`:''}<button data-act="editPlan">${sr?'회차 기획 고치기':'기획 고치기'}</button></div></div>`;
   const H={idea:'쓰기 시작하면 초고 단계로 바뀌어요.',draft:'초고는 끝까지 밀고 나가요. 막히는 말은 [ ]로 표시하고 넘어가요.',revise:'⋯ → 퇴고 도우미에서 반복어, 끝맺음, 긴 문장을 확인할 수 있어요.',done:''};
   $('eHint').textContent=H[s.status];$('eHint').hidden=!db.settings.hints||!H[s.status];
   updateFoot();
@@ -1187,7 +1197,7 @@ function tools(){
     {l:'퇴고 도우미',s:'반복어 · 끝맺음 · 긴 문장',f:checkSheet},
     {l:'설정집 보기',s:`인물 ${s.charIds.length} · 설정 ${db.codex.filter(x=>!x.seriesId||x.seriesId===s.seriesId).length}`,f:castSheet},
     {l:'아이디어 가져오기',s:`${db.ideas.filter(x=>!x.used).length}개`,f:pullIdea},
-    {l:'기획 고치기',f:()=>planForm(s)},
+    ...(sr?[{l:'작품 기획 고치기',s:'구조 · 전체 줄거리',f:()=>seriesForm(sr)},{l:'회차 기획 고치기',s:`${epNo(s)}화`,f:()=>planForm(s)}]:[{l:'기획 고치기',f:()=>planForm(s)}]),
     {l:'찾기 · 바꾸기',f:findForm},
     {l:'표시한 곳 [ ]',s:mk?`${mk}곳`:'없음',f:marksSheet},
     {l:'버전 기록',s:`${s.snaps.length}개`,f:snapList},
@@ -1202,8 +1212,12 @@ function tools(){
 // a story becomes a multi-part work the moment the writer asks for a next piece — no upfront decision
 function groupStory(s){
   let r=s.seriesId&&R(s.seriesId);if(r)return r;const now=Date.now();
-  r={id:uid(),title:s.title||s.ep||'제목 없는 이야기',line:s.logline||'',syn:[s.syn,s.a1,s.a2,s.a3,s.a4].filter(Boolean).join('\n'),charIds:s.charIds.slice(),cv:JSON.parse(JSON.stringify(s.cv||{})),goal:'',wall:'',end:'',memo:'',target:0,due:'',created:now,updated:now};
-  db.series.push(r);s.seriesId=r.id;s.order=1;s.cv={};s.title=s.ep||'';s.ep='';save();return r;
+  // the first piece's plan becomes the whole work's plan; the piece itself keeps a light episode plan
+  const fr=FR[s.frame]||FR.syn,body=fr.f.filter(([k])=>!['logline','prev','event','hook'].includes(k)&&s[k]).map(([k,l])=>k==='syn'?s[k]:`${l}: ${s[k]}`).join('\n');
+  r={id:uid(),title:s.title||s.ep||'제목 없는 이야기',line:s.logline||'',syn:body,charIds:s.charIds.slice(),cv:JSON.parse(JSON.stringify(s.cv||{})),goal:'',wall:'',end:'',memo:'',target:0,due:'',created:now,updated:now};
+  db.series.push(r);s.seriesId=r.id;s.order=1;s.cv={};s.title=s.ep||'';s.ep='';
+  if(s.frame!=='ep'){fr.f.forEach(([k])=>{if(!['prev','event','hook'].includes(k))s[k]=''});s.frame='ep'}
+  save();return r;
 }
 function nextPiece(s){
   const was=!!s.seriesId,r=groupStory(s);if(!was)setTimeout(()=>toast('앞 편과 함께 하나의 작품으로 묶었어요'),400);
