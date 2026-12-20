@@ -66,7 +66,7 @@ summary{cursor:pointer}#main>.seg{margin:22px 0 16px}#main>.sec:first-child{marg
 .fbody input,.fbody textarea,input.search{font-size:max(16px,1em)}
 #main .pl{padding:16px 0;font-size:16px;line-height:1.9}#main .pl small{color:var(--acc)}
 button:active{opacity:.78;transform:scale(.985)}
-@media(min-width:980px){#editor:not(.focus) .epaper{max-width:1080px;padding-left:360px}#editor:not(.focus) #plan{position:absolute;top:100px;left:max(25px,calc(50% - 515px));width:290px}#plan .pb{max-height:60vh}}
+
 </style></head>
 <body>
 <style>
@@ -262,12 +262,12 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
   <div class="ebar">
     <button class="icon" data-act="closeEditor" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button type="button" class="lbl" id="eLbl" aria-label="작품 열기"></button>
+    <button id="plan" class="planLaunch" data-act="planToggle" aria-label="기획 확인하기" aria-haspopup="dialog">기획 확인 <span aria-hidden="true">⌄</span></button>
     <div class="eq" aria-label="빠른 도구"><button data-act="tq" data-q="next">다음 화</button><button data-act="tq" data-q="check">퇴고 도우미</button><button data-act="tq" data-q="cast">설정집</button><button data-act="tq" data-q="find">찾기</button><button data-act="tq" data-q="snaps">버전 기록</button><button data-act="tq" data-q="export">내보내기</button><button data-act="tq" data-q="focus">집중 모드</button></div>
     <span class="sv" id="eSv">저장됨</span>
     <button class="icon" data-act="tools" aria-label="집필 도구"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
   </div>
   <div class="escroll" id="eScroll"><div class="epaper">
-    <div class="plan" id="plan"></div>
     <div class="hint" id="eHint"></div>
     <input id="eTitle" name="story-title" placeholder="제목" autocomplete="off" spellcheck="false">
     <textarea id="eBody" name="story-body" placeholder="본문" autocomplete="off" spellcheck="false"></textarea>
@@ -361,6 +361,23 @@ button.pressed,label.btn.pressed{transform:scale(.97)}
 .ep-row.singleRow{display:block}.ep-row.singleRow .card{width:100%}
 #main .sub .linkin{min-height:32px}.sym button{min-height:40px}.efoot .cnt{font-size:12.5px}
 #sheet .sceneRow button:disabled{cursor:default}
+</style>
+<style>
+#editor .planLaunch{flex:none;white-space:nowrap;font-size:13px;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:0 11px;min-height:36px;margin:0 2px}
+#editor .planLaunch span{font-size:11px;margin-left:2px}
+#editor.paper .planLaunch{color:#8a6d32;border-color:#00000020}
+#sheet.planReader{max-width:760px;background:#1b1b1a;overscroll-behavior:none}
+#sheet.planReader .planReadHead{padding:9px 10px;border-bottom:1px solid var(--line)}
+#sheet.planReader .planReadTabs{display:flex;flex:none;gap:8px;padding:16px 25px 2px;margin:0}
+#sheet.planReader .planReadTabs button{min-height:42px;flex:1}
+#sheet.planReader .planReadBody{padding:20px 28px calc(40px + env(safe-area-inset-bottom));overscroll-behavior:none}
+.planReadName{font-size:13px;color:var(--mute);margin:0 0 12px;overflow-wrap:anywhere}
+#sheet.planReader .pl,#main .pl{display:block;padding:16px 0;line-height:1.9;font-size:16px}
+#sheet.planReader .pl small,#main .pl small{display:block;color:var(--acc);font-size:12px;margin:0 0 5px}
+#sheet.planReader .pl div,#main .pl div{overflow-wrap:anywhere;white-space:pre-wrap;word-break:keep-all}
+.planEmpty{color:var(--mute);padding:20px 0}
+@media(min-width:820px){#sheet.planReader{top:6vh;bottom:6vh;border-radius:22px;border-bottom:1px solid var(--line)}#sheet.planReader .planReadBody{padding:26px 44px 48px}}
+@media(max-width:430px){#editor .planLaunch{min-height:36px;padding:0 9px}#sheet.planReader .planReadBody{padding:16px 22px calc(35px + env(safe-area-inset-bottom))}}
 </style>
 <script>
 {
@@ -816,13 +833,13 @@ function offerDraft(){
   sheet(`<h3>작성하던 내용이 있어요</h3><p>‘${esc(d.title||'입력 창')}’에 적던 내용이 저장돼 있어요. (${fmt(d.t)})</p><div class="row"><button class="btn ghost" data-s="no">버리기</button><button class="btn" data-s="ok">이어서 쓰기</button></div>`,()=>{setTimeout(()=>{if(!reopenForm(d)){clearDraft();toast('이어서 열 수 없는 내용이에요')}},280)});
 }
 function sheet(html,onOk,full){
-  const s=$('sheet'),prevForm=full?null:formCtx;if(!full){formCtx=null}s.classList.remove('full');s.innerHTML=html;s.scrollTop=0;
+  const s=$('sheet'),prevForm=full?null:formCtx;if(!full){formCtx=null}s.classList.remove('full','planReader');s.innerHTML=html;s.scrollTop=0;
   s.querySelectorAll('input,textarea').forEach(i=>i.setAttribute('autocomplete','off'));
   requestAnimationFrame(()=>s.querySelectorAll('textarea').forEach(grow));
   s.classList.add('on');$('scrim').classList.add('on');
   s.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const was=formCtx;
     if(b.dataset.s==='ok'){if(!onOk||onOk()!==false){if(was||prevForm)clearDraft();if(formCtx===was)formCtx=null;closeAll()}}
-    else if(b.dataset.s==='no'){if(was)clearDraft();else if(getDraft()&&/작성하던 내용/.test(s.textContent))clearDraft();formCtx=null;closeAll()}};
+    else if(b.dataset.s==='no'){const backPlan=was?.k==='plan'&&was.a?.[1]?.returnPlan;if(was)clearDraft();else if(getDraft()&&/작성하던 내용/.test(s.textContent))clearDraft();formCtx=null;closeAll();if(backPlan&&cur)setTimeout(()=>planReader(backPlan),0)}};
 }
 function fsheet(title,body,ok,onOk){
   sheet(`<div class="fhead"><button class="fbtn" data-s="no">취소</button><b>${esc(title)}</b><button class="fbtn fok" data-s="ok">${esc(ok)}</button></div><div class="fbody">${body}</div>`,onOk,true);$('sheet').classList.add('full');
@@ -941,7 +958,7 @@ function planForm(s,preset={}){
  db.settings.lastFrame=frame;
  if(!r)db.series.push(work);else eps(work).forEach(x=>x.charIds=sel.slice());
  }
- if(old){if(s)Object.assign(s,{scenes,prev:fv.prev||'',event:fv.event||'',hook:fv.hook||'',updated:now});save();render();if(cur)fillEditor();return}
+ if(old){if(s)Object.assign(s,{scenes,prev:fv.prev||'',event:fv.event||'',hook:fv.hook||'',updated:now});save();render();if(cur)fillEditor();if(preset.returnPlan&&cur)setTimeout(()=>planReader(preset.returnPlan),0);return}
  const x={id:uid(),seriesId:work.id,order:Math.max(0,...eps(work).map(z=>z.order))+1,created:now,updated:now,frame:'ep',title:'',ep:'',body:'',charIds:sel.slice(),cv:{},status:'idea',memo:'',scenes:[],checks:{},snaps:[],pov:''};
  FKEYS.forEach(k=>x[k]=episode?fv[k]||'':'');if(episode){x.scenes=scenes;work.finished=false}db.stories.push(x);
  const idea=db.ideas.find(y=>y.id===preset.ideaId);if(idea)idea.used=true;
@@ -1100,16 +1117,34 @@ function openStory(s){
   t.setSelectionRange(pos,pos);$('eScroll').scrollTop=0;
   if(pos)requestAnimationFrame(()=>{if(cur===s&&document.activeElement!==t){autoSize();const sc=$('eScroll');sc.scrollTop=Math.max(0,caretY(pos).y-sc.clientHeight*.48)}});
 }
+function planReader(prefer){
+ const s=cur;if(!s)return;
+ const r=R(s.seriesId),multi=serial(r);
+ let tab=!multi?'work':prefer||db.settings.planTab||'work';
+ const title=()=>tab==='work'?'작품 기획':epNo(s)+'화 기획';
+ const empty='<p class="planEmpty">아직 작성한 기획이 없습니다.</p>';
+ const contents=()=>tab==='work'?
+  (showPlan(r.plan,r)+(!multi?(s.legacyPlan?showPlan(s.legacyPlan):'')+showPlan(s):'')||empty):
+  (lastPage(eps(r)[epNo(s)-2])+showPlan(s)+(s.legacyPlan?'<details class="journal"><summary>이전 기획</summary>'+showPlan(s.legacyPlan)+'</details>':'')||empty);
+ document.activeElement?.blur();
+ sheet(`<div class="fhead planReadHead"><button class="fbtn" data-s="no">닫기</button><b id="planReadTitle">${title()}</b><button class="fbtn fok" id="planReadEdit">편집</button></div>
+ ${multi?`<div class="seg planReadTabs" id="planReadTabs"><button type="button" data-v="work">작품 기획</button><button type="button" data-v="ep">이번 화 기획</button></div>`:''}
+ <div class="fbody planReadBody" id="planReadBody"><div class="planReadName">${esc(r.title)}</div><div id="planReadContent"></div></div>`,null,false);
+ const sh=$('sheet');sh.classList.add('full','planReader');
+ function draw(reset){
+  $('planReadTitle').textContent=title();
+  $('planReadContent').innerHTML=contents();
+  $('planReadTabs')?.querySelectorAll('button').forEach(b=>{b.classList.toggle('cur',b.dataset.v===tab);b.setAttribute('aria-pressed',String(b.dataset.v===tab))});
+  if(reset)$('planReadBody').scrollTop=0;
+ }
+ if(multi)$('planReadTabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;tab=b.dataset.v;db.settings.planTab=tab;save();draw(true)};
+ $('planReadEdit').onclick=()=>{if(tab==='work')planForm(null,{work:r.id,returnPlan:'work'});else planForm(s,{returnPlan:'ep'})};
+ draw(true);
+}
 function fillEditor(){
   const s=cur,cs=s.charIds.map(C).filter(Boolean);
   const sr=R(s.seriesId),multi=serial(sr),tabW=!multi||db.settings.planTab==='work';
   $('eLbl').textContent=multi?epLbl(s):'작품 관리';$('eTitle').placeholder=multi?epNo(s)+'화 제목':'작품 제목';
-  const plan=tabW?showPlan(sr.plan,sr)+(!multi?(s.legacyPlan?showPlan(s.legacyPlan):'')+showPlan(s):''):lastPage(eps(sr)[epNo(s)-2])+showPlan(s)+(s.legacyPlan?'<details><summary>이전 기획</summary>'+showPlan(s.legacyPlan)+'</details>':'');
-  $('plan').className='plan'+(db.settings.planOpen?' open':'');
-  $('plan').innerHTML=`<button class="ph" data-act="planToggle"><b>${tabW?'작품 기획':epNo(s)+'화 기획'}</b><span>${esc(tabW?frOf(sr.plan).n:s.event||'')}</span><i>⌄</i></button><div class="pb">
-  ${multi?`<div class="seg ptab" id="pTab"><button data-v="ep" class="${tabW?'':'cur'}">이번 화</button><button data-v="work" class="${tabW?'cur':''}">작품 기획</button></div>`:''}
-  <div class="pe"><button data-act="${tabW?'workPlan':'editPlan'}">${tabW?'작품':epNo(s)+'화'} 기획 편집</button></div>${plan||'<p class="note">적어 둔 기획이 없습니다.</p>'}</div>`;
-  const pt=$('pTab');if(pt)pt.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;db.settings.planTab=b.dataset.v;save();fillEditor()};
   const H={idea:'쓰기 시작하면 초고 단계로 바뀌어요.',draft:'초고는 끝까지 밀고 나가요. 막히는 말은 [ ]로 표시하고 넘어가요.',revise:'⋯ → 퇴고 도우미에서 반복어, 끝맺음, 긴 문장을 확인할 수 있어요.',done:''};
   $('eHint').textContent=H[s.status];$('eHint').hidden=!db.settings.hints||!H[s.status];
   updateFoot();
@@ -1311,7 +1346,7 @@ function castSheet(){
 function pullIdea(){
   const open=recent(db.ideas.filter(x=>!x.used));
   if(!open.length){closeAll();toast('쓰지 않은 아이디어가 없어요');return}
-  menu('어떤 아이디어를 가져올까요?',open.slice(0,15).map(x=>({l:x.text.length>40?x.text.slice(0,40)+'…':x.text,s:names(x.charIds),f:()=>{const r=R(cur.seriesId),ep=serial(r)&&db.settings.planTab!=='work';(ep?cur.scenes:r.plan.scenes).push(x.text);x.used=true;save();closeAll();db.settings.planOpen=true;fillEditor();toast('기획의 ‘넣을 장면’에 들어갔어요')}})),'고른 아이디어는 기획에 들어가고, 사용함으로 표시돼요.');
+  menu('어떤 아이디어를 가져올까요?',open.slice(0,15).map(x=>({l:x.text.length>40?x.text.slice(0,40)+'…':x.text,s:names(x.charIds),f:()=>{const r=R(cur.seriesId),ep=serial(r)&&db.settings.planTab!=='work';(ep?cur.scenes:r.plan.scenes).push(x.text);x.used=true;save();closeAll();fillEditor();planReader(ep?'ep':'work');toast('기획의 장면 순서에 들어갔어요')}})),'고른 아이디어는 기획에 들어가고, 사용함으로 표시돼요.');
 }
 function findForm(){
   sheet(`<h3>찾기 · 바꾸기</h3><label for="fF">찾을 말</label><input id="fF" placeholder="예: 소이">
@@ -1382,7 +1417,7 @@ document.addEventListener('click',ev=>{
   else if(a==='newIdea')ideaForm(null,view==='char'?cid:null);
   else if(a==='ideaMenu'){const x=db.ideas.find(i=>i.id===b.dataset.i);if(x)ideaMenu(x)}
   else if(a==='closeEditor')closeEditor();
-  else if(a==='planToggle'){db.settings.planOpen=!db.settings.planOpen;save();$('plan').classList.toggle('open',db.settings.planOpen)}
+  else if(a==='planToggle')planReader()
   else if(a==='editPlan')planForm(cur);
   else if(a==='tools')tools();
   else if(a==='tq'&&cur){({next:()=>nextPiece(cur),check:checkSheet,cast:castSheet,find:findForm,snaps:snapList,export:exportCur,focus:()=>{$('editor').classList.add('focus');$('eBody').focus()}})[b.dataset.q]()}
