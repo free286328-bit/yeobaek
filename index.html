@@ -876,9 +876,9 @@ function planForm(s,preset={}){
   ${sr&&isCol(sr)?`<div class="box" style="margin-top:16px;font-size:13px"><b style="color:var(--acc);font-weight:500">${esc(sr.title)} · 시리즈</b>${sr.line?`<br>${esc(sr.line)}`:''}${sr.syn?`<br><span style="white-space:pre-line">${esc(sr.syn.length>220?sr.syn.slice(0,220)+'…':sr.syn)}</span>`:''}<br><span style="color:var(--faint)">따로 읽히는 한 편이에요. 앞 이야기와 이어지지 않아도 돼요.</span></div>`:sr?`<div class="box" style="margin-top:16px;font-size:13px"><b style="color:var(--acc);font-weight:500">작품 기획</b>${sr.line?`<br>${esc(sr.line)}`:''}${sr.syn?`<br><span style="white-space:pre-line">${esc(sr.syn.length>220?sr.syn.slice(0,220)+'…':sr.syn)}</span>`:''}${sr.goal?`<br>끝까지 원하는 것: ${esc(sr.goal)}`:''}${sr.wall?`<br>가장 큰 벽: ${esc(sr.wall)}`:''}${sr.end?`<br>결말 구상: ${esc(sr.end)}`:''}${!sr.line&&!sr.syn&&!sr.goal&&!sr.wall&&!sr.end?'<br>아직 비어 있어요':''}${prev&&isNew?`<br><br><b style="color:var(--acc);font-weight:500">지난 화의 끝</b><br>${esc(endOf(prev)||prev.title||'적어 둔 것이 없어요')}`:''}</div>`:''}
   <p class="note" style="margin-top:14px">비워 둔 칸은 나중에 채워도 돼요. 바로 ‘쓰기 시작’을 눌러도 괜찮아요.</p>
   <div class="lab2"><b>1. 등장인물</b>여러 명을 골라도 돼요</div>${pickH(sel,'pPick')}<div id="pCv"></div>
-  <div class="lab2"><b>2. 기획 양식</b>쓰다가 바꿔도 적어 둔 내용은 남아요</div>
+  <div id="pFrW"><div class="lab2"><b>2. 기획 양식</b><span id="pFrH">쓰다가 바꿔도 적어 둔 내용은 남아요. 고른 양식이 이 작품의 기획이 돼요</span></div>
   <div class="frs" id="pFr">${['ep',...FRK,...(FR[frame]&&FR[frame].hidden?[frame]:[])].map(k=>[k,FR[k]]).map(([k,f])=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"${k==='ep'?' style="grid-column:1/-1"':''}><b>${f.n}</b>${k==='ep'?'<span style="display:block;font-size:12px;color:var(--faint);margin-top:2px">추천 · 이번 화에서 일어날 일과 끝 장면만</span>':''}</button>`).join('')}</div>
-  <p class="note" id="pFd" style="margin-top:10px"></p>
+  <p class="note" id="pFd" style="margin-top:10px"></p></div><div id="pEpH"></div>
   <div id="pF"></div>
   <div id="pCont"></div>
   <div class="lab2"><b>시점</b></div>
@@ -901,7 +901,7 @@ function planForm(s,preset={}){
   });
   const cvTmp={},pf=id=>parentCard(id,ser);if(s)s.charIds.forEach(id=>{cvTmp[id]={...effCard(s,id)}});
   const readF=()=>{document.querySelectorAll('#pF [data-f],#pCont [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const o={};FKEYS.forEach(k=>o[k]=(fv[k]||'').trim());if(!sr&&frame!=='ep')db.settings.lastFrame=frame;return o};
-  const drawF=()=>{document.querySelectorAll('#pF [data-f],#pCont [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const f=FR[frame];$('pFd').textContent=f.d;
+  const drawF=()=>{document.querySelectorAll('#pF [data-f],#pCont [data-f]').forEach(t=>fv[t.dataset.f]=t.value);const f=FR[frame];$('pFd').textContent=f.d;$('pF').dataset.fr=frame;
     const first=frame==='ep'&&!(serialPiece()&&posOf(cont).prev);
     $('pF').innerHTML=f.f.filter(([k])=>!(first&&k==='prev')).map(([k,l,h,ph],i)=>`<label for="pf_${k}"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">${i+3}. ${l}</b>${h}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(fv[k]||'')}</textarea>`).join('');
     requestAnimationFrame(()=>$('pF').querySelectorAll('textarea').forEach(grow))};
@@ -924,9 +924,16 @@ function planForm(s,preset={}){
   const drawT=()=>{const w=$('pTw');if(!w)return;if($('pW'))wVal=$('pW').value;
     if(!isNew||(openCont&&cont)){w.innerHTML='';return}
     w.innerHTML=`<label for="pW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">작품 제목</b>가제여도 괜찮아요. 각 화의 제목은 본문 바로 위 제목 칸에 적어요</label><input id="pW" value="${esc(wVal||'')}" placeholder="나중에 정해도 돼요">`};
-  const syncEp=()=>{const fr=$('pFr'),eb=fr&&fr.querySelector('[data-v=ep]');if(!eb)return;const piece=serialPiece();eb.hidden=!piece&&frame!=='ep';
-    let nf=null;if(!piece&&frame==='ep'&&isNew&&!frameTouched)nf=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden&&db.settings.lastFrame!=='ep'?db.settings.lastFrame:'syn');else if(piece&&isNew&&!frameTouched&&frame!=='ep')nf='ep';
-    if(nf){frame=nf;[...fr.children].forEach(x=>x.classList.toggle('cur',x.dataset.v===frame));drawF()}};
+  // pieces of a 작품 are planned with 회차 기획 only; the template chosen at creation is the 작품's plan
+  const syncEp=()=>{const fr=$('pFr');if(!fr)return;const piece=serialPiece();
+    if(piece&&frame!=='ep'&&isNew)frame='ep';
+    if(!piece&&frame==='ep'&&isNew&&!frameTouched)frame=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden&&db.settings.lastFrame!=='ep'?db.settings.lastFrame:'syn');
+    const legacy=piece&&frame!=='ep';
+    $('pFrW').hidden=piece;
+    $('pEpH').innerHTML=piece?`<div class="lab2"><b>2. 이번 화 기획</b>작품 전체의 구조와 줄거리는 ‘작품 기획’에 있어요. 여기엔 이번 화만 짧게 적어요</div>${legacy?`<p class="note" style="margin-top:6px">이 화는 예전에 ‘${FR[frame].n}’ 양식으로 적었어요. <button type="button" class="linkin" id="pToEp">회차 기획으로 바꾸기</button></p>`:''}`:'';
+    const te=$('pToEp');if(te)te.onclick=()=>{frame='ep';frameTouched=true;drawF();drawCont()};
+    [...fr.children].forEach(x=>{x.classList.toggle('cur',x.dataset.v===frame);if(x.dataset.v==='ep')x.hidden=!(frame==='ep'&&!piece)});
+    if($('pF').dataset.fr!==frame)drawF()};
   const drawCont=()=>{const box=$('pCont');if(!box)return;syncEp();
     box.querySelectorAll('[data-f]').forEach(t=>fv[t.dataset.f]=t.value);
     const works=db.series,lone=recent(db.stories.filter(x=>!x.seriesId&&x!==s)).slice(0,12);
