@@ -470,7 +470,7 @@ function storyCard(s,inSer){
   const line=planHead(s)||s.body||'아직 본문이 비어 있어요.';
   return `<button class="card" data-act="openStory" data-s="${s.id}">
    <div class="top"><span class="st st-${s.status}">${ST[s.status]}</span>${inSer?'':sr?`<span style="color:var(--acc)">${esc(epLbl(s))}</span>`:''}${cs.length?`<span>· ${esc(names(s.charIds))}</span>`:''}<span>· ${n(cnt(s.body))}자</span>${mk?`<span style="color:var(--acc)">· 표시 ${mk}</span>`:''}${s.sample?'<span>· 예시</span>':''}</div>
-   <h3>${esc(ttl(s))}</h3><p>${esc(line)}</p></button>`;
+   <h3>${esc(ttl(s))}${!sr&&s.ep?`<span style="color:var(--mute);font-size:.72em;font-weight:400"> · ${esc(s.ep)}</span>`:''}</h3><p>${esc(line)}</p></button>`;
 }
 function workCard(r){
   const e=eps(r),tot=e.reduce((a,x)=>a+cnt(x.body),0),pct=r.target?Math.min(100,tot/r.target*100):0;
@@ -807,10 +807,11 @@ function planForm(s,preset={}){
   <div id="pTw"></div>
   <label for="pM">메모</label><textarea id="pM" placeholder="떠오르는 대사, 꼭 넣을 것, 자료">${esc(s?.memo||'')}</textarea>
   `,isNew?'쓰기 시작':'저장',()=>{
-    const wNew=$('pW')?$('pW').value.trim():'';const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp,pf),...readF(),frame,pov,title:$('pT').value.trim(),memo:$('pM').value.trim(),updated:Date.now()};
+    const wNew=$('pW')?$('pW').value.trim():'';const epT=$('pE')?$('pE').value.trim():'';const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp,pf),...readF(),frame,pov,title:$('pT').value.trim(),ep:$('pW')?'':epT,memo:$('pM').value.trim(),updated:Date.now()};
     const nextOrder=id=>{const r=R(id);return r?Math.max(0,...eps(r).map(x=>x.order||0))+1:0};
     if(cont){const [t,id]=cont.split(':');if(t==='r'&&R(id))ser=id;else if(t==='s'&&S(id))ser=groupStory(S(id)).id}else if(!isNew&&openCont)ser='';
     if(wNew&&ser&&R(ser))R(ser).title=wNew;
+    if(ser&&epT){d.title=epT;d.ep=''}
     if(s&&s.seriesId&&!ser&&!d.title){const r0=R(s.seriesId);if(r0)d.title=`${r0.title} ${epNo(s)}화`}
     if(s){if((s.seriesId||'')!==ser){s.seriesId=ser||null;s.order=ser?nextOrder(ser):0}Object.assign(s,d);save();if(cur&&cur===s)fillEditor();else render();toast('계획을 저장했어요');return}
     const ns=Object.assign({id:uid(),status:'idea',body:'',scenes,checks:{},snaps:[],created:Date.now(),seriesId:ser||null,order:ser?nextOrder(ser):0},d);
@@ -835,13 +836,14 @@ function planForm(s,preset={}){
   const posOf=v=>{if(!v)return {k:0,prev:null,name:''};const [t,id]=v.split(':');
     if(t==='r'){const r=R(id);if(!r)return {k:0,prev:null,name:''};const e=eps(r);if(s&&s.seriesId===id){const k=e.indexOf(s)+1;return {k,prev:e[k-2]||null,name:r.title}}const o=e.filter(x=>x!==s);return {k:o.length+1,prev:o[o.length-1]||null,name:r.title}}
     const x=S(id);return {k:2,prev:x,name:x?(x.title||'제목 없음'):''}};
-  let tVal=s?.title||'',wVal=null;
-  const drawT=()=>{const w=$('pTw');if(!w)return;if($('pT'))tVal=$('pT').value;if($('pW'))wVal=$('pW').value;
+  let tVal=s?.title||'',wVal=null,eVal=s?.ep||'',epOpen=!!(s&&s.ep);
+  const drawT=()=>{const w=$('pTw');if(!w)return;if($('pT'))tVal=$('pT').value;if($('pW'))wVal=$('pW').value;if($('pE'))eVal=$('pE').value;
     const p=openCont&&cont?posOf(cont):null;
     if(p){const wt=wVal!==null?wVal:(cont.startsWith('r:')?(R(cont.slice(2))||{}).title:(S(cont.slice(2))||{}).title)||'';
       w.innerHTML=`<label for="pW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">작품 제목</b>모든 화에 함께 쓰이는 제목이에요. 여기서 고치면 작품 전체에 반영돼요</label><input id="pW" value="${esc(wt)}" placeholder="작품 전체의 제목">
       <label for="pT"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">${p.k}화 제목 <span style="color:var(--faint);font-weight:400;font-size:12.5px">선택</span></b>비워 두면 ‘${p.k}화’로만 보여요</label><input id="pT" value="${esc(tVal)}" placeholder="예: 비가 그친 저녁">`}
-    else w.innerHTML=`<label for="pT">제목</label><input id="pT" value="${esc(tVal)}" placeholder="가제여도 괜찮아요. 나중에 정해도 돼요">`};
+    else{w.innerHTML=`<label for="pT">제목</label><input id="pT" value="${esc(tVal)}" placeholder="가제여도 괜찮아요. 나중에 정해도 돼요">`+(epOpen?`<label for="pE"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">1화 제목 <span style="color:var(--faint);font-weight:400;font-size:12.5px">선택</span></b>이어 쓰게 되면 위 제목은 작품 제목, 이건 1화 제목이 돼요. 한 편으로 끝나면 부제처럼 보여요</label><input id="pE" value="${esc(eVal)}" placeholder="예: 비가 그친 저녁">`:`<button type="button" class="linkadd" id="pEOpen" style="margin-top:10px">＋ 1화 제목도 따로 정하기</button>`);
+      const o=$('pEOpen');if(o)o.onclick=()=>{epOpen=true;drawT();$('pE').focus()}}};
   const drawCont=()=>{const box=$('pCont');if(!box)return;
     box.querySelectorAll('[data-f]').forEach(t=>fv[t.dataset.f]=t.value);
     const works=db.series,lone=recent(db.stories.filter(x=>!x.seriesId&&x!==s)).slice(0,12);
@@ -1199,13 +1201,13 @@ function tools(){
 function groupStory(s){
   let r=s.seriesId&&R(s.seriesId);if(r)return r;const now=Date.now();
   r={id:uid(),title:s.title||'제목 없는 이야기',line:s.logline||'',syn:[s.syn,s.a1,s.a2,s.a3,s.a4].filter(Boolean).join('\n'),charIds:s.charIds.slice(),cv:JSON.parse(JSON.stringify(s.cv||{})),goal:'',wall:'',end:'',memo:'',target:0,due:'',created:now,updated:now};
-  db.series.push(r);s.seriesId=r.id;s.order=1;s.cv={};s.title='';save();return r;
+  db.series.push(r);s.seriesId=r.id;s.order=1;s.cv={};s.title=s.ep||'';s.ep='';save();return r;
 }
 function nextPiece(s){
   const was=!!s.seriesId,r=groupStory(s);if(!was)setTimeout(()=>toast('앞 편과 함께 하나의 작품으로 묶었어요'),400);
   const rid0=r.id;if(cur)closeEditor();closeAll();setTimeout(()=>planForm(null,{seriesId:rid0}),cur?0:300);
 }
-function exportCur(){const s=cur,sr=s.seriesId&&R(s.seriesId);const h=sr?`${sr.title} ${epNo(s)}화${s.title?' — '+s.title:''}`:(s.title||'제목 없음');exportMenu(h,`${h}\n\n${s.body}`,h)}
+function exportCur(){const s=cur,sr=s.seriesId&&R(s.seriesId);const h=sr?`${sr.title} ${epNo(s)}화${s.title?' — '+s.title:''}`:(s.title||'제목 없음')+(s.ep?' — '+s.ep:'');exportMenu(h,`${h}\n\n${s.body}`,h)}
 function castSheet(){
   const cs=cur.charIds.map(C).filter(Boolean);
   const cx=db.codex.filter(x=>!x.seriesId||x.seriesId===cur.seriesId);
