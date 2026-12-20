@@ -405,7 +405,7 @@ const ADV=/(너무|정말|매우|진짜|아주|굉장히|엄청|완전|되게|�
 const STOP=new Set(['그리고','하지만','그러나','그래서','그런데','그녀','그는','그것','이것','저것','있었다','없었다','했다','하는','있는','없는','그렇게','이렇게','어떻게','다시','조금','그냥','지금','이제','정도','때문','것이','것은','것을','수가','수도','한다','된다','같은','같이']);
 const josa=w=>w.replace(/(으로|에서|에게|한테|까지|부터|처럼|보다|이라|라고|이나|은|는|이|가|을|를|에|의|도|와|과|로|만|야|아)$/,'');
 const POV={'1':'1인칭 (나는…)','3':'3인칭 (그는/그녀는…)','':'아직 안 정했어요'};
-const SYMS=[['[ ]','[]'],['“”','“”'],['‘’','‘’'],['…','…'],['—','——'],['＊＊＊','\n\n＊＊＊\n\n']];
+const SYMS=[['[ ]','[]'],['“”','“”'],['‘’','‘’'],['...','...'],['—','——'],['＊＊＊','\n\n＊＊＊\n\n']];
 const GUIDE=[
  {k:'인물',d:'이야기를 끌고 가는 사람. 독자는 사건보다 인물을 따라가요.',q:'이 인물은 무엇을 좋아하고, 무엇을 두려워하나요? 겉과 속이 다른 부분이 있나요?',m:'착하고 완벽한 인물만 만드는 것. 약점이나 모순이 있어야 사람처럼 느껴져요.'},
  {k:'원하는 것',d:'인물이 이번 이야기에서 원하는 것. 이게 있어야 이야기가 앞으로 나아가요.',q:'이 인물은 지금 무엇을 원하나요? 왜 그걸 원하나요?',m:'인물이 아무것도 원하지 않고 사건을 겪기만 하는 것.'},
@@ -737,7 +737,7 @@ function renderIdeas(){
   <div class="scrollx seg" id="if">${[['open','쓰지 않은 것'],['used','사용함'],['all','전체']].map(([k,l])=>`<button data-v="${k}" class="${iFilter===k?'cur':''}">${l}</button>`).join('')}</div><div style="height:12px"></div>
   ${list.length?list.map(ideaCard).join(''):`<div class="empty">${iFilter==='open'?'떠오른 장면이나 대사를 한 줄씩 적어 두세요.<br>탭하면 새 이야기로 시작하거나 쓰던 이야기에 붙일 수 있어요.':'없어요.'}</div>`}`;
 }
-function renderGuide(){return `<h1 class="h1">사용 안내</h1><div class="box"><h3>한 편 쓰기</h3>새 이야기에서 작품 제목과 기획을 적으세요. 본문 위에서 작품 제목을 고칠 수 있습니다.<h3>연재하기</h3>⋯ 에서 다음 화 쓰기를 고르고 2화 집필을 시작하면 연재로 바뀝니다. 한 화만 남으면 다시 단편으로 표시됩니다. 기존 단편 제목은 1화 제목이 되고, 연재 작품 제목은 별도로 정할 수 있습니다. 처음 만든 기획은 작품 기획에 남습니다.<h3>퇴고와 게시</h3>초고 상태를 눌러 퇴고로 바꾸면 원본이 보관됩니다. ⋯ 에서 게시용 원고를 복사할 수 있습니다.<h3>시리즈</h3>작품 탭에서 시리즈를 만들고 독립된 작품들을 묶으세요. 작품 관리는 본문 상단의 작품 제목을 눌러 열 수 있습니다.</div>${GUIDE.map(({k,d:v,q})=>`<details class="journal"><summary>${esc(k)}</summary><p>${esc(v)}</p><p>${esc(q)}</p></details>`).join("")}`}
+function renderGuide(){return `<h1 class="h1">사용 안내</h1><div class="box"><h3>한 편 쓰기</h3>새 이야기에서 작품 제목과 기획을 적으세요. 본문 위에서 작품 제목을 고칠 수 있습니다.<h3>연재하기</h3>⋯ 에서 다음 화 쓰기를 고르고 2화 집필을 시작하면 연재로 바뀝니다. 한 화만 남으면 다시 단편으로 표시됩니다. 기존 단편 제목은 1화 제목이 되고, 연재 작품 제목은 별도로 정할 수 있습니다. 처음 만든 기획은 작품 기획에 남습니다.<h3>퇴고와 게시</h3>초고 상태를 눌러 퇴고로 바꾸면 원본이 보관됩니다. ⋯ 에서 게시용 원고를 복사할 수 있습니다.<h3>시리즈</h3>작품 탭에서 시리즈를 만들고 독립된 작품들을 묶으세요. 작품 관리는 본문 상단의 작품 제목을 눌러 열 수 있습니다.<h3>본문 단축키</h3>Ctrl/⌘ + . : 세 점(...) · Ctrl/⌘ + ' : 큰따옴표 · Ctrl/⌘ + Z : 실행 취소 · Ctrl + Y 또는 ⌘ + Shift + Z : 다시 실행</div>${GUIDE.map(({k,d:v,q})=>`<details class="journal"><summary>${esc(k)}</summary><p>${esc(v)}</p><p>${esc(q)}</p></details>`).join("")}`}
 function renderSearch(){
   const q=gq.trim(),hit=t=>q&&(t||'').includes(q);
   const st=q?db.stories.filter(s=>hit(ttl(s))||hit(s.body)||hit(s.memo)):[],ch=q?db.chars.filter(c=>CKk().some(k=>hit(c[k]))||hit(c.name)):[],cx=q?db.codex.filter(x=>hit(x.name)||hit(x.sum)||hit(x.body)):[],id=q?db.ideas.filter(x=>hit(x.text)):[];
@@ -1134,12 +1134,38 @@ function jumpTo(a,b){
 }
 /* ---------- editor ---------- */
 let cur=null,prevCount=0,saveT=null,base='',lastLen=0;
+// History is scoped to the open manuscript, including scripted punctuation edits.
+let bodyUndo=[],bodyRedo=[],bodyLast=null,bodyPending=null,bodyGroup=null,bodyComposing=false,bodyComposeStart=null;
+function bodyState(){const t=$('eBody');return {text:t.value,a:t.selectionStart,b:t.selectionEnd,dir:t.selectionDirection||'none'}}
+function bodySet(x){const t=$('eBody');t.value=x.text;t.setSelectionRange(x.a,x.b,x.dir)}
+function bodyHistoryReset(){bodyUndo=[];bodyRedo=[];bodyLast=bodyState();bodyPending=bodyGroup=bodyComposeStart=null;bodyComposing=false}
+function bodyPush(stack,x){
+ stack.push(x);let size=0;
+ for(let i=stack.length-1;i>=0;i--){size+=stack[i].text.length;if(i<stack.length-1&&(size>4000000||stack.length-i>100)){stack.splice(0,i+1);break}}
+}
+function bodyRecord(kind){
+ if(bodyComposing)return;
+ const now=bodyState(),old=bodyPending||bodyLast;bodyPending=null;
+ if(!old||old.text===now.text){bodyLast=now;return}
+ const t=Date.now(),groupable=kind==='typing'||kind==='backspace'||kind==='delete';
+ const continuous=groupable&&bodyGroup&&bodyGroup.kind===kind&&t-bodyGroup.at<750&&old.a===old.b&&now.a===now.b&&old.a===bodyGroup.after.a&&old.text===bodyGroup.after.text;
+ if(!continuous)bodyPush(bodyUndo,old);
+ bodyRedo=[];bodyGroup=groupable?{kind,at:t,after:now}:null;bodyLast=now;
+}
+function bodyHistoryStep(redo){
+ if(!cur||bodyComposing)return;
+ const from=redo?bodyRedo:bodyUndo,to=redo?bodyUndo:bodyRedo;
+ bodyPending=bodyGroup=null;
+ if(!from.length){if($('eBody').value!==cur.body&&bodyLast)bodySet(bodyLast);return}
+ bodyPush(to,bodyState());bodySet(from.pop());bodyLast=bodyState();onEdit('history');
+}
+function bodyBegin(){bodyPending=bodyState()}
 $('sym').innerHTML=SYMS.map(([l],i)=>`<button type="button" data-y="${i}" aria-label="${i?l+' 넣기':'고칠 곳 표시 넣기'}">${l}</button>`).join('');
 $('sym').addEventListener('pointerdown',e=>{if(e.target.closest('[data-y]'))e.preventDefault()});
 $('sym').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b||!cur)return;const t=$('eBody'),v=SYMS[b.dataset.y][1];
-  const s=t.selectionStart,sel=t.value.slice(s,t.selectionEnd),pair=v.length===2&&'[“‘'.includes(v[0]);
+  bodyBegin();const s=t.selectionStart,sel=t.value.slice(s,t.selectionEnd),pair=v.length===2&&'[“‘'.includes(v[0]);
   if(pair&&sel){t.setRangeText(v[0]+sel+v[1],s,t.selectionEnd,'end')}else{t.setRangeText(v,s,t.selectionEnd,'end');if(pair)t.setSelectionRange(s+1,s+1)}
-  t.focus();onEdit()});
+  t.focus();onEdit('symbol')});
 function openStory(s){
   cur=s;prevCount=cnt(s.body);base=s.body;db.last=s.id;R(s.seriesId).lastRead=s.id;save();
   document.body.classList.add('editing');
@@ -1147,7 +1173,7 @@ function openStory(s){
   fillEditor();$('eSv').textContent=storageOk?'저장됨':'저장 안 됨';
   const ed=$('editor');ed.classList.remove('out');ed.classList.add('on');document.body.style.overflow='hidden';
   autoSize();const t=$('eBody'),pos=Math.min(s.body.length,s.resumeAt??0);
-  t.setSelectionRange(pos,pos);$('eScroll').scrollTop=0;
+  t.setSelectionRange(pos,pos);bodyHistoryReset();$('eScroll').scrollTop=0;
   if(pos)requestAnimationFrame(()=>{if(cur===s&&document.activeElement!==t){autoSize();const sc=$('eScroll');sc.scrollTop=Math.max(0,caretY(pos).y-sc.clientHeight*.48)}});
 }
 function planReader(prefer){
@@ -1193,9 +1219,9 @@ function updateFoot(){
   $('eSt').textContent=ST[cur.status];$('eSt').style.color=cur.status==='done'||cur.status==='revise'?'var(--acc)':'';
 }
 function onEdit(source){
-  if(!cur)return;const s=cur;const before=s.body;const owner=titleOwner(s),v=$('eTitle').value;owner.title=v.trim()?v:(owner===s?'':'제목 없음');s.body=$('eBody').value;
+  if(!cur)return;if(source!=='history')bodyRecord(source);const s=cur;const before=s.body;const owner=titleOwner(s),v=$('eTitle').value;owner.title=v.trim()?v:(owner===s?'':'제목 없음');s.body=$('eBody').value;
   const c=cnt(s.body),d=c-prevCount;prevCount=c;
-  if(d>0&&source!=='restore'&&source!=='replace'){const k=dayKey();db.log[k]=(db.log[k]||0)+d}
+  if(d>0&&source!=='restore'&&source!=='replace'&&source!=='history'){const k=dayKey();db.log[k]=(db.log[k]||0)+d}
   if(s.body!==before){
     s.resumeAt=$('eBody').selectionEnd;
     if(s.status==='done'){snap(s,before,'완성본');s.status='revise';R(s.seriesId).finished=false;fillEditor()}
@@ -1216,15 +1242,43 @@ function closeEditor(){
 $('eTitle').addEventListener('input',()=>{onEdit()});
 $('eTitle').addEventListener('blur',()=>{if(cur)fillEditor()});
 $('eLbl').onclick=()=>{if(cur){const id=cur.seriesId;closeEditor();section='body';go('series',id)}};
-$('eBody').addEventListener('input',onEdit);
-const qIns=(t,v,s,e,c)=>{t.setRangeText(v,s,e,'end');t.setSelectionRange(s+c,s+c);onEdit()};
-$('eBody').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&(e.code==='Quote'||e.key==="'"||e.key==='"')){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;qIns(t,'“'+t.value.slice(a,b)+'”',a,b,a===b?1:b-a+2)}
-else if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&(e.code==='Period'||e.key==='.')){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;qIns(t,'…',a,b,1)}});
-$('eBody').addEventListener('input',e=>{if(e.inputType!=='insertText'||(e.data!=='"'&&e.data!=="'"))return;const t=e.target,p=t.selectionStart;if(p!==t.selectionEnd||t.value[p-1]!==e.data)return;
-  const c=p>=2?t.value[p-2]:'',open=!c||/[\s(\[{“‘]/.test(c),q=e.data==='"'?(open?'“':'”'):(open?'‘':'’');qIns(t,q,p-1,p,1)});
-$('eBody').addEventListener('input',e=>{if(e.inputType!=='insertText'||e.data!=='.')return;const t=e.target,p=t.selectionStart;if(p===t.selectionEnd&&p>=3&&t.value.slice(p-3,p)==='...')qIns(t,'…',p-3,p,1)});
+const qIns=(t,v,s,e,c)=>{bodyBegin();t.setRangeText(v,s,e,'end');t.setSelectionRange(s+c,s+c);onEdit('shortcut')};
+$('eBody').addEventListener('keydown',e=>{
+ if(e.isComposing||bodyComposing||!(e.metaKey||e.ctrlKey)||e.altKey)return;
+ const k=e.key.toLowerCase();
+ if(k==='z'||k==='y'||e.code==='KeyZ'||e.code==='KeyY'){
+  e.preventDefault();bodyHistoryStep(k==='y'||e.code==='KeyY'||e.shiftKey);return;
+ }
+ const t=e.target,a=t.selectionStart,b=t.selectionEnd;
+ if(e.code==='Quote'||e.key==="'"||e.key==='"'){e.preventDefault();qIns(t,'“'+t.value.slice(a,b)+'”',a,b,a===b?1:b-a+2)}
+ else if(!e.shiftKey&&(e.code==='Period'||e.key==='.')){e.preventDefault();qIns(t,'...',a,b,3)}
+});
+$('eBody').addEventListener('beforeinput',e=>{
+ if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){
+  if(e.cancelable){e.preventDefault();bodyHistoryStep(e.inputType==='historyRedo')}
+  return;
+ }
+ if(!bodyComposing)bodyBegin();
+});
+$('eBody').addEventListener('compositionstart',()=>{bodyComposeStart=bodyState();bodyComposing=true;bodyPending=null;bodyGroup=null});
+$('eBody').addEventListener('input',e=>{
+ const t=e.target;
+ if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){
+  if(bodyLast)bodySet(bodyLast);bodyHistoryStep(e.inputType==='historyRedo');return;
+ }
+ if(e.isComposing||bodyComposing){onEdit('composition');return}
+ if(e.inputType==='insertText'&&(e.data==='"'||e.data==="'")){
+  const p=t.selectionStart;if(p===t.selectionEnd&&t.value[p-1]===e.data){
+   const c=p>=2?t.value[p-2]:'',open=!c||/[\s(\[{“‘]/.test(c),q=e.data==='"'?(open?'“':'”'):(open?'‘':'’');
+   t.setRangeText(q,p-1,p,'end');
+  }
+ }
+ // Three ordinary periods already render at the baseline; keep them as typed.
+ const kind=e.inputType==='insertText'&&e.data?.length===1?'typing':e.inputType==='deleteContentBackward'?'backspace':e.inputType==='deleteContentForward'?'delete':'input';
+ onEdit(kind);
+});
 ['focus','click','keyup'].forEach(x=>$('eBody').addEventListener(x,()=>setTimeout(keepCaret,x==='focus'?350:0)));
-$('eBody').addEventListener('compositionend',()=>{autoSize();keepCaret()});
+$('eBody').addEventListener('compositionend',()=>{bodyComposing=false;bodyPending=bodyComposeStart||bodyLast;bodyComposeStart=null;onEdit('composition')});
 document.fonts&&document.fonts.ready.then(()=>{if(cur){$('eBody').style.height='';autoSize()}});
 function rememberPosition(){if(cur&&document.activeElement===$('eBody'))cur.resumeAt=$('eBody').selectionEnd}
 $('eBody').addEventListener('blur',()=>{if(cur)cur.resumeAt=$('eBody').selectionEnd});
@@ -1388,7 +1442,7 @@ function findForm(){
   <div class="row"><button class="btn ghost" data-s="next" style="margin-right:auto">다음 찾기</button><button class="btn ghost" data-s="no">취소</button><button class="btn" data-s="ok">모두 바꾸기</button></div>`,()=>{
     const f=$('fF').value,r=$('fR').value,s=cur;if(!f){toast('찾을 말을 적어 주세요');return false}
     const k=s.body.split(f).length-1;if(!k){toast('찾는 말이 없어요');return false}
-    snap(s,s.body,'바꾸기 전 자동 보관');$('eBody').value=s.body.split(f).join(r);onEdit('replace');save();toast(`${k}곳을 바꿨어요`);
+    snap(s,s.body,'바꾸기 전 자동 보관');bodyBegin();$('eBody').value=s.body.split(f).join(r);onEdit('replace');save();toast(`${k}곳을 바꿨어요`);
   });
   $('fF').addEventListener('input',()=>{const f=$('fF').value;$('fN').textContent=f?`${cur.body.split(f).length-1}곳 있어요`:'　'});
   let from=0;if(findW){$('fF').value=findW;from=findFrom;$('fF').dispatchEvent(new Event('input'));findW=''}
@@ -1402,7 +1456,7 @@ function snapList(){
   <div class="row"><button class="btn ghost" data-s="no">닫기</button></div>`);
   $('sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const x=s.snaps[b.dataset.k];
     sheet(`<h3>${fmt(x.at)} 버전</h3><div style="max-height:45vh;overflow:auto;white-space:pre-line;font-size:14px;line-height:1.8;border:1px solid var(--line);border-radius:14px;padding:14px">${esc(x.body.slice(0,4000))}${x.body.length>4000?'…':''}</div>
-    <div class="row"><button class="btn ghost" data-s="no">취소</button><button class="btn" data-s="ok">이 버전으로 되돌리기</button></div>`,()=>{snap(s,s.body,'되돌리기 전 자동 보관');$('eBody').value=x.body;onEdit('restore');save();toast('이 버전으로 되돌렸어요')})});
+    <div class="row"><button class="btn ghost" data-s="no">취소</button><button class="btn" data-s="ok">이 버전으로 되돌리기</button></div>`,()=>{snap(s,s.body,'되돌리기 전 자동 보관');bodyBegin();$('eBody').value=x.body;onEdit('restore');save();toast('이 버전으로 되돌렸어요')})});
 }
 function typeForm(){
   const s=db.settings;
@@ -1469,7 +1523,7 @@ document.addEventListener('click',ev=>{
   else if(a==='workPlan')planForm(null,{work:cur?.seriesId||rid})
   else if(a==='compareOriginal')compareSheet();
   else if(a==='keepSnap'){snap(cur,cur.body,'직접 보관');save();snapList()}
-  else if(a==='restoreOriginal')ask('초고로 되돌릴까요?','지금 본문은 버전 기록에 보관합니다.','되돌리기',()=>{snap(cur,cur.body,'초고 복원 전');$('eBody').value=cur.firstDraft;onEdit('restore');save()});
+  else if(a==='restoreOriginal')ask('초고로 되돌릴까요?','지금 본문은 버전 기록에 보관합니다.','되돌리기',()=>{snap(cur,cur.body,'초고 복원 전');bodyBegin();$('eBody').value=cur.firstDraft;onEdit('restore');save()});
   else if(a==='openAt'){const x=S(b.dataset.s),i=+b.dataset.i;if(x){openStory(x);setTimeout(()=>jumpTo(i,i+gq.length),450)}}
   else if(a==='restore')doRestore($('restoreTxt').value);
   else if(a==='clearSamples')ask('예시를 지울까요?','처음에 들어 있던 예시만 지워요. 직접 쓴 것은 그대로예요.','지우기',()=>{const sc=new Set(db.chars.filter(c=>c.sample).map(c=>c.id));db.chars=db.chars.filter(c=>!c.sample);db.stories=db.stories.filter(s=>!s.sample);db.series=db.series.filter(r=>!r.sample||eps(r).length);db.ideas=db.ideas.filter(x=>!x.sample);db.stories.forEach(s=>s.charIds=s.charIds.filter(i=>!sc.has(i)));if(db.last&&!S(db.last))db.last=null;save();render();toast('예시를 지웠어요')});
