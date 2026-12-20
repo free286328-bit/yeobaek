@@ -207,7 +207,7 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
 #editor.on{display:flex;animation:sheetUp .55s var(--ease)}
 #editor.out{animation:sheetDown .26s ease-in forwards}
 .ebar{display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top) + 6px) 6px 6px;border-bottom:1px solid var(--line);background:#121211cc;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.ebar .lbl{flex:1;color:var(--mute);font-size:12.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:2px}
+.ebar .lbl{flex:1;min-width:0;color:var(--mute);font-size:12.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px;text-align:left;background:none;border:0;min-height:40px;font-family:inherit}
 .eq{display:none;gap:6px;margin:0 8px;overflow-x:auto}
 .eq button{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;color:var(--mute);white-space:nowrap;flex:none}
 .eq button:hover{color:var(--ink);border-color:#cdb88a66}
@@ -249,7 +249,7 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
 <section id="editor" aria-label="집필 화면">
   <div class="ebar">
     <button class="icon" data-act="closeEditor" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="lbl" id="eLbl"></div>
+    <button type="button" class="lbl" id="eLbl" aria-label="작품 제목 바꾸기"></button>
     <div class="eq" aria-label="빠른 도구"><button data-act="tq" data-q="next">다음 편</button><button data-act="tq" data-q="check">퇴고 도우미</button><button data-act="tq" data-q="cast">설정집</button><button data-act="tq" data-q="find">찾기</button><button data-act="tq" data-q="snaps">버전 기록</button><button data-act="tq" data-q="export">내보내기</button><button data-act="tq" data-q="focus">집중 모드</button></div>
     <span class="sv" id="eSv">저장됨</span>
     <button class="icon" data-act="tools" aria-label="집필 도구"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
@@ -449,7 +449,8 @@ const ovOf=(o,id)=>((o&&o.cv)||{})[id]||{};
 function parentCard(id,serId){const c=C(id)||{};const r=serId&&R(serId),so=r?ovOf(r,id):{},o={...c};CKk().forEach(k=>{if(so[k])o[k]=so[k].trim()});return o}
 function effCard(s,id){const p=parentCard(id,s.seriesId),ov=ovOf(s,id),o={...p};CKk().forEach(k=>{if(ov[k])o[k]=ov[k].trim()});return o}
 const diffKeys=(s,id)=>{const b=C(id)||{},e=effCard(s,id);return CKk().filter(k=>(e[k]||'')!==(b[k]||''))};
-const ttl=s=>{const r=s&&s.seriesId&&R(s.seriesId);return r?(s.title||`${epNo(s)}화`):(s&&s.title||'제목 없음')};
+const ttl=s=>{const r=s&&s.seriesId&&R(s.seriesId);return r?(s.title||`${epNo(s)}화`):(s&&(s.title||s.ep)||'제목 없음')};
+const epTitle=s=>s.seriesId&&R(s.seriesId)?(s.title||''):(s.ep||'');
 const epLbl=s=>{const r=s.seriesId&&R(s.seriesId);return r?(eps(r).length>1?`${r.title} · ${epNo(s)}화`:r.title):''};
 const epNo=s=>{const r=s.seriesId&&R(s.seriesId);return r?eps(r).indexOf(s)+1:0};
 const names=ids=>ids.map(C).filter(Boolean).map(c=>c.name).join(', ');
@@ -470,7 +471,7 @@ function storyCard(s,inSer){
   const line=planHead(s)||s.body||'아직 본문이 비어 있어요.';
   return `<button class="card" data-act="openStory" data-s="${s.id}">
    <div class="top"><span class="st st-${s.status}">${ST[s.status]}</span>${inSer?'':sr?`<span style="color:var(--acc)">${esc(epLbl(s))}</span>`:''}${cs.length?`<span>· ${esc(names(s.charIds))}</span>`:''}<span>· ${n(cnt(s.body))}자</span>${mk?`<span style="color:var(--acc)">· 표시 ${mk}</span>`:''}${s.sample?'<span>· 예시</span>':''}</div>
-   <h3>${esc(ttl(s))}${!sr&&s.ep?`<span style="color:var(--mute);font-size:.72em;font-weight:400"> · ${esc(s.ep)}</span>`:''}</h3><p>${esc(line)}</p></button>`;
+   <h3>${esc(ttl(s))}${!sr&&s.title&&s.ep?`<span style="color:var(--mute);font-size:.72em;font-weight:400"> · ${esc(s.ep)}</span>`:''}</h3><p>${esc(line)}</p></button>`;
 }
 function workCard(r){
   const e=eps(r),tot=e.reduce((a,x)=>a+cnt(x.body),0),pct=r.target?Math.min(100,tot/r.target*100):0;
@@ -502,7 +503,7 @@ function renderHome(){
 }
 function renderStories(){
   const q=query.trim();
-  const list=recent(db.stories).filter(s=>(sFilter==='all'||(sFilter==='short'?!s.seriesId:s.status===sFilter))&&(!q||[s.title,s.seriesId&&R(s.seriesId)?R(s.seriesId).title:'',s.body,s.want,names(s.charIds)].join(' ').includes(q)));
+  const list=recent(db.stories).filter(s=>(sFilter==='all'||(sFilter==='short'?!s.seriesId:s.status===sFilter))&&(!q||[s.title,s.ep,s.seriesId&&R(s.seriesId)?R(s.seriesId).title:'',s.body,s.want,names(s.charIds)].join(' ').includes(q)));
   const c=k=>db.stories.filter(s=>k==='all'||(k==='short'?!s.seriesId:s.status===k)).length;
   return `<h1 class="h1">작품</h1><div class="sub">작품 ${db.series.length}개 · 이야기 ${db.stories.length}개</div>
   <div class="row"><button class="btn" data-act="newStory">＋ 새 이야기</button><button class="btn ghost" data-act="newSeries">구상부터 적기</button></div>
@@ -807,12 +808,12 @@ function planForm(s,preset={}){
   <div id="pTw"></div>
   <label for="pM">메모</label><textarea id="pM" placeholder="떠오르는 대사, 꼭 넣을 것, 자료">${esc(s?.memo||'')}</textarea>
   `,isNew?'쓰기 시작':'저장',()=>{
-    const wNew=$('pW')?$('pW').value.trim():'';const epT=$('pE')?$('pE').value.trim():'';const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp,pf),...readF(),frame,pov,title:$('pT').value.trim(),ep:$('pW')?'':epT,memo:$('pM').value.trim(),updated:Date.now()};
+    const wNew=$('pW')?$('pW').value.trim():'';const wasLone=!s||!s.seriesId;const d={charIds:sel,cv:cvRead('pCv',sel,cvTmp,pf),...readF(),frame,pov,memo:$('pM').value.trim(),updated:Date.now()};
     const nextOrder=id=>{const r=R(id);return r?Math.max(0,...eps(r).map(x=>x.order||0))+1:0};
     if(cont){const [t,id]=cont.split(':');if(t==='r'&&R(id))ser=id;else if(t==='s'&&S(id))ser=groupStory(S(id)).id}else if(!isNew&&openCont)ser='';
-    if(wNew&&ser&&R(ser))R(ser).title=wNew;
-    if(ser&&epT){d.title=epT;d.ep=''}
-    if(s&&s.seriesId&&!ser&&!d.title){const r0=R(s.seriesId);if(r0)d.title=`${r0.title} ${epNo(s)}화`}
+    if(ser){if(wasLone){d.title=s?(s.ep||''):'';d.ep=''}}
+    else if(!wasLone){const r0=R(s.seriesId);d.ep=s.title||'';d.title=r0?r0.title:''}
+    else if(isNew)d.title=wNew;
     if(s){if((s.seriesId||'')!==ser){s.seriesId=ser||null;s.order=ser?nextOrder(ser):0}Object.assign(s,d);save();if(cur&&cur===s)fillEditor();else render();toast('계획을 저장했어요');return}
     const ns=Object.assign({id:uid(),status:'idea',body:'',scenes,checks:{},snaps:[],created:Date.now(),seriesId:ser||null,order:ser?nextOrder(ser):0},d);
     db.stories.push(ns);if(preset.ideaId){const x=db.ideas.find(i=>i.id===preset.ideaId);if(x)x.used=true}
@@ -836,14 +837,11 @@ function planForm(s,preset={}){
   const posOf=v=>{if(!v)return {k:0,prev:null,name:''};const [t,id]=v.split(':');
     if(t==='r'){const r=R(id);if(!r)return {k:0,prev:null,name:''};const e=eps(r);if(s&&s.seriesId===id){const k=e.indexOf(s)+1;return {k,prev:e[k-2]||null,name:r.title}}const o=e.filter(x=>x!==s);return {k:o.length+1,prev:o[o.length-1]||null,name:r.title}}
     const x=S(id);return {k:2,prev:x,name:x?(x.title||'제목 없음'):''}};
-  let tVal=s?.title||'',wVal=null,eVal=s?.ep||'',epOpen=!!(s&&s.ep);
-  const drawT=()=>{const w=$('pTw');if(!w)return;if($('pT'))tVal=$('pT').value;if($('pW'))wVal=$('pW').value;if($('pE'))eVal=$('pE').value;
-    const p=openCont&&cont?posOf(cont):null;
-    if(p){const wt=wVal!==null?wVal:(cont.startsWith('r:')?(R(cont.slice(2))||{}).title:(S(cont.slice(2))||{}).title)||'';
-      w.innerHTML=`<label for="pW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">작품 제목</b>모든 화에 함께 쓰이는 제목이에요. 여기서 고치면 작품 전체에 반영돼요</label><input id="pW" value="${esc(wt)}" placeholder="작품 전체의 제목">
-      <label for="pT"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">${p.k}화 제목 <span style="color:var(--faint);font-weight:400;font-size:12.5px">선택</span></b>비워 두면 ‘${p.k}화’로만 보여요</label><input id="pT" value="${esc(tVal)}" placeholder="예: 비가 그친 저녁">`}
-    else{w.innerHTML=`<label for="pT">제목</label><input id="pT" value="${esc(tVal)}" placeholder="가제여도 괜찮아요. 나중에 정해도 돼요">`+(epOpen?`<label for="pE"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">1화 제목 <span style="color:var(--faint);font-weight:400;font-size:12.5px">선택</span></b>이어 쓰게 되면 위 제목은 작품 제목, 이건 1화 제목이 돼요. 한 편으로 끝나면 부제처럼 보여요</label><input id="pE" value="${esc(eVal)}" placeholder="예: 비가 그친 저녁">`:`<button type="button" class="linkadd" id="pEOpen" style="margin-top:10px">＋ 1화 제목도 따로 정하기</button>`);
-      const o=$('pEOpen');if(o)o.onclick=()=>{epOpen=true;drawT();$('pE').focus()}}};
+  let wVal=null;
+  // the plan form only asks for a title when a brand-new work starts; afterwards titles are edited elsewhere
+  const drawT=()=>{const w=$('pTw');if(!w)return;if($('pW'))wVal=$('pW').value;
+    if(!isNew||(openCont&&cont)){w.innerHTML='';return}
+    w.innerHTML=`<label for="pW"><b style="color:var(--ink);font-weight:500;font-size:14.5px;display:block;margin-bottom:2px">작품 제목</b>가제여도 괜찮아요. 각 화의 제목은 본문 바로 위 제목 칸에 적어요</label><input id="pW" value="${esc(wVal||'')}" placeholder="나중에 정해도 돼요">`};
   const drawCont=()=>{const box=$('pCont');if(!box)return;
     box.querySelectorAll('[data-f]').forEach(t=>fv[t.dataset.f]=t.value);
     const works=db.series,lone=recent(db.stories.filter(x=>!x.seriesId&&x!==s)).slice(0,12);
@@ -861,7 +859,7 @@ function planForm(s,preset={}){
       const pe=$('pf_prev');if(pe)fv.prev=pe.value===autoPrev?autoPrev:pe.value;drawCont();const n=$('pf_prev');if(n&&!n.value)n.value=fv.prev}};
   if(isNew&&cont&&!(fv.prev||'').trim()){const pp=posOf(cont);if(pp.prev){fv.prev=endOf(pp.prev);autoPrev=fv.prev}}
   drawCont();
-  const ps=$('pSer');if(ps)ps.onclick=e=>{if(e.target.closest('[data-new]')){const f=readF();const pre={title:$('pT').value.trim(),line:f.logline,syn:[f.syn,f.a1,f.a2,f.a3,f.a4].filter(Boolean).join('\n')||[f.want,f.block,f.turn,f.change].filter(Boolean).join('\n'),charIds:sel.slice()};clearDraft();seriesForm(null,pre);return}const b=e.target.closest('[data-v]');if(!b)return;ser=b.dataset.v;[...ps.children].forEach(x=>x.classList.toggle('cur',x===b));serNote();
+  const ps=$('pSer');if(ps)ps.onclick=e=>{if(e.target.closest('[data-new]')){const f=readF();const pre={title:$('pW')?$('pW').value.trim():'',line:f.logline,syn:[f.syn,f.a1,f.a2,f.a3,f.a4].filter(Boolean).join('\n')||[f.want,f.block,f.turn,f.change].filter(Boolean).join('\n'),charIds:sel.slice()};clearDraft();seriesForm(null,pre);return}const b=e.target.closest('[data-v]');if(!b)return;ser=b.dataset.v;[...ps.children].forEach(x=>x.classList.toggle('cur',x===b));serNote();
     if(!frameTouched){const nf=(FR[db.settings.lastFrame]&&!FR[db.settings.lastFrame].hidden?db.settings.lastFrame:'syn');if(nf!==frame){frame=nf;[...$('pFr').children].forEach(x=>x.classList.toggle('cur',x.dataset.v===frame));drawF()}}
     const r=ser&&R(ser),pv=r?eps(r).filter(x=>x!==s).slice(-1)[0]:null;if(r&&pv&&!(fv.prev||'').trim()){fv.prev=endOf(pv);const e=$('pf_prev');if(e){e.value=fv.prev;grow(e)}}};
 }
@@ -1027,15 +1025,15 @@ $('sym').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b
 function openStory(s){
   cur=s;prevCount=cnt(s.body);base=s.body;db.last=s.id;save();
   document.body.classList.add('editing');
-  $('eTitle').value=s.title;$('eBody').value=s.body;$('eBody').style.height='';lastLen=0;
+  $('eTitle').value=epTitle(s);$('eBody').value=s.body;$('eBody').style.height='';lastLen=0;
   fillEditor();$('eSv').textContent='저장됨';
   const ed=$('editor');ed.classList.remove('out');ed.classList.add('on');document.body.style.overflow='hidden';
   autoSize();$('eScroll').scrollTop=0;
 }
 function fillEditor(){
   const s=cur,cs=s.charIds.map(C).filter(Boolean);
-  const sr=s.seriesId&&R(s.seriesId);$('eLbl').textContent=sr?epLbl(s):'이야기';$('eTitle').placeholder=sr?`${epNo(s)}화 제목 (선택)`:'제목';
-  if($('eTitle').value!==s.title&&document.activeElement!==$('eTitle'))$('eTitle').value=s.title;
+  const sr=s.seriesId&&R(s.seriesId);$('eLbl').textContent=sr?epLbl(s):(s.title||'이야기');$('eTitle').placeholder=sr?`${epNo(s)}화 제목`:'제목';
+  if($('eTitle').value!==epTitle(s)&&document.activeElement!==$('eTitle'))$('eTitle').value=epTitle(s);
   const L=(l,v)=>`<div class="pl"><small>${l}</small><div class="${v?'':'no'}">${esc(v||'아직 비어 있어요')}</div></div>`;
   const head=planHead(s)||'기획을 적어 두면 쓰는 동안 여기서 볼 수 있어요';
   $('plan').className='plan'+(db.settings.planOpen?' open':'');
@@ -1058,7 +1056,7 @@ function updateFoot(){
   $('eSt').textContent=ST[cur.status];$('eSt').style.color=cur.status==='done'||cur.status==='revise'?'var(--acc)':'';
 }
 function onEdit(){
-  if(!cur)return;const s=cur;s.title=$('eTitle').value;s.body=$('eBody').value;
+  if(!cur)return;const s=cur;if(s.seriesId&&R(s.seriesId))s.title=$('eTitle').value;else s.ep=$('eTitle').value;s.body=$('eBody').value;
   const c=cnt(s.body),d=c-prevCount;prevCount=c;
   if(d>0){const k=dayKey();db.log[k]=(db.log[k]||0)+d}
   if(s.status==='idea'&&s.body.trim()){s.status='draft';fillEditor()}
@@ -1070,12 +1068,16 @@ function snap(s,body,label){if(!body||(s.snaps[0]&&s.snaps[0].body===body))retur
 function closeEditor(){
   clearTimeout(saveT);if(!cur)return;const s=cur;
   if(s.body!==base)snap(s,base,'수정 전 자동 보관');
-  if(!s.body.trim()&&!s.title.trim()&&!FKEYS.some(k=>s[k])&&!s.scenes.length&&!s.memo&&!s.seriesId){db.stories=db.stories.filter(x=>x!==s);if(db.last===s.id)db.last=null}
+  if(!s.body.trim()&&!s.title.trim()&&!(s.ep||'').trim()&&!FKEYS.some(k=>s[k])&&!s.scenes.length&&!s.memo){db.stories=db.stories.filter(x=>x!==s);if(db.last===s.id)db.last=null}
   save();cur=null;
   const ed=$('editor');ed.classList.add('out');setTimeout(()=>{if(!cur){ed.classList.remove('on','focus','out');document.body.classList.remove('editing')}},240);
   document.body.style.overflow='';render();
 }
 $('eTitle').addEventListener('input',onEdit);
+$('eLbl').onclick=()=>{if(!cur)return;const s=cur,r=s.seriesId&&R(s.seriesId),v=r?r.title:(s.title||'');
+  sheet(`<h3>작품 제목</h3><p>${r?'모든 화에 함께 쓰이는 제목이에요.':'이 이야기 전체의 제목이에요.'} 각 화의 제목은 본문 위 제목 칸에서 바꿔요.</p><input id="rnW" value="${esc(v)}" placeholder="작품 제목" style="margin-top:14px"><div class="row"><button class="btn ghost" data-s="no">취소</button><button class="btn" data-s="ok">저장</button></div>`,
+    ()=>{const t=$('rnW').value.trim();if(r){if(!t){$('rnW').focus();return false}r.title=t;r.updated=Date.now()}else s.title=t;save();fillEditor();toast('작품 제목을 바꿨어요')});
+  setTimeout(()=>{const i=$('rnW');if(i){i.focus();i.select()}},350)};
 $('eBody').addEventListener('input',onEdit);
 const qIns=(t,v,s,e,c)=>{t.setRangeText(v,s,e,'end');t.setSelectionRange(s+c,s+c);onEdit()};
 $('eBody').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&(e.code==='Quote'||e.key==="'"||e.key==='"')){e.preventDefault();const t=e.target,a=t.selectionStart,b=t.selectionEnd;qIns(t,'“'+t.value.slice(a,b)+'”',a,b,a===b?1:b-a+2)}
@@ -1200,14 +1202,14 @@ function tools(){
 // a story becomes a multi-part work the moment the writer asks for a next piece — no upfront decision
 function groupStory(s){
   let r=s.seriesId&&R(s.seriesId);if(r)return r;const now=Date.now();
-  r={id:uid(),title:s.title||'제목 없는 이야기',line:s.logline||'',syn:[s.syn,s.a1,s.a2,s.a3,s.a4].filter(Boolean).join('\n'),charIds:s.charIds.slice(),cv:JSON.parse(JSON.stringify(s.cv||{})),goal:'',wall:'',end:'',memo:'',target:0,due:'',created:now,updated:now};
+  r={id:uid(),title:s.title||s.ep||'제목 없는 이야기',line:s.logline||'',syn:[s.syn,s.a1,s.a2,s.a3,s.a4].filter(Boolean).join('\n'),charIds:s.charIds.slice(),cv:JSON.parse(JSON.stringify(s.cv||{})),goal:'',wall:'',end:'',memo:'',target:0,due:'',created:now,updated:now};
   db.series.push(r);s.seriesId=r.id;s.order=1;s.cv={};s.title=s.ep||'';s.ep='';save();return r;
 }
 function nextPiece(s){
   const was=!!s.seriesId,r=groupStory(s);if(!was)setTimeout(()=>toast('앞 편과 함께 하나의 작품으로 묶었어요'),400);
   const rid0=r.id;if(cur)closeEditor();closeAll();setTimeout(()=>planForm(null,{seriesId:rid0}),cur?0:300);
 }
-function exportCur(){const s=cur,sr=s.seriesId&&R(s.seriesId);const h=sr?`${sr.title} ${epNo(s)}화${s.title?' — '+s.title:''}`:(s.title||'제목 없음')+(s.ep?' — '+s.ep:'');exportMenu(h,`${h}\n\n${s.body}`,h)}
+function exportCur(){const s=cur,sr=s.seriesId&&R(s.seriesId);const h=sr?`${sr.title} ${epNo(s)}화${s.title?' — '+s.title:''}`:ttl(s)+(s.title&&s.ep?' — '+s.ep:'');exportMenu(h,`${h}\n\n${s.body}`,h)}
 function castSheet(){
   const cs=cur.charIds.map(C).filter(Boolean);
   const cx=db.codex.filter(x=>!x.seriesId||x.seriesId===cur.seriesId);
