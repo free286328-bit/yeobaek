@@ -815,7 +815,7 @@ const dday=d=>{if(!d)return '';const t=new Date(d+'T00:00:00'),now=new Date();no
 const marksOf=t=>[...(t||'').matchAll(/\[[^\[\]\n]*\]/g)];
 // 작품 정보: 태그(포스타입), 회당 목표 분량(웹소설 · 스크리브너 문서 목표), 게시 기록(연재 비축분)
 const tagsOf=r=>Array.isArray(r?.tags)?r.tags:[];
-const allTags=()=>[...new Set(db.series.flatMap(tagsOf))].sort((a,b)=>a.localeCompare(b,'ko'));
+const allTags=()=>[...new Set(db.series.filter(r=>!isLockedW(r)).flatMap(tagsOf))].sort((a,b)=>a.localeCompare(b,'ko'));
 const parseTags=v=>[...new Set(String(v||'').split(/[,，\n#]/).map(t=>t.trim()).filter(Boolean))].slice(0,12);
 const tagLine=r=>tagsOf(r).map(t=>'#'+t).join(' ');
 const daysLeft=d=>{if(!d)return null;const t=new Date(d+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);return Math.round((t-now)/864e5)};
@@ -825,7 +825,7 @@ const stockOf=r=>{const e=eps(r);return {posted:e.filter(x=>x.posted).length,sto
 const pDate=t=>{const d=new Date(t);return `${d.getMonth()+1}.${d.getDate()}`};
 /* ---------- views ---------- */
 let view='home',cid=null,rid=null,kid=null,sFilter='all',tFilter='',iFilter='open',query='',cxTab='chars',cxCat='all',gq='';
-function storyCard(s,inSer){
+function storyCard(s,inSer){if(isLockedS(s))return lockedCard(R(s.seriesId));
   const cs=s.charIds.map(C).filter(Boolean),mk=marksOf(s.body).length,sr=s.seriesId&&R(s.seriesId);
   const line=planHead(s)||s.body||'아직 본문이 비어 있어요.',multi=sr&&serial(sr),tg=sr&&sr.epTarget,c=cnt(s.body);
   const syn=inSer&&multi&&(s.event||'').trim();
@@ -843,18 +843,83 @@ function workStage(r){
 }
 function stageText(r){const k=workStage(r);return !serial(r)?ST[k]:k==='done'?(r.finished?'완결':'전 화 탈고'):k==='draft'?'집필 중':ST[k]}
 function workCard(r){
+  if(isLockedW(r))return lockedCard(r);
   const e=eps(r),tot=e.reduce((a,x)=>a+cnt(x.body),0),pct=r.target?Math.min(100,tot/r.target*100):0;
   return `<button class="sr-card" data-act="openSeries" data-r="${r.id}"><small>${stageText(r)} · ${serial(r)?`${e.length}화`:e.length?'한 편':'아직 비어 있음'}${K(r.colId)&&view!=='col'?` · ${esc(K(r.colId).title)}`:''}${r.due?` · ${dday(r.due)}`:''}</small><b>${esc(workDisplayTitle(r))}</b><span>${esc(workCardSubtitle(r))}</span>${tagsOf(r).length?`<i class="tags">${esc(tagLine(r))}</i>`:''}${r.target?`<div class="bar" style="margin-top:auto"><span style="width:${pct}%"></span></div><em>${n(tot)} / ${n(r.target)}자</em>`:`<em style="margin-top:auto">${n(tot)}자</em>`}</button>`;
 }
-function workListRow(r){return `<div class="workListRow">${workCard(r)}<button type="button" class="icon workListMenu" data-act="workQuick" data-r="${r.id}" aria-label="${esc(workDisplayTitle(r))} 작품 메뉴" title="작품 메뉴" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>`}
-function colCard(k){const m=colMembers(k);return `<button class="sr-card" data-act="openCol" data-k="${k.id}"><small>시리즈 · 작품 ${m.length}개</small><b>${esc(k.title)}</b><span>${esc(k.line||names(k.charIds))}</span><em style="margin-top:auto">${m.slice(0,3).map(o=>esc(workName(o))).join(' · ')||'아직 비어 있어요'}</em></button>`}
+
+/* ---------- 작품 잠금: 남에게 보이고 싶지 않은 작품 숨기기 ----------
+   r.locked=true인 작품은 목록·검색·홈에서 제목과 내용이 가려지고, 열 때 비밀번호를 묻는다.
+   비밀번호는 db.settings.lock={salt,hash,hint}에 해시로만 저장한다. 원고 자체를 암호화하지는 않는다(데이터 보존 우선). */
+const unlocked=new Set();let hiddenAt=0;
+const lockOn=()=>!!db.settings.lock?.hash;
+const isLockedW=r=>!!(r&&r.locked&&!unlocked.has(r.id));
+const isLockedS=s=>!!s&&isLockedW(R(s.seriesId));
+const LOCK_I='<svg class="lockI" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+const lockedCard=r=>`<button class="sr-card lockedCard" data-act="unlockOpen" data-r="${r.id}"><small>잠긴 작품</small><b>${LOCK_I}잠겨 있어요</b><span>눌러서 비밀번호로 열어요</span></button>`;
+async function pinHash(pin,salt){
+ const data=new TextEncoder().encode(salt+':'+pin);
+ if(crypto?.subtle){const h=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ let h=2166136261;for(const b of data){h^=b;h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(16);
+}
+const okPin=p=>/^\d{4,8}$/.test(p);
+function pinSheet(title,desc,onPin,extra=''){
+ sheet(`<h3>${title}</h3><p>${desc}</p><input id="pinIn" class="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="비밀번호" placeholder="••••"><p class="note" id="pinMsg"></p>${extra}<div class="row"><button class="btn ghost" data-s="no">취소</button><button class="btn" id="pinOk">확인</button></div>`);
+ const i=$('pinIn'),go=async()=>{const v=i.value.trim();const m=await onPin(v);if(typeof m==='string'){$('pinMsg').textContent=m;i.value='';i.focus()}};
+ $('pinOk').onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};setTimeout(()=>i.focus(),250);
+}
+function setupPin(then){
+ pinSheet('잠금 비밀번호 만들기','잠긴 작품을 열 때 쓸 숫자 4~8자리예요. 이 기기에서만 쓰여요.',p=>{
+  if(!okPin(p))return '숫자 4~8자리로 정해 주세요.';
+  pinSheet('한 번 더 입력','같은 비밀번호를 다시 입력해 주세요.',async q=>{
+   if(q!==p)return '처음 입력한 것과 달라요.';
+   const salt=uid(),hash=await pinHash(p,salt),was=db.settings.lock;
+   db.settings.lock={salt,hash,hint:$('pinHint')?.value.trim()||''};
+   if(!save()){db.settings.lock=was;return '저장하지 못했어요.'}
+   closeAll();toast('잠금 비밀번호를 만들었어요');then&&setTimeout(then,250)
+  },`<label for="pinHint">힌트 <small>선택 · 비밀번호를 잊었을 때 보여요</small></label><input id="pinHint" autocomplete="off" maxlength="40">`)
+ })
+}
+function askUnlock(r,then){
+ if(!isLockedW(r)){then&&then();return}
+ const L=db.settings.lock;
+ if(!L?.hash){unlocked.add(r.id);then&&then();return}
+ pinSheet(`${LOCK_I} 잠긴 작품`,'비밀번호를 입력하면 앱을 닫거나 다른 앱으로 1분 넘게 나가 있을 때까지 열려 있어요.',async p=>{
+  if(await pinHash(p,L.salt)!==L.hash)return '비밀번호가 달라요.';
+  db.series.filter(x=>x.locked).forEach(x=>unlocked.add(x.id));closeAll();setTimeout(()=>{render();then&&then()},200)
+ },`<button type="button" class="linkin pinForgot" id="pinForgot">비밀번호를 잊었어요</button>`);
+ $('pinForgot').onclick=forgotPin;
+}
+function forgotPin(){
+ const L=db.settings.lock;
+ sheet(`<h3>비밀번호를 잊었을 때</h3>${L?.hint?`<p>힌트: <b>${esc(L.hint)}</b></p>`:''}<p>잠근 작품 중 하나의 <b>작품 제목</b>을 정확히 적으면 비밀번호를 새로 정할 수 있어요. 작품과 원고는 그대로예요.</p><input id="pinTitle" autocomplete="off" placeholder="잠근 작품의 제목"><p class="note" id="pinTMsg"></p><div class="row"><button class="btn ghost" data-s="no">취소</button><button class="btn" id="pinTOk">확인</button></div>`);
+ $('pinTOk').onclick=()=>{const t=$('pinTitle').value.trim();const hit=t&&db.series.some(r=>r.locked&&[r.title,r.serialTitleDraft,...eps(r).map(x=>x.title)].some(v=>(v||'').trim()===t));
+  if(!hit){$('pinTMsg').textContent='잠근 작품 제목과 맞지 않아요.';return}
+  const was=db.settings.lock;db.settings.lock=null;if(!save()){db.settings.lock=was;return}setupPin()};
+}
+function toggleLock(r){
+ if(r.locked){askUnlock(r,()=>{r.locked=false;if(!save()){r.locked=true;return}render();toast('잠금을 풀었어요')});return}
+ const lockIt=()=>{r.locked=true;if(!save()){r.locked=false;toast('저장하지 못했어요');return}unlocked.delete(r.id);
+  if(cur&&cur.seriesId===r.id)closeEditor();if(view==='series'&&rid===r.id)view='stories';closeAll();render();toast('작품을 잠갔어요. 목록에서 제목과 내용이 가려져요')};
+ lockOn()?lockIt():setupPin(lockIt);
+}
+function askUnlockAny(then){const r=db.series.find(x=>x.locked);if(!r){then();return}const L=db.settings.lock;pinSheet('지금 비밀번호','먼저 지금 비밀번호를 입력해 주세요.',async p=>{if(await pinHash(p,L.salt)!==L.hash)return '비밀번호가 달라요.';closeAll();setTimeout(then,250)},'<button type="button" class="linkin pinForgot" id="pinForgot">비밀번호를 잊었어요</button>');$('pinForgot').onclick=forgotPin}
+function relockAll(){
+ if(!unlocked.size)return;unlocked.clear();
+ if(cur&&isLockedS(cur))closeEditor();
+ if(view==='series'&&isLockedW(R(rid)))view='stories';
+ closeAll();render();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000)relockAll()});
+function workListRow(r){if(isLockedW(r))return `<div class="workListRow">${lockedCard(r)}<button type="button" class="icon workListMenu" data-act="workQuick" data-r="${r.id}" aria-label="잠긴 작품 메뉴" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>`;return `<div class="workListRow">${workCard(r)}<button type="button" class="icon workListMenu" data-act="workQuick" data-r="${r.id}" aria-label="${esc(workDisplayTitle(r))} 작품 메뉴" title="작품 메뉴" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>`}
+function colCard(k){const m=colMembers(k);return `<button class="sr-card" data-act="openCol" data-k="${k.id}"><small>시리즈 · 작품 ${m.length}개</small><b>${esc(k.title)}</b><span>${esc(k.line||names(k.charIds))}</span><em style="margin-top:auto">${m.slice(0,3).map(o=>isLockedW(isSer(o)?o:R(o.seriesId))?'잠긴 작품':esc(workName(o))).join(' · ')||'아직 비어 있어요'}</em></button>`}
 function backupDue(){const has=db.stories.some(s=>!s.sample&&s.body.trim())||db.trash.length>0;const last=db.settings.lastBackup||0;return has&&Date.now()-last>7*864e5?(last?Math.floor((Date.now()-last)/864e5):-1):0}
 function renderHome(){
   const d=new Date(),today=db.log[dayKey()]||0,goal=db.settings.daily||500,st=streak();
   const tot=db.stories.reduce((a,s)=>a+cnt(s.body),0);
   const days=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return {v:db.log[dayKey(x)]||0,l:'일월화수목금토'[x.getDay()]}});
   const mx=Math.max(goal,...days.map(x=>x.v));
-  const last=S(db.last)||recent(db.stories)[0];
+  const vis=x=>x&&!isLockedS(x),last=vis(S(db.last))?S(db.last):recent(db.stories.filter(vis))[0];
   const live=sortedWorks().filter(r=>r.id!==last?.seriesId).slice(0,3);
   const bk=backupDue();
   return `<div class="homeHeading"><h1 class="h1">집필실</h1>${last?'<button class="btn" data-act="newStory">＋ 새 이야기</button>':''}</div>${last?`<div class="sec"><h2>이어 쓰기</h2></div><div class="homeCurrent">${storyCard(last)}<div class="currentActions"><button class="btn" data-act="openStory" data-s="${last.id}">이어 쓰기</button><button class="btn ghost" data-act="openSeries" data-r="${last.seriesId}">작품 열기</button></div></div>`:'<div class="sec"><h2>작업할 작품</h2></div><button class="btn" data-act="newStory">＋ 새 이야기</button>'}${live.length?`<div class="sec"><h2>최근 작품</h2><button data-act="nav" data-v="stories">전체 보기</button></div><div class="shelf recentGrid">${live.map(workCard).join('')}</div>`:""}<details class="journal"><summary>오늘의 집필　${n(today)} / ${n(goal)}자</summary>
@@ -872,9 +937,9 @@ function sortedWorks(){return [...db.series].sort((a,b)=>stamp(b)-stamp(a))}
 function stamp(r){return Math.max(r.updated||0,...eps(r).map(x=>x.updated||0))}
 function renderStories(){
  const works=shelf==='works',q=query.trim();
- const tagHit=r=>!tFilter||(tFilter.startsWith('c:')?r.charIds.includes(tFilter.slice(2)):tagsOf(r).includes(tFilter.slice(2)));
+ const tagHit=r=>(!tFilter||!isLockedW(r))&&(!q||!isLockedW(r))&&(!tFilter||(tFilter.startsWith('c:')?r.charIds.includes(tFilter.slice(2)):tagsOf(r).includes(tFilter.slice(2))));
  const list=works?sortedWorks().filter(r=>(sFilter==='all'||workStage(r)===sFilter)&&tagHit(r)&&[r.title,names(r.charIds),...tagsOf(r),...eps(r).flatMap(s=>[s.title,s.body])].join(' ').includes(q)):db.cols.filter(k=>k.title.includes(q));
- const usedChars=db.chars.filter(c=>db.series.some(r=>r.charIds.includes(c.id))),tags=allTags();
+ const usedChars=db.chars.filter(c=>db.series.some(r=>!isLockedW(r)&&r.charIds.includes(c.id))),tags=allTags();
  return `<div class="sec"><h1 class="h1">작품</h1><button data-act="${works?'newStory':'newCol'}">＋ ${works?'새 이야기':'시리즈 만들기'}</button></div>
  <div class="seg"><button data-act="shelf" data-v="works" class="${works?'cur':''}">모든 작품</button><button data-act="shelf" data-v="cols" class="${works?'':'cur'}">시리즈</button></div>
  <input class="search" id="q" type="search" placeholder="${works?'작품, 본문, 인물':'시리즈 이름'} 검색" value="${esc(query)}">
@@ -936,7 +1001,7 @@ function renderSeries(){
 function renderCol(){
   const k=K(kid);if(!k){view='stories';return renderStories()}
   const m=colMembers(k),cs=k.charIds.map(C).filter(Boolean),tot=m.reduce((a,o)=>a+(isSer(o)?eps(o).reduce((b,x)=>b+cnt(x.body),0):cnt(o.body)),0);
-  const card=o=>isSer(o)?`<button class="card" data-act="openSeries" data-r="${o.id}"><div class="top"><span class="st st-draft">${serial(o)?eps(o).length+'화':'한 편'}</span>${o.charIds.length?`<span>· ${esc(names(o.charIds))}</span>`:''}<span>· ${n(eps(o).reduce((b,x)=>b+cnt(x.body),0))}자</span></div><h3>${esc(workDisplayTitle(o))}</h3><p>${esc(workCardSubtitle(o)||o.syn||'')}</p></button>`:storyCard(o);
+  const card=o=>isSer(o)&&isLockedW(o)?lockedCard(o):isSer(o)?`<button class="card" data-act="openSeries" data-r="${o.id}"><div class="top"><span class="st st-draft">${serial(o)?eps(o).length+'화':'한 편'}</span>${o.charIds.length?`<span>· ${esc(names(o.charIds))}</span>`:''}<span>· ${n(eps(o).reduce((b,x)=>b+cnt(x.body),0))}자</span></div><h3>${esc(workDisplayTitle(o))}</h3><p>${esc(workCardSubtitle(o)||o.syn||'')}</p></button>`:storyCard(o);
   return `<button class="back" data-act="nav" data-v="stories">‹ 작품</button>
   <h1 class="h1" style="margin-top:14px">${esc(k.title)}</h1><div class="sub">${esc(k.line||'시리즈')}</div>
   <div class="stats" style="border-radius:20px;margin-top:22px"><div><small>작품</small><b>${m.length}</b><i>개</i></div><div><small>분량</small><b>${n(tot)}</b><i>자</i></div><div><small>원고지</small><b>${mae(tot)}</b><i>매</i></div></div>
@@ -970,7 +1035,8 @@ function colForm(k,pre={}){
 }
 // put a work (standalone story or serialized 작품) into a 시리즈
 function workQuick(r,anchor){
- const items=[{l:'작품 제목 편집',f:()=>renameWork(r)},{l:'시리즈 선택',s:K(r.colId)?.title||'미분류',f:()=>colPick(r,anchor)},{l:'작품 정보',s:'태그 · 회당 분량 · 마감',f:()=>seriesForm(r)},{l:'전체 이어 읽기',s:'퇴고할 때 처음부터 끝까지',f:()=>previewWork(r)},{l:'원고 내보내기',f:()=>exportEntireWork(r)},{l:'작품 삭제',danger:true,f:()=>deleteWork(r)}];
+ if(isLockedW(r)){const it=[{l:'열기',s:'비밀번호 입력',f:()=>askUnlock(r,()=>go('series',r.id))},{l:'잠금 풀기',f:()=>toggleLock(r)}];if(!quickMenu(anchor,it))menu('잠긴 작품',it);return}
+ const items=[{l:r.locked?'잠금 풀기':'잠그기',s:r.locked?'다시 누구나 볼 수 있게':'목록에서 가리고 비밀번호로 열기',f:()=>toggleLock(r)},{l:'작품 제목 편집',f:()=>renameWork(r)},{l:'시리즈 선택',s:K(r.colId)?.title||'미분류',f:()=>colPick(r,anchor)},{l:'작품 정보',s:'태그 · 회당 분량 · 마감',f:()=>seriesForm(r)},{l:'전체 이어 읽기',s:'퇴고할 때 처음부터 끝까지',f:()=>previewWork(r)},{l:'원고 내보내기',f:()=>exportEntireWork(r)},{l:'작품 삭제',danger:true,f:()=>deleteWork(r)}];
  if(!quickMenu(anchor,items))menu(workDisplayTitle(r),items);
 }
 function colPick(o,anchor){
@@ -1037,7 +1103,7 @@ function renderGuide(){return `<h1 class="h1">사용 안내</h1><div class="box"
 <h3>작가의 말</h3>⋯ → 작가의 말에 회차 끝에 남길 말을 따로 적어 둡니다. 본문 글자 수에는 들어가지 않고, 내보낼 때 함께 복사하거나 따로 복사할 수 있습니다.<h3>시리즈</h3>작품 탭에서 시리즈를 만들고 독립된 작품들을 묶으세요. 작품 관리는 본문 상단의 작품 제목을 눌러 열 수 있습니다.<h3>본문 단축키</h3>Ctrl/⌘ + . : 세 점(...) · Ctrl/⌘ + ' : 큰따옴표 · Ctrl/⌘ + Z : 실행 취소 · Ctrl + Y 또는 ⌘ + Shift + Z : 다시 실행 · Ctrl/⌘ + F : 찾기</div>`}
 function renderSearch(){
   const q=gq.trim(),hit=t=>q&&(t||'').includes(q);
-  const st=q?db.stories.filter(s=>hit(ttl(s))||hit(s.body)||hit(s.memo)||hit(R(s.seriesId)?.title)):[],ch=q?db.chars.filter(c=>CKk().some(k=>hit(c[k]))||hit(c.name)):[],cx=q?db.codex.filter(x=>hit(x.name)||hit(x.sum)||hit(x.body)):[],id=q?db.ideas.filter(x=>hit(x.text)):[];
+  const st=q?db.stories.filter(s=>!isLockedS(s)).filter(s=>hit(ttl(s))||hit(s.body)||hit(s.memo)||hit(R(s.seriesId)?.title)):[],ch=q?db.chars.filter(c=>CKk().some(k=>hit(c[k]))||hit(c.name)):[],cx=q?db.codex.filter(x=>hit(x.name)||hit(x.sum)||hit(x.body)):[],id=q?db.ideas.filter(x=>hit(x.text)):[];
   const occ=s=>{const i=(s.body||'').indexOf(q);return i<0?'':`<button class="find" data-act="openAt" data-s="${s.id}" data-i="${i}"><small>${esc(s.seriesId&&R(s.seriesId)?epLbl(s)+(serial(R(s.seriesId))&&s.title?' · '+s.title:''):ttl(s))} · ${(s.body.split(q).length-1)}곳</small>${ctx(s.body,i,q.length)}</button>`};
   return `<h1 class="h1">검색</h1><div class="sub">원고, 인물, 설정, 아이디어</div>
   <input class="search" id="gq" type="search" placeholder="찾을 말" value="${esc(gq)}"><div id="searchResults">
@@ -1061,6 +1127,9 @@ function renderSettings(){
   <div class="set"><span>집필 도움말</span><div class="seg" id="sHints"><button type="button" data-v="0" class="${s.hints?'':'cur'}">숨김</button><button type="button" data-v="1" class="${s.hints?'cur':''}">보기</button></div><small>원고 위에 단계별 짧은 안내를 보여 줘요</small></div>
   <div class="sec"><h2>목표</h2></div>
   <div class="set"><span>하루 목표 글자 수</span><input type="number" id="sDaily" min="100" step="100" value="${s.daily}" inputmode="numeric"><small>작품별 회당 분량, 목표와 마감은 작품의 ⋯ → 작품 정보에서 정해요.</small></div>
+  <div class="sec"><h2>작품 잠금</h2></div>
+  <p class="sub" style="margin:0 0 12px">작품의 ⋯ → 잠그기를 누르면 목록, 홈, 검색에서 제목과 내용이 가려지고 비밀번호를 넣어야 열려요. 남이 잠깐 들여다보는 걸 막는 기능이라, 백업 파일에는 그대로 들어가요.</p>
+  ${lockOn()?`<button class="menu" data-act="lockPin">비밀번호 바꾸기 <small>잠긴 작품 ${db.series.filter(r=>r.locked).length}개</small></button>${unlocked.size?'<button class="menu" data-act="relockNow">지금 다시 가리기 <small>열어 둔 잠긴 작품</small></button>':''}`:'<button class="menu" data-act="lockPin">잠금 비밀번호 만들기 <small>아직 없음</small></button>'}
   <div class="sec"><h2>삭제한 원고</h2></div><button class="menu" data-act="trash">휴지통 <small>${db.trash.length?db.trash.length+'개 · 복원 또는 영구 삭제':'비어 있음'}</small></button><div class="sec"><h2>백업하기</h2></div>
   <p class="sub" style="margin:0 0 12px">원고, 기획, 인물, 설정집, 아이디어, 휴지통을 모두 담아요. 홈 화면 앱에서는 파일로 저장되고, 안 되면 복사해서 메모 앱에 보관하세요. (약 ${Math.ceil(size/1024)}KB${s.lastBackup?` · 마지막 백업 ${day(s.lastBackup)}`:''})</p>
   <div class="row" style="margin-top:0"><button class="btn" data-act="fileBackup">파일로 저장</button><button class="btn ghost" data-act="copyBackup">복사하기</button></div>
@@ -1100,7 +1169,7 @@ function render(anim){
   const bind=(id,k,cb)=>{const e=$(id);if(e)e.addEventListener('input',()=>{const v=Number(e.value);if(v>0){db.settings[k]=v;save();cb&&cb(v)}})};
   bind('sDaily','daily');bind('sFs','fs',v=>{$('fsV').textContent=v;applyType()});bind('sLh','lh',v=>{$('lhV').textContent=v;applyType()});
 }
-function go(v,id){view=v;if(id!==undefined){if(v==='series')rid=id;else if(v==='col')kid=id;else cid=id}closeAll();render(true);scrollTo(0,0)}
+function go(v,id){if(v==='series'&&isLockedW(R(id))){askUnlock(R(id),()=>go(v,id));return}view=v;if(id!==undefined){if(v==='series')rid=id;else if(v==='col')kid=id;else cid=id}closeAll();render(true);scrollTo(0,0)}
 function countUp(){document.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count;if(!to||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now(),D=900;
   const f=t=>{const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=n(Math.round(to*e));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 /* ---------- sheets ---------- */
@@ -1567,7 +1636,7 @@ function restoreTrash(t){
 }
 function trashSheet(){
  const list=db.trash;
- sheet(`<h3>휴지통</h3>${list.length?list.map((t,i)=>`<div class="trashItem"><b>${esc(t.name)}</b><small>${t.kind==='work'?'작품':'회차'} · ${day(t.at)}</small><div class="row"><button class="btn ghost" data-tr="${i}">복원</button><button class="btn danger" data-td="${i}">영구 삭제</button></div></div>`).join(''):'<p>삭제한 원고가 없습니다.</p>'}<div class="row"><button class="btn ghost" data-s="no">닫기</button></div>`);
+ sheet(`<h3>휴지통</h3>${list.length?list.map((t,i)=>`<div class="trashItem"><b>${t.work?.locked&&!unlocked.has(t.work.id)?LOCK_I+'잠긴 작품':esc(t.name)}</b><small>${t.kind==='work'?'작품':'회차'} · ${day(t.at)}</small><div class="row"><button class="btn ghost" data-tr="${i}">복원</button><button class="btn danger" data-td="${i}">영구 삭제</button></div></div>`).join(''):'<p>삭제한 원고가 없습니다.</p>'}<div class="row"><button class="btn ghost" data-s="no">닫기</button></div>`);
  $('sheet').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const t=list[+b.dataset.tr];if(restoreTrash(t))trashSheet()});
  $('sheet').querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{const t=list[+b.dataset.td];ask('영구 삭제할까요?',t.name+'을(를) 이 기기의 휴지통에서 완전히 지웁니다. 별도로 저장한 백업에는 남아 있습니다.','영구 삭제',()=>{const before=db.trash;db.trash=before.filter(x=>x.id!==t.id);if(!save()){db.trash=before;toast('삭제하지 못했어요')}else toast('영구 삭제했어요');setTimeout(trashSheet,0)})});
 }
@@ -1733,6 +1802,7 @@ $('sym').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b
   else if(pair&&sel){t.setRangeText(v[0]+sel+v[1],s,t.selectionEnd,'end')}else{t.setRangeText(v,s,t.selectionEnd,'end');if(pair)t.setSelectionRange(s+1,s+1)}
   t.focus();onEdit('symbol')});
 function openStory(s){
+  if(isLockedS(s)){askUnlock(R(s.seriesId),()=>openStory(s));return}
   cur=s;prevCount=cnt(s.body);base=s.body;db.last=s.id;R(s.seriesId).lastRead=s.id;save();
   document.body.classList.add('editing');
   $('eTitle').value=epTitle(s);$('eBody').value=s.body;$('eBody').style.height='';lastLen=0;
@@ -2134,6 +2204,9 @@ document.addEventListener('click',ev=>{
   else if(a==='openSeries'){section='body';go('series',b.dataset.r)}
   else if(a==='editSeries')seriesForm(R(b.dataset.r));
   else if(a==='renameWork')renameWork(R(b.dataset.r));
+  else if(a==='unlockOpen'){const r=R(b.dataset.r);if(r)askUnlock(r,()=>go('series',r.id))}
+  else if(a==='lockPin'){lockOn()?askUnlockAny(()=>setupPin()):setupPin()}
+  else if(a==='relockNow'){relockAll();toast('잠긴 작품을 다시 가렸어요')}
   else if(a==='workInfo'){const r=R(b.dataset.r);if(r)seriesForm(r)}
   else if(a==='readWork'){const r=R(b.dataset.r);if(r)previewWork(r)}
   else if(a==='newEp')planForm(null,{seriesId:b.dataset.r});
@@ -2234,6 +2307,12 @@ if(migrated)setTimeout(()=>toast('새 구조로 옮겼어요. 예전 회차는 �
 /* 버튼·글자 수·메뉴 같은 화면 글자는 드래그로 선택되지 않게. 글을 쓰는 칸과 읽기 화면 본문만 선택 가능 */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable="true"],.manuscriptPreview>div,.workRead section>div,.manuscriptPreview .afterword>div,.planReadBody .planText,.planReadBody p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.lockedCard b{display:flex;align-items:center;gap:8px;color:var(--mute);font-weight:400}
+.lockI{width:16px;height:16px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:4px}
+.lockedCard b .lockI{margin-right:0}
+#sheet h3 .lockI{width:18px;height:18px}
+.pinIn{font-size:22px!important;letter-spacing:.5em;text-align:center;margin-top:14px}
+.pinForgot{display:block;margin:6px 0 0;font-size:13px;min-height:32px}
 </style>
 </body>
 </html>
