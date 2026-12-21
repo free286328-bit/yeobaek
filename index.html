@@ -458,6 +458,12 @@ header.top .in{max-width:1020px;height:64px}
 #sheet .orderedRows .memoGrip:active,.orderedRows.dragging .memoGrip{cursor:default}
 #sheet .orderedRows .memoRemove{font-size:20px;line-height:1}
 #sheet .orderedRows .memoRemove.confirm{font-size:11px;color:var(--red)}
+#sheet .orderedRows.noteScopeRows .sceneRow{grid-template-columns:40px minmax(0,1fr) 40px 36px;gap:3px}
+#sheet .orderedRows .memoScopeMove,.writingNoteLine .memoScopeMove{font-size:12px;color:var(--acc);min-height:40px;white-space:nowrap}
+.writingNoteLine{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.writingNoteLine>span{min-width:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+.writingNoteLine .memoScopeMove{flex:none;min-width:40px;align-self:flex-start}
+@media(max-width:699px){#sheet .orderedRows.noteScopeRows .sceneRow{grid-template-columns:35px minmax(0,1fr) 37px 32px;gap:3px}.writingNoteLine .memoScopeMove{min-height:44px}}
 .orderedRows .sceneRow.memoLift{background:var(--card2);outline:1px solid var(--acc);outline-offset:-1px;box-shadow:0 3px 10px #0002}
 .orderedRows.dragging{user-select:none;-webkit-user-select:none}
 ::spelling-error{text-decoration:none}
@@ -1256,19 +1262,20 @@ function storyCharForm(s,c){
   cvBox('scv',[c.id],tmp,()=>p,'이 작품');const d=$('scv').querySelector('details');if(d){d.open=true;d.querySelectorAll('textarea').forEach(grow)}
 }
 /* ---------- story plan ---------- */
-function orderedEditor(initial,key='scene',label='장면',placeholder='장소, 사건, 대사 등',initialOrigins=null){
+function orderedEditor(initial,key='scene',label='장면',placeholder='장소, 사건, 대사 등',initialOrigins=null,scopeActions=false){
  const box=$(key+'Rows'),compact=key!=='scene',tagged=Array.isArray(initialOrigins);
+ box.classList.toggle('noteScopeRows',!!scopeActions);
  const origins=()=>[...box.children].map(row=>row.dataset.noteOrigin==='episode'?'episode':'work');
  if(tagged)box.readEntries=()=>[...box.children].map(row=>({scope:row.dataset.noteOrigin==='episode'?'episode':'work',text:row.querySelector('textarea').value}));
  const values=()=>[...box.querySelectorAll('textarea')].map(t=>t.value);
  function renumber(){
   [...box.children].forEach((row,i)=>{
    const t=row.querySelector('textarea');t.id=key+i;t.setAttribute('aria-label',label+' '+(i+1));
-   const grip=row.querySelector('.memoGrip');if(grip){grip.querySelector('span').textContent=i+1;grip.setAttribute('aria-label',label+' '+(i+1)+' 순서 이동 (길게 누르거나 위아래 방향키)');const del=row.querySelector('.memoRemove');del.setAttribute('aria-label',label+' '+(i+1)+' 삭제')}
+   const grip=row.querySelector('.memoGrip');if(grip){grip.querySelector('span').textContent=i+1;grip.setAttribute('aria-label',label+' '+(i+1)+' 순서 이동 (길게 누르거나 위아래 방향키)');const del=row.querySelector('.memoRemove');del.setAttribute('aria-label',label+' '+(i+1)+' 삭제');row.querySelector('.memoScopeMove')?.setAttribute('aria-label',label+' '+(i+1)+' 소속 변경')}
   })
  }
  function draw(list,scopeOrder=[]){
-  box.innerHTML=list.map((v,i)=>compact?`<div class="sceneRow"><button type="button" class="memoGrip" title="길게 눌러 순서 이동" aria-label="${label} ${i+1} 순서 이동 (길게 누르거나 위아래 방향키)"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 4.5h8M2 9.5h8"/></svg><span>${i+1}</span></button><textarea rows="1" spellcheck="false" id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea><button type="button" class="memoRemove" data-move="0" aria-label="${label} ${i+1} 삭제">×</button></div>`:`<div class="sceneRow"><div><small>${label} ${i+1}</small><button type="button" data-move="-1" aria-label="앞으로" ${i?'':'disabled'}>↑</button><button type="button" data-move="1" aria-label="뒤로" ${i+1<list.length?'':'disabled'}>↓</button><button type="button" data-move="0">빼기</button></div><textarea id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea></div>`).join('');
+  box.innerHTML=list.map((v,i)=>compact?`<div class="sceneRow"><button type="button" class="memoGrip" title="길게 눌러 순서 이동" aria-label="${label} ${i+1} 순서 이동 (길게 누르거나 위아래 방향키)"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 4.5h8M2 9.5h8"/></svg><span>${i+1}</span></button><textarea rows="1" spellcheck="false" id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea>${scopeActions?`<button type="button" class="memoScopeMove" data-note-move aria-haspopup="true" aria-label="${label} ${i+1} 소속 변경">이동</button>`:''}<button type="button" class="memoRemove" data-move="0" aria-label="${label} ${i+1} 삭제">×</button></div>`:`<div class="sceneRow"><div><small>${label} ${i+1}</small><button type="button" data-move="-1" aria-label="앞으로" ${i?'':'disabled'}>↑</button><button type="button" data-move="1" aria-label="뒤로" ${i+1<list.length?'':'disabled'}>↓</button><button type="button" data-move="0">빼기</button></div><textarea id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea></div>`).join('');
   if(tagged)[...box.children].forEach((row,i)=>row.dataset.noteOrigin=scopeOrder[i]==='episode'?'episode':'work');
   box.querySelectorAll('textarea').forEach(grow)
  }
@@ -1367,18 +1374,31 @@ function writingNotes(s,recovered=null){
  function draw(){
   [...tabs.children].forEach(b=>{const active=b.dataset.noteTab===selected;b.classList.toggle('cur',active);b.setAttribute('aria-pressed',String(active))});
   if(selected==='all'){
-   const groups=scopes.map(x=>({scope:x,notes:(staged.get(x.id)||[]).filter(v=>v.trim())})).filter(x=>x.notes.length);
-   pages.innerHTML=groups.length?groups.map(({scope,notes})=>`<section class="writingNoteGroup"><button type="button" class="writingNoteHeading" data-note-open="${esc(scope.id)}"><b>${esc(scope.heading)}</b><span>편집 ›</span></button><ol>${notes.map(v=>`<li>${esc(v)}</li>`).join('')}</ol></section>`).join(''):'<p class="note writingNoteEmpty">작성한 집필 메모가 없습니다.</p>';
+   const groups=scopes.map(x=>({scope:x,notes:(staged.get(x.id)||[]).map((text,index)=>({text,index})).filter(x=>x.text.trim())})).filter(x=>x.notes.length);
+   pages.innerHTML=groups.length?groups.map(({scope,notes})=>`<section class="writingNoteGroup"><button type="button" class="writingNoteHeading" data-note-open="${esc(scope.id)}"><b>${esc(scope.heading)}</b><span>편집 ›</span></button><ol>${notes.map(({text,index})=>`<li><div class="writingNoteLine"><span>${esc(text)}</span><button type="button" class="memoScopeMove" data-note-move data-note-source="${esc(scope.id)}" data-note-index="${index}" aria-label="메모 ${index+1} 소속 변경" aria-haspopup="true">이동</button></div></li>`).join('')}</ol></section>`).join(''):'<p class="note writingNoteEmpty">작성한 집필 메모가 없습니다.</p>';
   }else{
    const scope=byId.get(selected);
    pages.innerHTML=`<div class="writingNoteScope">${esc(scope.heading)}</div>${selected==='common'?'<p class="note writingNoteHint">모든 화에서 공통으로 사용할 메모입니다.</p>':''}${orderedFields('writingMemo','메모')}`;
-   orderedEditor(staged.get(selected)||[],'writingMemo','메모','나중에 확인할 내용');
+   orderedEditor(staged.get(selected)||[],'writingMemo','메모','나중에 확인할 내용',null,true);
   }
   const active=tabs.querySelector('.cur');if(active){const a=active.getBoundingClientRect(),t=tabs.getBoundingClientRect();if(a.left<t.left)tabs.scrollLeft+=a.left-t.left;else if(a.right>t.right)tabs.scrollLeft+=a.right-t.right}
  }
  function choose(id){if(id===selected||!(id==='all'||byId.has(id)))return;capture();selected=id;document.activeElement?.blur();draw();queueDraft()}
  tabs.addEventListener('click',e=>{const b=e.target.closest('[data-note-tab]');if(b)choose(b.dataset.noteTab)});
- pages.addEventListener('click',e=>{const b=e.target.closest('[data-note-open]');if(b)choose(b.dataset.noteOpen)});
+ function moveNote(source,index,target){
+  capture();const from=staged.get(source),to=staged.get(target);
+  if(!from||!to||source===target||!Number.isInteger(index)||index<0||index>=from.length||!from[index]?.trim())return;
+  const [value]=from.splice(index,1);to.push(value);formDirty=true;draw();queueDraft();
+  toast(byId.get(target).label+' 메모로 옮겼어요. 저장하면 반영됩니다.');
+ }
+ function scopeMenu(b){
+  const row=b.closest('.sceneRow'),source=row?selected:b.dataset.noteSource,index=row?[...$('writingMemoRows').children].indexOf(row):Number(b.dataset.noteIndex);
+  capture();
+  if(!byId.has(source)||!Number.isInteger(index)||!staged.get(source)?.[index]?.trim()){toast('메모를 작성한 뒤 옮길 수 있어요');return}
+  const items=scopes.filter(x=>x.id!==source).map(x=>({l:x.heading,f:()=>moveNote(source,index,x.id)}));
+  if(items.length)quickMenu(b,items);
+ }
+ pages.addEventListener('click',e=>{const move=e.target.closest('[data-note-move]');if(move){scopeMenu(move);return}const b=e.target.closest('[data-note-open]');if(b)choose(b.dataset.noteOpen)});
  pages.draft=()=>{capture();return {workId:r.id,selected,unified:true,pages:[...staged].map(([id,notes])=>[id,notes.slice()])}};
  draw();
 }
