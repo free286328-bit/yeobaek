@@ -380,7 +380,7 @@ button.pressed,label.btn.pressed{opacity:.83}
 #sheet.planReader .planReadTabs{display:flex;flex:none;gap:8px;padding:16px 25px 2px;margin:0}
 #sheet.planReader .planReadTabs button{min-height:42px;flex:1}
 #sheet.planReader .planReadBody{padding:20px 28px calc(40px + env(safe-area-inset-bottom));overscroll-behavior:none}
-.planReadName{font-size:13px;color:var(--mute);margin:0 0 12px;overflow-wrap:anywhere}
+ .planReadName{font-size:16px;color:var(--ink);margin:0 0 12px;overflow-wrap:anywhere}.planReadName small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
 #sheet.planReader .pl,#main .pl{display:block;padding:16px 0;line-height:1.9;font-size:16px}
 #sheet.planReader .pl small,#main .pl small{display:block;color:var(--acc);font-size:12px;margin:0 0 5px}
 #sheet.planReader .pl div,#main .pl div{overflow-wrap:anywhere;white-space:pre-wrap;word-break:keep-all}
@@ -562,13 +562,17 @@ const U=()=>'화',serial=r=>eps(r).length>1;
 const workRef=s=>s.seriesId&&R(s.seriesId)?R(s.seriesId):s;
 const colMembers=k=>[...db.series.filter(r=>r.colId===k.id),...db.stories.filter(x=>!x.seriesId&&x.colId===k.id)].sort((a,b)=>(a.colOrd||0)-(b.colOrd||0));
 const nextColOrd=k=>Math.max(0,...colMembers(k).map(o=>o.colOrd||0))+1;
-const isSer=o=>db.series.includes(o),workName=o=>isSer(o)?o.title:ttl(o);
+const isSer=o=>db.series.includes(o),workName=o=>isSer(o)?workDisplayTitle(o):ttl(o);
 const ttl=s=>{const r=s&&s.seriesId&&R(s.seriesId);return r&&!serial(r)?r.title:r?(s.title||`${epNo(s)}${U(r)}`):(s&&(s.title||s.ep)||'제목 없음')};
 const unnamedWorkTitle=t=>!t?.trim()||['제목 없음','제목 없는 이야기','제목 없는 작품'].includes(t.trim());
+const workTitlePending=r=>serial(r)&&unnamedWorkTitle(r.title);
+const workDisplayTitle=r=>workTitlePending(r)?(eps(r)[0]?.title?.trim()&&!unnamedWorkTitle(eps(r)[0].title)?eps(r)[0].title.trim():'연재 제목 미정'):(r.title||'제목 없음');
+const workDisplayNote=r=>workTitlePending(r)?(workDisplayTitle(r)==='연재 제목 미정'?'연재 제목 미정':'1화 제목 · 연재 제목 미정'):'';
+const episodeDisplayTitle=s=>`${epNo(s)}화${unnamedWorkTitle(s.title)?'':' · '+s.title.trim()}`;
 function splitTitles(r,first,title){
  const original=r.title;
  if(first.title?.trim()&&first.title!==original)first.previousEpisodeTitles=[...new Set([...(first.previousEpisodeTitles||[]),first.title])];
- first.title=unnamedWorkTitle(original)?'':original;
+ first.title=unnamedWorkTitle(original)?(unnamedWorkTitle(first.title)?'':first.title):original;
  r.title=title.trim()||'제목 없는 작품';
  r.serialTitleDraft=r.title;
 }
@@ -607,7 +611,7 @@ function joinTitles(r){
 }
 function titleOwner(s){const r=R(s.seriesId);return r&&!serial(r)?r:s}
 const epTitle=s=>titleOwner(s).title||'';
-const epLbl=s=>{const r=s.seriesId&&R(s.seriesId);return r?(serial(r)?`${r.title} · ${epNo(s)}${U(r)}`:r.title):''};
+const epLbl=s=>{const r=s.seriesId&&R(s.seriesId);return r?(serial(r)?(workTitlePending(r)?`${epNo(s)}화`:`${r.title} · ${epNo(s)}화`):r.title):''};
 const epNo=s=>{const r=s.seriesId&&R(s.seriesId);return r?eps(r).indexOf(s)+1:0};
 const names=ids=>ids.map(C).filter(Boolean).map(c=>c.name).join(', ');
 const avH=(c,cls='')=>`<span class="av ${cls}" style="background:${esc(c.color)}">${esc((c.name||'?').slice(0,1))}</span>`;
@@ -638,9 +642,9 @@ function workStage(r){
 function stageText(r){const k=workStage(r);return !serial(r)?ST[k]:k==='done'?'완결':k==='draft'?'집필 중':ST[k]}
 function workCard(r){
   const e=eps(r),tot=e.reduce((a,x)=>a+cnt(x.body),0),pct=r.target?Math.min(100,tot/r.target*100):0;
-  return `<button class="sr-card" data-act="openSeries" data-r="${r.id}"><small>${stageText(r)} · ${serial(r)?`${e.length}화`:e.length?'한 편':'아직 비어 있음'}${K(r.colId)&&view!=='col'?` · ${esc(K(r.colId).title)}`:''}${r.due?` · ${dday(r.due)}`:''}</small><b>${esc(r.title)}</b><span>${esc(r.line||r.goal||'')}</span>${r.target?`<div class="bar" style="margin-top:auto"><span style="width:${pct}%"></span></div><em>${n(tot)} / ${n(r.target)}자</em>`:`<em style="margin-top:auto">${n(tot)}자</em>`}</button>`;
+  return `<button class="sr-card" data-act="openSeries" data-r="${r.id}"><small>${stageText(r)} · ${serial(r)?`${e.length}화`:e.length?'한 편':'아직 비어 있음'}${workTitlePending(r)?' · 연재 제목 미정':''}${K(r.colId)&&view!=='col'?` · ${esc(K(r.colId).title)}`:''}${r.due?` · ${dday(r.due)}`:''}</small><b>${esc(workDisplayTitle(r))}</b><span>${esc(r.line||r.goal||'')}</span>${r.target?`<div class="bar" style="margin-top:auto"><span style="width:${pct}%"></span></div><em>${n(tot)} / ${n(r.target)}자</em>`:`<em style="margin-top:auto">${n(tot)}자</em>`}</button>`;
 }
-function workListRow(r){return `<div class="workListRow">${workCard(r)}<button type="button" class="icon workListMenu" data-act="workQuick" data-r="${r.id}" aria-label="${esc(r.title)} 작품 메뉴" title="작품 메뉴" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>`}
+function workListRow(r){return `<div class="workListRow">${workCard(r)}<button type="button" class="icon workListMenu" data-act="workQuick" data-r="${r.id}" aria-label="${esc(workDisplayTitle(r))} 작품 메뉴" title="작품 메뉴" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>`}
 function colCard(k){const m=colMembers(k);return `<button class="sr-card" data-act="openCol" data-k="${k.id}"><small>시리즈 · 작품 ${m.length}개</small><b>${esc(k.title)}</b><span>${esc(k.line||names(k.charIds))}</span><em style="margin-top:auto">${m.slice(0,3).map(o=>esc(workName(o))).join(' · ')||'아직 비어 있어요'}</em></button>`}
 function backupDue(){const has=db.stories.some(s=>!s.sample&&s.body.trim());const last=db.settings.lastBackup||0;return has&&Date.now()-last>7*864e5?(last?Math.floor((Date.now()-last)/864e5):-1):0}
 function renderHome(){
@@ -704,7 +708,7 @@ function renderSeries(){
  const r=R(rid);if(!r)return renderStories();
  const e=eps(r),last=e.find(x=>x.id===(r.lastRead||db.last))||recent(e)[0],cx=db.codex.filter(x=>x.seriesId===r.id);
  return `<div class="sec"><button data-act="nav" data-v="stories">‹ 작품</button><button data-act="editSeries" data-r="${r.id}">작품 관리</button></div>
- <div class="workHeading"><h1 class="h1">${esc(r.title)}</h1>${serial(r)?`<button class="workTitleEdit" data-act="renameWork" data-r="${r.id}">제목 편집</button>`:''}</div><div class="sub">${K(r.colId)?`<button data-act="openCol" data-k="${r.colId}">${esc(K(r.colId).title)}</button>　`:''}${serial(r)?e.length+'화 · '+stageText(r)+' · '+e.filter(x=>x.status==='done').length+'화 탈고':'한 편'} · ${n(e.reduce((a,s)=>a+cnt(s.body),0))}자 ${r.target?' / '+n(r.target)+'자':''} ${r.due?dday(r.due):''}${K(r.colId)?'':`　<button class="linkin" data-act="colPickR" data-r="${r.id}">시리즈에 넣기</button>`}</div>
+ <div class="workHeading"><h1 class="h1">${esc(workDisplayTitle(r))}</h1>${serial(r)?`<button class="workTitleEdit" data-act="renameWork" data-r="${r.id}">제목 편집</button>`:''}</div><div class="sub">${K(r.colId)?`<button data-act="openCol" data-k="${r.colId}">${esc(K(r.colId).title)}</button>　`:''}${serial(r)?e.length+'화 · '+(workTitlePending(r)?workDisplayNote(r)+' · ':'')+stageText(r)+' · '+e.filter(x=>x.status==='done').length+'화 탈고':'한 편'} · ${n(e.reduce((a,s)=>a+cnt(s.body),0))}자 ${r.target?' / '+n(r.target)+'자':''} ${r.due?dday(r.due):''}${K(r.colId)?'':`　<button class="linkin" data-act="colPickR" data-r="${r.id}">시리즈에 넣기</button>`}</div>
  <div class="row">${last?`<button class="btn" data-act="openStory" data-s="${last.id}">${serial(r)?epNo(last)+"화 ":""}이어 쓰기</button>`:''}<button class="btn ghost" data-act="newEp" data-r="${r.id}">${last?'＋ '+(e.length+1)+'화 쓰기':'집필 시작'}</button></div>
  ${serial(r)&&e.every(x=>x.status==='done')?`<button class="menu" data-act="finishWork">${r.finished?'연재 재개':'완결로 표시'}</button>`:''}<div class="seg">${Object.entries({body:'본문',plan:'작품 기획',cast:'설정'}).map(([k,v])=>`<button class="${section===k?'cur':''}" data-act="section" data-v="${k}">${v}</button>`).join('')}</div>
  ${section==='body'?(serial(r)?outline(e):'')+e.map((s,i)=>`<div class="ep-row${serial(r)?'':' singleRow'}">${serial(r)?`<span class="ep-no">${i+1}</span>`:''}${storyCard(s,true)}<button class="icon" aria-label="${serial(r)?(i+1)+'화 관리':'작품 메뉴'}" data-act="epMenu" data-s="${s.id}" aria-haspopup="true">⋯</button></div>`).join('')+`<div class="row"><button class="btn ghost" data-act="exportWork" data-r="${r.id}">${serial(r)?"작품 전체 내보내기":"원고 내보내기"}</button></div>`:
@@ -714,7 +718,7 @@ function renderSeries(){
 function renderCol(){
   const k=K(kid);if(!k){view='stories';return renderStories()}
   const m=colMembers(k),cs=k.charIds.map(C).filter(Boolean),tot=m.reduce((a,o)=>a+(isSer(o)?eps(o).reduce((b,x)=>b+cnt(x.body),0):cnt(o.body)),0);
-  const card=o=>isSer(o)?`<button class="card" data-act="openSeries" data-r="${o.id}"><div class="top"><span class="st st-draft">${serial(o)?eps(o).length+'화':'한 편'}</span>${o.charIds.length?`<span>· ${esc(names(o.charIds))}</span>`:''}<span>· ${n(eps(o).reduce((b,x)=>b+cnt(x.body),0))}자</span></div><h3>${esc(o.title)}</h3><p>${esc(o.line||o.syn||'')}</p></button>`:storyCard(o);
+  const card=o=>isSer(o)?`<button class="card" data-act="openSeries" data-r="${o.id}"><div class="top"><span class="st st-draft">${serial(o)?eps(o).length+'화':'한 편'}</span>${workTitlePending(o)?'<span>· 연재 제목 미정</span>':''}${o.charIds.length?`<span>· ${esc(names(o.charIds))}</span>`:''}<span>· ${n(eps(o).reduce((b,x)=>b+cnt(x.body),0))}자</span></div><h3>${esc(workDisplayTitle(o))}</h3><p>${esc(o.line||o.syn||'')}</p></button>`:storyCard(o);
   return `<button class="back" data-act="nav" data-v="stories">‹ 작품</button>
   <h1 class="h1" style="margin-top:14px">${esc(k.title)}</h1><div class="sub">${esc(k.line||'시리즈')}</div>
   <div class="stats" style="border-radius:20px;margin-top:22px"><div><small>작품</small><b>${m.length}</b><i>개</i></div><div><small>분량</small><b>${n(tot)}</b><i>자</i></div><div><small>원고지</small><b>${mae(tot)}</b><i>매</i></div></div>
@@ -1069,7 +1073,7 @@ function planForm(s,preset={}){
  fsheet(episode?num+'화 기획':r?'작품 기획':'새 이야기',`
  ${fullPlan?`${r?'':'<label for="pW">작품 제목</label><input id="pW" placeholder="제목을 입력하세요">'}
  <div class="lab2"><b>${initial?'기획 양식':'작품 기획'}</b></div><div class="frs" id="pFr">${keys.map(k=>`<button data-v="${k}" class="${frame===k?'cur':''}"><b>${FR[k].n}</b></button>`).join('')}</div>`:''}
- ${converting?`<div class="transitionTitles"><label for="pSerialTitle">연재 작품 제목 <small>선택</small></label><input id="pSerialTitle" placeholder="나중에 정해도 됩니다" value="${esc(unnamedWorkTitle(r.serialTitleDraft)?'':r.serialTitleDraft)}"><div class="titlePreview"><small>1화 제목</small><span>${esc(unnamedWorkTitle(r.title)?'제목 없음':r.title)}</span></div><p class="note">기존 단편 제목은 1화 제목으로 옮겨집니다.</p>${choosePlan?`<label>처음 작성한 기획</label><div class="planUse" id="pPlanUse"><button type="button" data-v="work" class="cur" aria-pressed="true"><b>작품 전체 기획으로 유지</b><small>기존 구상은 작품 기획에 남아요.</small></button><button type="button" data-v="first" aria-pressed="false"><b>1화 기획으로 사용</b><small>${r.serialPlanDraft?'보관했던 연재 구상을 다시 사용해요.':'새 작품 기획은 나중에 작성해요.'}</small></button></div>`:''}</div><div class="lab2"><b>2화 기획</b></div>`:''}
+ ${converting?`<div class="transitionTitles"><label for="pSerialTitle">연재 작품 제목 <small>선택</small></label><input id="pSerialTitle" placeholder="나중에 정해도 됩니다" value="${esc(unnamedWorkTitle(r.serialTitleDraft)?'':r.serialTitleDraft)}"><div class="titlePreview"><small>1화 제목</small><span>${esc(unnamedWorkTitle(r.title)?(unnamedWorkTitle(prev.title)?'제목 없음':prev.title):r.title)}</span></div><p class="note">기존 단편 제목은 1화 제목으로 옮겨집니다. 연재 제목을 비워 두면 작품 목록에 1화 제목이 임시로 표시됩니다.</p>${choosePlan?`<label>처음 작성한 기획</label><div class="planUse" id="pPlanUse"><button type="button" data-v="work" class="cur" aria-pressed="true"><b>작품 전체 기획으로 유지</b><small>기존 구상은 작품 기획에 남아요.</small></button><button type="button" data-v="first" aria-pressed="false"><b>1화 기획으로 사용</b><small>${r.serialPlanDraft?'보관했던 연재 구상을 다시 사용해요.':'새 작품 기획은 나중에 작성해요.'}</small></button></div>`:''}</div><div class="lab2"><b>2화 기획</b></div>`:''}
  <div id="pF"></div>
  ${!episode?`<details open><summary>등장인물</summary>${pickH(sel,'pPick')}<div id="pCv"></div></details>`:''}
  ${fullPlan?`<details ${initial&&old?.memo?'open':''}><summary>시점과 메모</summary><div class="seg" id="pPov">${Object.entries(POV).map(([k,v])=>`<button data-v="${k}" class="${old?.pov===k?'cur':''}">${v}</button>`).join('')}</div>
@@ -1119,16 +1123,16 @@ function renameWork(r){
 function seriesForm(r){
  if(!r)return planForm(null);
  ctxOf('series',r.id);
- fsheet('작품 관리',`<label>작품 제목</label><input id="rT" value="${esc(r.title)}">
+ fsheet('작품 관리',`<label>작품 제목</label><input id="rT" value="${esc(unnamedWorkTitle(r.title)?'':r.title)}" placeholder="${serial(r)?'연재 제목 미정':'작품 제목'}">
  <label>목표 글자 수</label><input type="number" id="rTg" value="${r.target||''}"><label>마감일</label><input type="date" id="rDue" value="${esc(r.due||'')}">
  <button class="menu" id="linkCol">시리즈 · ${esc(K(r.colId)?.title||'시리즈에 넣기')}</button><button class="menu danger" id="delWork">작품 삭제</button>`,'저장',commit);
- function commit(){const t=$('rT').value.trim();if(!t)return false;Object.assign(r,{title:t,sample:false,target:+$('rTg').value,due:$('rDue').value,updated:Date.now()});if(serial(r))r.serialTitleDraft=r.title;save();render();return true}
+ function commit(){const t=$('rT').value.trim();if(!t&&!serial(r))return false;Object.assign(r,{title:t||'제목 없는 작품',sample:false,target:+$('rTg').value,due:$('rDue').value,updated:Date.now()});if(serial(r))r.serialTitleDraft=r.title;save();render();return true}
  $('linkCol').onclick=()=>{if(commit()){clearDraft();colPick(r)}};
  $('delWork').onclick=()=>deleteWork(r)
 }
 function deleteWork(r){
  if(!r)return;
- ask('작품을 삭제할까요?',r.title+'의 모든 본문과 기획이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.','삭제',()=>{if(cur?.seriesId===r.id)closeEditor();if(S(db.last)?.seriesId===r.id)db.last=null;db.stories=db.stories.filter(s=>s.seriesId!==r.id);db.series=db.series.filter(x=>x!==r);db.codex.forEach(x=>{if(x.seriesId===r.id)x.seriesId=null});save();go('stories');toast('작품을 삭제했어요')})
+ ask('작품을 삭제할까요?',workDisplayTitle(r)+'의 모든 본문과 기획이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.','삭제',()=>{if(cur?.seriesId===r.id)closeEditor();if(S(db.last)?.seriesId===r.id)db.last=null;db.stories=db.stories.filter(s=>s.seriesId!==r.id);db.series=db.series.filter(x=>x!==r);db.codex.forEach(x=>{if(x.seriesId===r.id)x.seriesId=null});save();go('stories');toast('작품을 삭제했어요')})
 }
 function epMenu(s,anchor){
   const r=R(s.seriesId),e=eps(r),i=e.indexOf(s);
@@ -1310,10 +1314,12 @@ function planReader(prefer){
  document.activeElement?.blur();
  sheet(`<div class="fhead planReadHead"><button class="fbtn" data-s="no">닫기</button><b id="planReadTitle">${title()}</b><button class="fbtn fok" id="planReadEdit">편집</button></div>
  ${multi?`<div class="seg planReadTabs" id="planReadTabs"><button type="button" data-v="work">작품 기획</button><button type="button" data-v="ep">이번 화 기획</button></div>`:''}
- <div class="fbody planReadBody" id="planReadBody"><div class="planReadName">${esc(r.title)}</div><div id="planReadContent"></div></div>`,null,false);
+ <div class="fbody planReadBody" id="planReadBody"><div class="planReadName" id="planReadName"></div><div id="planReadContent"></div></div>`,null,false);
  const sh=$('sheet');sh.classList.add('full','planReader');
  function draw(reset){
   $('planReadTitle').textContent=title();
+  $('planReadName').textContent=tab==='ep'?episodeDisplayTitle(s):workDisplayTitle(r);
+  if(tab==='work'&&workTitlePending(r)&&workDisplayNote(r)!==workDisplayTitle(r)){const note=document.createElement('small');note.textContent=workDisplayNote(r);$('planReadName').append(note)}
   $('planReadContent').innerHTML=contents();
   $('planReadTabs')?.querySelectorAll('button').forEach(b=>{b.classList.toggle('cur',b.dataset.v===tab);b.setAttribute('aria-pressed',String(b.dataset.v===tab))});
   if(reset)$('planReadBody').scrollTop=0;
@@ -1326,7 +1332,7 @@ function fillEditor(){
   const s=cur,cs=s.charIds.map(C).filter(Boolean);
   const sr=R(s.seriesId),multi=serial(sr),tabW=!multi||db.settings.planTab==='work';
   const next=$('editor').querySelector('[data-q=next]');if(next)next.textContent=eps(sr)[epNo(s)]?'다음 화 열기':'다음 화 쓰기';
-  $('eLbl').textContent=multi?epLbl(s):'작품 관리';$('eTitle').placeholder=multi?epNo(s)+'화 제목':'작품 제목';
+  $('eLbl').textContent=multi?(workTitlePending(sr)?'연재 제목 미정 · '+epNo(s)+'화':epLbl(s)):'작품 관리';$('eTitle').placeholder=multi?epNo(s)+'화 제목':'작품 제목';
   const H={idea:'쓰기 시작하면 초고 단계로 바뀌어요.',draft:'초고는 끝까지 밀고 나가요. 막히는 말은 [ ]로 표시하고 넘어가요.',revise:'⋯ → 퇴고 도우미에서 반복어, 끝맺음, 긴 문장을 확인할 수 있어요.',done:''};
   $('eHint').textContent=H[s.status];$('eHint').hidden=!db.settings.hints||!H[s.status];
   updateFoot();
@@ -1502,7 +1508,7 @@ function planPlain(p,r){
 function fbText(s){
   const cs=s.charIds.map(C).filter(Boolean);
   const sr=s.seriesId&&R(s.seriesId),prev=sr?eps(sr)[epNo(s)-2]:null;
-  const serTxt=sr?`■ 작품: ${sr.title}
+  const serTxt=sr?`■ 작품: ${workTitlePending(sr)?'연재 제목 미정':sr.title}
 ${planPlain(sr.plan,sr)||'아직 작성한 작품 기획 없음'}
 ${serial(sr)&&prev?`앞 화: ${prev.title||epNo(prev)+'화'}${prev.hook?' · '+prev.hook:''}\n`:''}`:'';
   const epTxt=serial(sr)?[s.initialPlan?planPlain(s.initialPlan,s.initialPlan):'',planPlain(s)].filter(Boolean).join('\n'):'';
