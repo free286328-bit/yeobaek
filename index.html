@@ -467,6 +467,7 @@ header.top .in{max-width:1020px;height:64px}
 #sheet .writingNoteHint{margin:16px 0 8px}
 #eWritingNotes{color:var(--acc)}
 #editor .planLaunch .planLong,#editor .planLaunch .memoLong{font-size:inherit;margin:0}
+.singleNotePage{padding-top:13px}
 .writingNoteTabs{display:flex;gap:6px;overflow-x:auto;overscroll-behavior:none;position:sticky;top:0;z-index:2;background:var(--card);padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .writingNoteTabs button{flex:none;min-height:38px;padding:0 13px;border:1px solid var(--line);border-radius:5px;color:var(--mute);font-size:13px;white-space:nowrap}
 .writingNoteTabs button.cur{color:var(--acc);border-color:var(--acc);background:#342b20}
@@ -549,7 +550,7 @@ const ADV=/(너무|정말|매우|진짜|아주|굉장히|엄청|완전|되게|�
 const STOP=new Set(['그리고','하지만','그러나','그래서','그런데','그녀','그는','그것','이것','저것','있었다','없었다','했다','하는','있는','없는','그렇게','이렇게','어떻게','다시','조금','그냥','지금','이제','정도','때문','것이','것은','것을','수가','수도','한다','된다','같은','같이']);
 const josa=w=>w.replace(/(으로|에서|에게|한테|까지|부터|처럼|보다|이라|라고|이나|은|는|이|가|을|를|에|의|도|와|과|로|만|야|아)$/,'');
 const POV={'1':'1인칭 (나는…)','3':'3인칭 (그는/그녀는…)','':'아직 안 정했어요'};
-const SYMS=[['[ ]','[]'],['“”','“”'],['‘’','‘’'],['...','...'],['—','——'],['＊＊＊','\n\n＊＊＊\n\n']];
+const SYMS=[['[ ]','[]'],['“”','“”'],['‘’','‘’'],['...','...'],['—','——'],['＊＊＊','\n\n\n\n\n＊＊＊\n\n\n\n\n']];
 // planning templates — all the same kind of thing: a way to lay out the plot before writing
 const FR={
  syn:{n:'시놉시스',d:'한 문장 요약과 줄거리. 가장 가볍고, 어떤 이야기에도 맞아요.',f:[['logline','한 문장 요약','누가, 무엇 때문에, 어떻게 되는 이야기인가요?','예: 사라진 언니 앞으로 온 편지를 받은 동생이, 보낸 사람을 찾아 낯선 골목을 헤맨다'],['syn','줄거리','처음부터 끝까지 흐름을 편하게 적어요','시작, 중간, 끝을 몇 문장으로']]},
@@ -648,6 +649,34 @@ function norm(d){
   d.settings.singleTitleV1=true;d.settings.workSchema=1;return d;
 }
 function noteList(owner){return Array.isArray(owner?.writingNotes)?owner.writingNotes.filter(v=>typeof v==='string'):[]}
+// A standalone work presents one ordered list while retaining the scope of any previously serialized notes.
+function singleNoteEntries(r,p){
+ const groups={work:noteList(r),episode:noteList(p)},saved=r?.singleNoteOrder;
+ const order=saved?.episodeId===p?.id&&Array.isArray(saved.scopes)?saved.scopes:null;
+ if(order&&order.every(k=>k==='work'||k==='episode')&&order.filter(k=>k==='work').length===groups.work.length&&order.filter(k=>k==='episode').length===groups.episode.length){
+  const pos={work:0,episode:0};return order.map(scope=>({scope,text:groups[scope][pos[scope]++]}))
+ }
+ return [...groups.work.map(text=>({scope:'work',text})),...groups.episode.map(text=>({scope:'episode',text}))];
+}
+function writeSingleNotes(r,p,entries){
+ const rows=entries.filter(x=>typeof x.text==='string'&&x.text.trim());
+ r.writingNotes=rows.filter(x=>x.scope!=='episode').map(x=>x.text);
+ p.writingNotes=rows.filter(x=>x.scope==='episode').map(x=>x.text);
+ r.singleNoteOrder={episodeId:p.id,scopes:rows.map(x=>x.scope==='episode'?'episode':'work')};
+}
+function restoreSingleNoteEntries(entries,recovered,p){
+ if(recovered?.episodeId===p.id&&Array.isArray(recovered.singleEntries)&&recovered.singleEntries.every(x=>x&&typeof x.text==='string'&&['work','episode'].includes(x.scope)))return recovered.singleEntries.map(x=>({...x}));
+ let out=entries.map(x=>({...x}));
+ if(Array.isArray(recovered?.pages))for(const pair of recovered.pages){
+  if(!Array.isArray(pair)||!Array.isArray(pair[1]))continue;
+  const scope=pair[0]==='common'?'work':pair[0]==='ep:'+p.id?'episode':'';
+  if(!scope)continue;
+  const notes=pair[1].filter(x=>typeof x==='string');
+  if(recovered.unified){out=[...out.filter(x=>x.scope!==scope),...notes.map(text=>({scope,text}))]}
+  else for(const text of notes)if(!out.some(x=>x.text===text&&x.scope===scope))out.push({scope,text});
+ }
+ return out;
+}
 function appendUniqueNotes(base,added){const out=base.slice();for(const v of added)if(typeof v==='string'&&!out.includes(v))out.push(v);return out}
 function unifyNoteSource(owner,source,archive=false){
  if(!owner||!source)return;const list=memoCards(source);
@@ -847,7 +876,7 @@ function memoCards(p){
 function memoPatch(items){return {memo:items.join('\n\n'),memoItems:items.slice()}}
 function memoText(p){const a=memoCards(p);return a.length>1?a.map((v,i)=>(i+1)+'. '+v).join('\n\n'):a[0]||''}
 function noteDisplay(owner,scopeLabel='',story=null){
- const notes=noteList(owner),scope=owner===R(story?.seriesId)?'common':'ep:'+story?.id;
+ const r=R(story?.seriesId),single=story&&r&&!serial(r),notes=single?singleNoteEntries(r,story).map(x=>x.text):noteList(owner),scope=owner===r?'common':'ep:'+story?.id;
  return notes.length||story?`<div class="pl unifiedPlanNote"><div class="unifiedNoteHeading"><small>집필 메모${scopeLabel?' · '+esc(scopeLabel):''}</small>${story?`<button type="button" data-act="writingNotesScope" data-s="${esc(story.id)}" data-scope="${esc(scope)}">${notes.length?'편집':'추가'} ›</button>`:''}</div>${notes.length?`<ol>${notes.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`:''}</div>`:'';
 }
 function showPlan(p,r){
@@ -876,7 +905,7 @@ function renderSeries(){
  <div class="row">${last?`<button class="btn" data-act="openStory" data-s="${last.id}">${serial(r)?epNo(last)+"화 ":""}이어 쓰기</button>`:''}<button class="btn ghost" data-act="newEp" data-r="${r.id}">${last?'＋ '+(e.length+1)+'화 쓰기':'집필 시작'}</button></div>
  ${serial(r)&&e.every(x=>x.status==='done')?`<button class="menu" data-act="finishWork">${r.finished?'연재 재개':'완결로 표시'}</button>`:''}<div class="seg">${Object.entries({body:'본문',plan:'작품 기획',cast:'설정'}).map(([k,v])=>`<button class="${section===k?'cur':''}" data-act="section" data-v="${k}">${v}</button>`).join('')}</div>
  ${section==='body'?e.map((s,i)=>`<div class="ep-row${serial(r)?'':' singleRow'}">${serial(r)?`<span class="ep-no">${i+1}</span>`:''}${storyCard(s,true)}<button class="icon" aria-label="${serial(r)?(i+1)+'화 관리':'작품 메뉴'}" data-act="epMenu" data-s="${s.id}" aria-haspopup="true">⋯</button></div>`).join('')+`<div class="row"><button class="btn ghost" data-act="exportWork" data-r="${r.id}">${serial(r)?"작품 전체 내보내기":"원고 내보내기"}</button></div>`:
- section==='plan'?`<div class="sec"><h2>${frOf(r.plan).n}</h2><button data-act="workPlan">편집</button></div>${(showPlan(r.plan,r)||'<p class="note">작성한 기획이 없습니다.</p>')+noteDisplay(r,'공용',last)+(!serial(r)&&e[0]&&noteList(e[0]).length?noteDisplay(e[0],'본문',e[0]):'')+workPlanArchive(r)}${serial(r)?outline(e):''}${serial(r)&&e[0]&&!e[0].initialPlan&&hasPlanData(r.plan,r)?'<button class="menu" data-act="moveWorkPlan" data-r="'+esc(r.id)+'">1화 기획으로 옮기기</button>':''}`:
+ section==='plan'?`<div class="sec"><h2>${frOf(r.plan).n}</h2><button data-act="workPlan">편집</button></div>${(showPlan(r.plan,r)||'<p class="note">작성한 기획이 없습니다.</p>')+noteDisplay(r,serial(r)?'작품':'',last)+workPlanArchive(r)}${serial(r)?outline(e):''}${serial(r)&&e[0]&&!e[0].initialPlan&&hasPlanData(r.plan,r)?'<button class="menu" data-act="moveWorkPlan" data-r="'+esc(r.id)+'">1화 기획으로 옮기기</button>':''}`:
  `<div class="sec"><h2>등장인물</h2><button data-act="workCast">편집</button></div>${r.charIds.length?esc(names(r.charIds)):'<p class="note">등장인물이 없습니다.</p>'}<div class="sec"><h2>설정집</h2><button data-act="newCodex" data-r="${r.id}">＋ 설정</button></div>${cx.map(codexCard).join('')}`}`
 }
 function renderCol(){
@@ -1059,7 +1088,7 @@ function snapDraft(){
   const d={...formCtx,ordered:{},hasScenes:!!$('sceneRows'),t:Date.now(),title:sh.querySelector('.fhead b')?.textContent||'',f:{},cv:{},seg:{},pick:{},ap:{},open:[]};
   for(const key of ['planMemo','extraMemo','writingMemo'])if($(key+'Rows'))d.ordered[key]=[...$(key+'Rows').querySelectorAll('textarea')].map(x=>x.value);
   if($('writingNotePages')?.draft)d.writingNotesDraft=$('writingNotePages').draft();
-  if(formCtx.k==='plan')d.unifiedNotes=true;
+  if(formCtx.k==='plan'){d.unifiedNotes=true;if($('planMemoRows')?.readEntries)d.singlePlanEntries=$('planMemoRows').readEntries()}
   if($('pF')?.getVariants)d.variants=$('pF').getVariants();
   sh.querySelectorAll('input[id]:not([type=file]),textarea[id]').forEach(e=>{if(!e.dataset.cv)d.f[e.id]=e.value});
   sh.querySelectorAll('[data-cv]').forEach(e=>d.cv[e.dataset.cv]=e.value);
@@ -1096,12 +1125,18 @@ function reopenForm(d){
   for(const key of ['planMemo','extraMemo','writingMemo']){
    if(key==='writingMemo'&&k==='writingNotes')continue;
    const box=$(key+'Rows');if(!box?.restore)continue;
+   if(k==='plan'&&key==='planMemo'&&box.readEntries){
+    const saved=d.singlePlanEntries;
+    if(Array.isArray(saved)&&saved.every(x=>x&&typeof x.text==='string'&&['work','episode'].includes(x.scope)))box.restore(saved.map(x=>x.text),saved.map(x=>x.scope));
+    else {const base=box.readEntries(),legacy=Array.isArray(d.ordered?.planMemo)?d.ordered.planMemo:(d.f?.pM??d.f?.pEpM)?[d.f.pM??d.f.pEpM]:[],extra=Array.isArray(d.ordered?.extraMemo)?d.ordered.extraMemo:d.f?.extra_memo?[d.f.extra_memo]:[];for(const text of [...legacy,...extra])if(typeof text==='string'&&!base.some(x=>x.text===text))base.push({scope:'work',text});box.restore(base.map(x=>x.text),base.map(x=>x.scope))}
+    if(box.children.length)box.parentElement.open=true;continue
+   }
    if(k==='plan'&&key==='planMemo'&&!d.unifiedNotes){const base=[...box.querySelectorAll('textarea')].map(t=>t.value),legacy=Array.isArray(d.ordered?.planMemo)?d.ordered.planMemo:(d.f?.pM??d.f?.pEpM)?[d.f.pM??d.f.pEpM]:[],extra=Array.isArray(d.ordered?.extraMemo)?d.ordered.extraMemo:d.f?.extra_memo?[d.f.extra_memo]:[];box.restore(appendUniqueNotes(base,[...legacy,...extra]));if(box.children.length)box.parentElement.open=true;continue}
    const legacy=key==='planMemo'?(d.f?.pM??d.f?.pEpM):key==='extraMemo'?d.f?.extra_memo:undefined;
    if(Array.isArray(d.ordered?.[key]))box.restore(d.ordered[key]);else if(typeof legacy==='string')box.restore(legacy?[legacy]:[]);
    if(box.children.length&&box.parentElement.tagName==='DETAILS')box.parentElement.open=true;
   }
-  Object.entries(d.f||{}).forEach(([id,v])=>{if((k==='writingNotes'&&/^writingMemo\d+$/.test(id))||(k==='plan'&&!d.unifiedNotes&&/^(?:planMemo|extraMemo)\d+$/.test(id)))return;const e=$(id);if(e&&e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}});
+  Object.entries(d.f||{}).forEach(([id,v])=>{if((k==='writingNotes'&&/^writingMemo\d+$/.test(id))||(k==='plan'&&(!d.unifiedNotes||$('planMemoRows')?.readEntries)&&/^(?:planMemo|extraMemo)\d+$/.test(id)))return;const e=$(id);if(e&&e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}});
   (d.open||[]).forEach(id=>{const x=sh.querySelector(`details.cvd[data-id="${id}"]`);if(x)x.open=true});
   Object.entries(d.cv||{}).forEach(([key,v])=>{const e=sh.querySelector(`[data-cv="${key}"]`);if(e&&e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}});
   Object.entries(d.ap||{}).forEach(([id,v])=>{const b=sh.querySelector(`[data-ap="${id}"] [data-v="${v}"]`);if(b&&!b.classList.contains('cur'))click(b)});
@@ -1221,8 +1256,10 @@ function storyCharForm(s,c){
   cvBox('scv',[c.id],tmp,()=>p,'이 작품');const d=$('scv').querySelector('details');if(d){d.open=true;d.querySelectorAll('textarea').forEach(grow)}
 }
 /* ---------- story plan ---------- */
-function orderedEditor(initial,key='scene',label='장면',placeholder='장소, 사건, 대사 등'){
- const box=$(key+'Rows'),compact=key!=='scene';
+function orderedEditor(initial,key='scene',label='장면',placeholder='장소, 사건, 대사 등',initialOrigins=null){
+ const box=$(key+'Rows'),compact=key!=='scene',tagged=Array.isArray(initialOrigins);
+ const origins=()=>[...box.children].map(row=>row.dataset.noteOrigin==='episode'?'episode':'work');
+ if(tagged)box.readEntries=()=>[...box.children].map(row=>({scope:row.dataset.noteOrigin==='episode'?'episode':'work',text:row.querySelector('textarea').value}));
  const values=()=>[...box.querySelectorAll('textarea')].map(t=>t.value);
  function renumber(){
   [...box.children].forEach((row,i)=>{
@@ -1230,16 +1267,17 @@ function orderedEditor(initial,key='scene',label='장면',placeholder='장소, �
    const grip=row.querySelector('.memoGrip');if(grip){grip.querySelector('span').textContent=i+1;grip.setAttribute('aria-label',label+' '+(i+1)+' 순서 이동 (길게 누르거나 위아래 방향키)');const del=row.querySelector('.memoRemove');del.setAttribute('aria-label',label+' '+(i+1)+' 삭제')}
   })
  }
- function draw(list){
+ function draw(list,scopeOrder=[]){
   box.innerHTML=list.map((v,i)=>compact?`<div class="sceneRow"><button type="button" class="memoGrip" title="길게 눌러 순서 이동" aria-label="${label} ${i+1} 순서 이동 (길게 누르거나 위아래 방향키)"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 4.5h8M2 9.5h8"/></svg><span>${i+1}</span></button><textarea rows="1" spellcheck="false" id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea><button type="button" class="memoRemove" data-move="0" aria-label="${label} ${i+1} 삭제">×</button></div>`:`<div class="sceneRow"><div><small>${label} ${i+1}</small><button type="button" data-move="-1" aria-label="앞으로" ${i?'':'disabled'}>↑</button><button type="button" data-move="1" aria-label="뒤로" ${i+1<list.length?'':'disabled'}>↓</button><button type="button" data-move="0">빼기</button></div><textarea id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea></div>`).join('');
+  if(tagged)[...box.children].forEach((row,i)=>row.dataset.noteOrigin=scopeOrder[i]==='episode'?'episode':'work');
   box.querySelectorAll('textarea').forEach(grow)
  }
- draw(initial);box.restore=draw;
- $(key+'Add').onclick=()=>{draw([...values(),'']);box.lastElementChild.querySelector('textarea').focus();formDirty=true;queueDraft()};
- box.onclick=e=>{const b=e.target.closest('[data-move]');if(!b)return;const i=[...box.children].indexOf(b.closest('.sceneRow')),step=+b.dataset.move,list=values();
- if(!step){if(list[i].trim()&&b.textContent!=='삭제 확인'){b.textContent='삭제 확인';b.classList.add('confirm');return}list.splice(i,1)}
- else {if(i+step<0||i+step>=list.length)return;[list[i],list[i+step]]=[list[i+step],list[i]]}
- draw(list);formDirty=true;queueDraft()};
+ draw(initial,initialOrigins||[]);box.restore=draw;
+ $(key+'Add').onclick=()=>{draw([...values(),''],[...origins(),'work']);box.lastElementChild.querySelector('textarea').focus();formDirty=true;queueDraft()};
+ box.onclick=e=>{const b=e.target.closest('[data-move]');if(!b)return;const i=[...box.children].indexOf(b.closest('.sceneRow')),step=+b.dataset.move,list=values(),tags=origins();
+ if(!step){if(list[i].trim()&&b.textContent!=='삭제 확인'){b.textContent='삭제 확인';b.classList.add('confirm');return}list.splice(i,1);tags.splice(i,1)}
+ else {if(i+step<0||i+step>=list.length)return;[list[i],list[i+step]]=[list[i+step],list[i]];[tags[i],tags[i+step]]=[tags[i+step],tags[i]]}
+ draw(list,tags);formDirty=true;queueDraft()};
  box.parentElement.ontoggle=()=>box.querySelectorAll('textarea').forEach(grow);
  if(!compact)return;
  // Move the existing rows; never rebuild their text inputs during a drag.
@@ -1293,10 +1331,26 @@ function orderedEditor(initial,key='scene',label='장면',placeholder='장소, �
 }
 function orderedFields(key,label){return `<div id="${key}Rows" class="orderedRows"></div><button type="button" class="menu orderedAdd" id="${key}Add">＋ ${label} 추가</button>`}
 function orderedValues(key){return [...($(key+'Rows')?.querySelectorAll('textarea')||[])].map(x=>x.value).filter(x=>x.trim())}
+function singleWritingNotes(s,r,recovered){
+ const entries=restoreSingleNoteEntries(singleNoteEntries(r,s),recovered,s);
+ ctxOf('writingNotes',s.id,{returnPlan:recovered?.returnPlan});document.activeElement?.blur();
+ fsheet('집필 메모',`<div id="writingNotePages" class="singleNotePage">${orderedFields('writingMemo','메모')}</div>`,'저장',()=>{
+  const rows=$('writingMemoRows').readEntries(),previous=[r.writingNotes,s.writingNotes,r.singleNoteOrder];
+  const before=singleNoteEntries(r,s),clean=rows.filter(x=>x.text.trim());
+  if(JSON.stringify(before)!==JSON.stringify(clean)){
+   writeSingleNotes(r,s,clean);
+   if(!save()){for(const [o,k,v] of [[r,'writingNotes',previous[0]],[s,'writingNotes',previous[1]],[r,'singleNoteOrder',previous[2]]]){if(v===undefined)delete o[k];else o[k]=v}return false}
+  }
+  if(cur)updateFoot();render();if(recovered?.returnPlan&&cur===s)setTimeout(()=>planReader(recovered.returnPlan),0);return true;
+ });
+ orderedEditor(entries.map(x=>x.text),'writingMemo','메모','나중에 확인할 내용',entries.map(x=>x.scope));
+ $('writingNotePages').draft=()=>{const rows=$('writingMemoRows').readEntries();return {workId:r.id,episodeId:s.id,selected:'common',unified:true,singleEntries:rows,pages:[['common',rows.filter(x=>x.scope==='work').map(x=>x.text)],['ep:'+s.id,rows.filter(x=>x.scope==='episode').map(x=>x.text)]]}};
+}
 function writingNotes(s,recovered=null){
  if(!s)return;const r=R(s.seriesId);if(!r)return;
- const parts=eps(r),multi=serial(r),current=multi||noteList(s).length?'ep:'+s.id:'common';
- const scopes=[{id:'common',label:'공용',heading:'작품 공용 메모',owner:r},...parts.map((p,i)=>({id:'ep:'+p.id,label:multi?(i+1)+'화':'본문',heading:multi?(i+1)+'화'+(p.title?' · '+p.title:''):'본문 메모',owner:p}))];
+ const parts=eps(r),multi=serial(r);if(!multi)return singleWritingNotes(s,r,recovered);
+ const current='ep:'+s.id;
+ const scopes=[{id:'common',label:'작품',heading:'작품 전체 메모',owner:r},...parts.map((p,i)=>({id:'ep:'+p.id,label:(i+1)+'화',heading:(i+1)+'화'+(p.title?' · '+p.title:''),owner:p}))];
  const byId=new Map(scopes.map(x=>[x.id,x])),initial=new Map(scopes.map(x=>[x.id,Array.isArray(x.owner.writingNotes)?x.owner.writingNotes.filter(v=>typeof v==='string'):[]])),staged=new Map([...initial].map(([k,v])=>[k,v.slice()]));
  // Legacy work-wide notes stay on the common page; chapter notes belong to the stable episode object.
  if(Array.isArray(recovered?.pages))for(const pair of recovered.pages){if(Array.isArray(pair)&&byId.has(pair[0])&&Array.isArray(pair[1]))staged.set(pair[0],recovered.unified===false||!recovered.unified?appendUniqueNotes(staged.get(pair[0])||[],pair[1]):pair[1].filter(v=>typeof v==='string'))}
@@ -1338,7 +1392,8 @@ function planForm(s,preset={}){
  const r=R(s?.seriesId||preset.seriesId||preset.work),episode=!!(s||preset.seriesId);
  ctxOf('plan',s?.id||null,preset);
  const initial=!!(s?.initialPlan),fullPlan=!episode||initial,editCast=!episode&&(!r||preset.legacyCast);
- const planNotes=noteList(episode?s:r);
+ const singlePart=r&&!serial(r)&&(!episode||s)?eps(r)[0]:null,singleEntries=singlePart?singleNoteEntries(r,singlePart):null;
+ const planNotes=singleEntries?singleEntries.map(x=>x.text):noteList(episode?s:r);
  const old=initial?s.initialPlan:episode?s:r?.plan,sel=(r?.charIds||preset.charIds||[]).slice(),cvTmp=structuredClone(r?.cv||{}),pf=id=>C(id)||{};
  const num=s?epNo(s):r?eps(r).length+1:1,prev=r&&eps(r)[num-2];
  const converting=!s&&episode&&num===2&&!!prev,choosePlan=converting&&hasPlanData(r.plan,r);
@@ -1363,16 +1418,17 @@ function planForm(s,preset={}){
  const plan={...fv,variants,frame,scenes,memo:'',memoItems:[],pov:document.querySelector('#pPov .cur')?.dataset.v||''};
  work=r||{id:uid(),created:now,colId:preset.colId||null,colOrd:K(preset.colId)?nextColOrd(K(preset.colId)):0,goal:'',wall:'',end:''};
  for(const k of ['goal','wall','end'])if($('old'+k))work[k]=$('old'+k).value;
- Object.assign(work,{title,plan,updated:now,sample:false,line:plan.frame==='syn'?plan.logline||'':'',syn:plan.frame==='syn'?plan.syn||'':'',memo:'',writingNotes:orderedValues('planMemo'),charIds:editCast?sel:work.charIds,cv:editCast?cvRead('pCv',sel,cvTmp,pf):work.cv});
+ Object.assign(work,{title,plan,updated:now,sample:false,line:plan.frame==='syn'?plan.logline||'':'',syn:plan.frame==='syn'?plan.syn||'':'',memo:'',...(!singlePart?{writingNotes:orderedValues('planMemo')}:{}),charIds:editCast?sel:work.charIds,cv:editCast?cvRead('pCv',sel,cvTmp,pf):work.cv});
+ if(singlePart)writeSingleNotes(work,singlePart,$('planMemoRows').readEntries());
  db.settings.lastFrame=frame;
  if(!r)db.series.push(work);else eps(work).forEach(x=>x.charIds=sel.slice());
  }
  if(old){if(s){s.sample=false;R(s.seriesId).sample=false}if(initial){
  const plan={...fv,variants,frame,scenes,memo:'',memoItems:[],pov:document.querySelector('#pPov .cur')?.dataset.v||''};
  for(const k of ['goal','wall','end'])if($('old'+k))plan[k]=$('old'+k).value;
- s.initialPlan=plan;s.writingNotes=orderedValues('planMemo');s.updated=now;
+ s.initialPlan=plan;if(!singlePart)s.writingNotes=orderedValues('planMemo');s.updated=now;
  for(const k of ['prev','event','hook'])if($('extra_'+k))s[k]=$('extra_'+k).value;if($('extraPov'))s.pov=document.querySelector('#extraPov .cur')?.dataset.v||'';s.episodeMetaV2=true;
- }else if(s)Object.assign(s,{scenes,prev:fv.prev||'',event:fv.event||'',hook:fv.hook||'',writingNotes:orderedValues('planMemo'),pov:document.querySelector('#pEpPov .cur')?.dataset.v||'',episodeMetaV2:true,updated:now});save();render();if(cur)fillEditor();if(preset.returnPlan&&cur)setTimeout(()=>planReader(preset.returnPlan),0);return}
+ }else if(s)Object.assign(s,{scenes,prev:fv.prev||'',event:fv.event||'',hook:fv.hook||'',...(!singlePart?{writingNotes:orderedValues('planMemo')}:{}),pov:document.querySelector('#pEpPov .cur')?.dataset.v||'',episodeMetaV2:true,updated:now});if(s&&singlePart)writeSingleNotes(r,singlePart,$('planMemoRows').readEntries());save();render();if(cur)fillEditor();if(preset.returnPlan&&cur)setTimeout(()=>planReader(preset.returnPlan),0);return}
  const x={id:uid(),seriesId:work.id,order:Math.max(0,...eps(work).map(z=>z.order))+1,created:now,updated:now,frame:'ep',title:'',ep:'',body:'',charIds:sel.slice(),cv:{},status:'idea',memo:'',scenes:[],checks:{},snaps:[],pov:''};
  FKEYS.forEach(k=>x[k]=episode?fv[k]||'':'');if(episode){x.scenes=scenes;x.writingNotes=orderedValues('planMemo');x.pov=document.querySelector('#pEpPov .cur')?.dataset.v||'';work.finished=false}x.episodeMetaV2=true;if(converting){splitTitles(work,prev,$('pSerialTitle').value);if(planUse==='first'&&choosePlan)movePlanToFirst(work,prev)}db.stories.push(x);work.sample=false;
  const idea=db.ideas.find(y=>y.id===preset.ideaId);if(idea)idea.used=true;
@@ -1380,7 +1436,7 @@ function planForm(s,preset={}){
  });
  function read(){document.querySelectorAll('#pF [data-f]').forEach(t=>fv[t.dataset.f]=t.value);if(fullPlan)variants[frame]=Object.fromEntries(FR[frame].f.map(([k])=>[k,fv[k]||'']))}
  function draw(){$('pF').innerHTML=FR[frame].f.filter(([k])=>k!=='prev'||num>1).map(([k,l,h,ph])=>`<label for="pf_${k}">${l}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph||'')}">${esc(fv[k]||'')}</textarea>`).join('');$('pF').querySelectorAll('textarea').forEach(grow)}
- $('pF').getVariants=()=>{read();return variants};$('pF').restoreVariants=v=>{Object.assign(variants,v);fv=chooseFrame(frame);draw()};orderedEditor(scenes);orderedEditor(planNotes,'planMemo','메모','나중에 확인할 내용');draw();
+ $('pF').getVariants=()=>{read();return variants};$('pF').restoreVariants=v=>{Object.assign(variants,v);fv=chooseFrame(frame);draw()};orderedEditor(scenes);orderedEditor(planNotes,'planMemo','메모','나중에 확인할 내용',singleEntries?singleEntries.map(x=>x.scope):null);draw();
  if(choosePlan)$('pPlanUse').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;planUse=b.dataset.v;[...$('pPlanUse').children].forEach(x=>{x.classList.toggle('cur',x===b);x.setAttribute('aria-pressed',String(x===b))})};
  if(!fullPlan){$('pEpPov').onclick=e=>{const b=e.target.closest('[data-v]');if(b)[...$('pEpPov').children].forEach(x=>x.classList.toggle('cur',x===b))};return}
  for(const id of ['pFr','pPov'])$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('cur',x===b));if(id==='pFr'){read();frame=b.dataset.v;fv=chooseFrame(frame);if(frame==='sketch')$('sceneRows').parentElement.open=true;draw()}};
@@ -1614,7 +1670,8 @@ $('sym').innerHTML=SYMS.map(([l],i)=>`<button type="button" data-y="${i}" aria-l
 $('sym').addEventListener('pointerdown',e=>{if(e.target.closest('[data-y]'))e.preventDefault()});
 $('sym').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b||!cur)return;const t=$('eBody'),v=SYMS[b.dataset.y][1];
   bodyBegin();const s=t.selectionStart,sel=t.value.slice(s,t.selectionEnd),pair=v.length===2&&'[“‘'.includes(v[0]);
-  if(pair&&sel){t.setRangeText(v[0]+sel+v[1],s,t.selectionEnd,'end')}else{t.setRangeText(v,s,t.selectionEnd,'end');if(pair)t.setSelectionRange(s+1,s+1)}
+  if(v.includes('＊＊＊')){const end=t.selectionEnd,before=t.value.slice(0,s),after=t.value.slice(end),left=(before.match(/\n*$/)||[''])[0].length,right=(after.match(/^\n*/)||[''])[0].length;const prefix='\n'.repeat(Math.max(0,(before.trim()?5:4)-left)),suffix='\n'.repeat(Math.max(0,5-right));t.setRangeText(prefix+'＊＊＊'+suffix,s,end,'end');const pos=s+prefix.length+3+suffix.length+right;t.setSelectionRange(pos,pos)}
+  else if(pair&&sel){t.setRangeText(v[0]+sel+v[1],s,t.selectionEnd,'end')}else{t.setRangeText(v,s,t.selectionEnd,'end');if(pair)t.setSelectionRange(s+1,s+1)}
   t.focus();onEdit('symbol')});
 function openStory(s){
   cur=s;prevCount=cnt(s.body);base=s.body;db.last=s.id;R(s.seriesId).lastRead=s.id;save();
@@ -1633,7 +1690,7 @@ function planReader(prefer){
  const title=()=>tab==='work'?(multi?'작품 전체 기획':'작품 기획'):epNo(s)+'화 기획';
  const empty='<p class="planEmpty">아직 작성한 기획이 없습니다.</p>';
  const contents=()=>tab==='work'?
-  ((showPlan(r.plan,r)||empty)+noteDisplay(r,'공용',s)+(!multi&&noteList(s).length?noteDisplay(s,'본문',s):'')+(!multi?((initialPlanContent(s)+showPlan(s))?'<details class="journal"><summary>남아 있는 회차 기획</summary>'+initialPlanContent(s)+showPlan(s)+'</details>':'')+episodeArchive(s):'')+workPlanArchive(r)):
+  ((showPlan(r.plan,r)||empty)+noteDisplay(r,multi?'작품':'',s)+(!multi?((initialPlanContent(s)+showPlan(s))?'<details class="journal"><summary>남아 있는 회차 기획</summary>'+initialPlanContent(s)+showPlan(s)+'</details>':'')+episodeArchive(s):'')+workPlanArchive(r)):
   ((initialPlanContent(s)+showPlan(s)|| (epNo(s)===1?'<p class="planEmpty">1화 기획은 필요할 때 추가할 수 있습니다.</p>':empty))+noteDisplay(s,'',s)+episodeArchive(s)+lastPage(eps(r)[epNo(s)-2]));
  document.activeElement?.blur();
  sheet(`<div class="fhead planReadHead"><button class="fbtn" data-s="no">닫기</button><b id="planReadTitle">${title()}</b><button class="fbtn fok" id="planReadEdit">편집</button></div>
@@ -1842,7 +1899,7 @@ function fbText(s){
 ${planPlain(sr.plan,sr)||'아직 작성한 작품 기획 없음'}
 ${serial(sr)&&prev?`앞 화: ${prev.title||epNo(prev)+'화'}${prev.hook?' · '+prev.hook:''}\n`:''}`:'';
   const epTxt=serial(sr)?[s.initialPlan?planPlain(s.initialPlan,s.initialPlan):'',planPlain(s)].filter(Boolean).join('\n'):'';
-  const notes=[...noteList(sr).map(v=>'공용: '+v),...noteList(s).map(v=>'본문: '+v)].join('\n');
+  const notes=(serial(sr)?[...noteList(sr).map(v=>'작품: '+v),...noteList(s).map(v=>'이번 화: '+v)]:singleNoteEntries(sr,s).map(x=>x.text)).join('\n');
   const frame=serial(sr)?(s.initialPlan?.frame||s.frame):sr.plan.frame;
   return `[여백] 이 작품에 피드백 부탁해요.
 ${serTxt}
