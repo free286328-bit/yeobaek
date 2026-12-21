@@ -993,10 +993,25 @@ function renderSeries(){
  <div class="workHeading"><h1 class="h1">${esc(workDisplayTitle(r))}</h1>${workTitlePending(r)?`<button class="workTitleEdit" data-act="renameWork" data-r="${r.id}">제목 정하기</button>`:''}</div><div class="sub">${K(r.colId)?`<button data-act="openCol" data-k="${r.colId}">${esc(K(r.colId).title)}</button>　`:''}${serial(r)?e.length+'화 · '+stageText(r)+' · '+e.filter(x=>x.status==='done').length+'화 탈고':'한 편'} · ${n(e.reduce((a,s)=>a+cnt(s.body),0))}자 ${r.target?' / '+n(r.target)+'자':''} ${r.due?dday(r.due):''}</div>
  ${(()=>{const k=stockOf(r),p=pacePerDay(r),bits=[];if(serial(r)&&(k.posted||k.stock))bits.push(`게시 <b>${k.posted}</b>화 · 비축 <b>${k.stock}</b>화`);if(r.epTarget)bits.push(`회당 목표 <b>${n(r.epTarget)}</b>자`);if(p)bits.push(`마감까지 하루 약 <b>${n(p)}</b>자`);return (bits.length||tagsOf(r).length)?`<div class="workMeta">${bits.map(x=>`<span>${x}</span>`).join('')}${tagsOf(r).length?`<button class="tags" data-act="workInfo" data-r="${r.id}">${esc(tagLine(r))}</button>`:''}</div>`:''})()}
  <div class="row">${last?`<button class="btn" data-act="openStory" data-s="${last.id}">${serial(r)?epNo(last)+"화 ":""}이어 쓰기</button>`:''}<button class="btn ghost" data-act="newEp" data-r="${r.id}">${last?'＋ '+(e.length+1)+'화 쓰기':'집필 시작'}</button></div>
- ${serial(r)&&e.every(x=>x.status==='done')?`<button class="menu" data-act="finishWork">${r.finished?'연재 재개':'완결로 표시'}</button>`:''}<div class="seg">${Object.entries({body:'본문',plan:'작품 기획',cast:'설정'}).map(([k,v])=>`<button class="${section===k?'cur':''}" data-act="section" data-v="${k}">${v}</button>`).join('')}</div>
+ ${serial(r)&&e.every(x=>x.status==='done')?`<button class="menu" data-act="finishWork">${r.finished?'연재 재개':'완결로 표시'}</button>`:''}<div class="seg">${Object.entries({body:'본문',plan:'작품 기획',info:'작품 정보',cast:'설정'}).map(([k,v])=>`<button class="${section===k?'cur':''}" data-act="section" data-v="${k}">${v}</button>`).join('')}</div>
  ${section==='body'?e.map((s,i)=>`<div class="ep-row${serial(r)?'':' singleRow'}">${serial(r)?`<span class="ep-no">${i+1}</span>`:''}${storyCard(s,true)}<button class="icon" aria-label="${serial(r)?(i+1)+'화 관리':'작품 메뉴'}" data-act="epMenu" data-s="${s.id}" aria-haspopup="true">⋯</button></div>`).join('')+`<div class="row">${serial(r)?`<button class="btn ghost" data-act="readWork" data-r="${r.id}">전체 이어 읽기</button>`:''}<button class="btn ghost" data-act="exportWork" data-r="${r.id}">${serial(r)?"작품 전체 내보내기":"원고 내보내기"}</button></div>`:
  section==='plan'?`<div class="sec"><h2>${frOf(r.plan).n}</h2><button data-act="workPlan">편집</button></div>${(showPlan(r.plan,r)||'<p class="note">작성한 기획이 없습니다.</p>')+noteDisplay(r,serial(r)?'작품':'',last)+workPlanArchive(r)}${serial(r)?outline(e):''}${serial(r)&&e[0]&&!e[0].initialPlan&&hasPlanData(r.plan,r)?'<button class="menu" data-act="moveWorkPlan" data-r="'+esc(r.id)+'">1화 기획으로 옮기기</button>':''}`:
- `<div class="sec"><h2>등장인물</h2><button data-act="workCast">편집</button></div>${r.charIds.length?esc(names(r.charIds)):'<p class="note">등장인물이 없습니다.</p>'}<div class="sec"><h2>설정집</h2><button data-act="newCodex" data-r="${r.id}">＋ 설정</button></div>${cx.map(codexCard).join('')}`}`
+ section==='info'?workInfoView(r):`<div class="sec"><h2>등장인물</h2><button data-act="workCast">편집</button></div>${r.charIds.length?esc(names(r.charIds)):'<p class="note">등장인물이 없습니다.</p>'}<div class="sec"><h2>설정집</h2><button data-act="newCodex" data-r="${r.id}">＋ 설정</button></div>${cx.map(codexCard).join('')}`}`
+}
+// 작품 정보 탭: 작품 기획처럼 바로 펼쳐 보고 '편집'으로 고친다
+function workInfoView(r){
+ const e=eps(r),tot=workTotal(r),k=stockOf(r),p=pacePerDay(r),dl=daysLeft(r.due),F=(l,v,empty)=>`<div class="fact${v?'':' q'}"><small>${l}</small><div>${v||empty}</div></div>`;
+ return `<div class="sec"><h2>작품 정보</h2><button data-act="workInfo" data-r="${r.id}">편집</button></div>
+ <div class="facts infoFacts" style="margin-top:0">
+  ${F('태그',tagsOf(r).length?`<span class="tags">${esc(tagLine(r))}</span>`:'','장르, AU, 관계처럼 작품을 찾을 때 쓸 말')}
+  ${F('회당 목표 분량',r.epTarget?`${n(r.epTarget)}자 <span class="dim">공백 포함</span>${serial(r)?` · 목표를 채운 화 ${e.filter(x=>cnt(x.body)>=r.epTarget).length}/${e.length}`:` · 지금 ${Math.min(999,Math.round(cnt(e[0]?.body||'')/r.epTarget*100))}%`}`:'','정하면 본문 아래에 진행 막대가 생겨요')}
+  ${F('전체 분량',`${n(tot)}자 · 원고지 약 ${mae(tot)}매${r.target?` <span class="dim">/ 목표 ${n(r.target)}자 · ${Math.min(999,Math.round(tot/r.target*100))}%</span>`:''}`,'')}
+  ${F('마감일',r.due?`${esc(r.due)} · ${dday(r.due)}${p?` <span class="dim">· 하루 약 ${n(p)}자</span>`:dl!==null&&dl<0?' <span class="dim">· 지났어요</span>':''}`:'','정하지 않았어요')}
+  ${serial(r)?F('게시',k.posted||k.stock?`게시 ${k.posted}화 · 비축 ${k.stock}화`:'','올린 화를 ‘게시함으로 표시’하면 여기에 세어져요'):''}
+  ${F('시리즈',K(r.colId)?esc(K(r.colId).title):'','묶지 않았어요')}
+  ${F('잠금',r.locked?'잠금 · 목록에서 가려져요':'','잠그지 않았어요')}
+ </div>
+ <div class="row"><button class="btn ghost" data-act="workInfo" data-r="${r.id}">작품 정보 편집</button><button class="btn ghost" data-act="colPickR2" data-r="${r.id}">시리즈 선택</button><button class="btn ghost" data-act="lockToggle" data-r="${r.id}">${r.locked?'잠금 풀기':'잠그기'}</button></div>`;
 }
 function renderCol(){
   const k=K(kid);if(!k){view='stories';return renderStories()}
@@ -2204,6 +2219,8 @@ document.addEventListener('click',ev=>{
   else if(a==='openSeries'){section='body';go('series',b.dataset.r)}
   else if(a==='editSeries')seriesForm(R(b.dataset.r));
   else if(a==='renameWork')renameWork(R(b.dataset.r));
+  else if(a==='colPickR2'){const r=R(b.dataset.r);if(r)colPick(r,b)}
+  else if(a==='lockToggle'){const r=R(b.dataset.r);if(r)toggleLock(r)}
   else if(a==='unlockOpen'){const r=R(b.dataset.r);if(r)askUnlock(r,()=>go('series',r.id))}
   else if(a==='lockPin'){lockOn()?askUnlockAny(()=>setupPin()):setupPin()}
   else if(a==='relockNow'){relockAll();toast('잠긴 작품을 다시 가렸어요')}
@@ -2313,6 +2330,10 @@ input,textarea,select,[contenteditable="true"],.manuscriptPreview>div,.workRead 
 #sheet h3 .lockI{width:18px;height:18px}
 .pinIn{font-size:22px!important;letter-spacing:.5em;text-align:center;margin-top:14px}
 .pinForgot{display:block;margin:6px 0 0;font-size:13px;min-height:32px}
+.infoFacts .fact>div{font-size:14.5px;line-height:1.75}
+.infoFacts .fact.q>div{color:var(--faint);font-size:13px}
+.infoFacts .tags{color:var(--acc)}
+.infoFacts .dim{color:var(--mute);font-size:12.5px}
 </style>
 </body>
 </html>
