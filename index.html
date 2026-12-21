@@ -2222,10 +2222,11 @@ if(migrated)setTimeout(()=>toast('새 구조로 옮겼어요. 예전 회차는 �
 .epNav{flex:1;min-width:0;display:flex;align-items:center;gap:0}
 .epNav .lbl{flex:1;min-width:0}
 .epNav .lbl.pick{color:var(--ink);line-height:40px;padding:0 6px}
-.epArrows{display:flex;flex:none;align-items:center;margin-left:4px;border:1px solid var(--line);border-radius:9px;height:34px;overflow:hidden}
+.epArrows{display:flex;flex:none;align-items:center;margin-left:14px;border:1px solid var(--line);border-radius:9px;height:34px;overflow:hidden}
 .epArrows .epArrow{width:32px;height:32px;border-radius:0}
 .epArrows .epArrow+.epArrow{border-left:1px solid var(--line)}
 .epArrows:has(.epArrow[hidden]){display:none}
+@media (min-width:900px){.epArrows{margin-left:28px}}
 .ebar .lbl>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .epArrow{flex:none;width:34px;height:40px;display:grid;place-items:center;background:none;border:0;color:var(--mute);border-radius:8px}
 .epArrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
