@@ -2231,6 +2231,9 @@ if(migrated)setTimeout(()=>toast('새 구조로 옮겼어요. 예전 회차는 �
 #editor .efoot .epSteps button:disabled{opacity:.3}
 .ebar .lbl>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #editor.paper .epNav .lbl.pick{color:#2b2925}
+/* 버튼·글자 수·메뉴 같은 화면 글자는 드래그로 선택되지 않게. 글을 쓰는 칸과 읽기 화면 본문만 선택 가능 */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"],.manuscriptPreview>div,.workRead section>div,.manuscriptPreview .afterword>div,.planReadBody .planText,.planReadBody p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 </body>
 </html>
