@@ -263,7 +263,7 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
 <section id="editor" aria-label="집필 화면">
   <div class="ebar">
     <button class="icon" data-act="closeEditor" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="epNav" id="eNav"><span class="epArrows"><button type="button" class="epArrow" id="ePrev" aria-label="이전 화" hidden><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button><button type="button" class="epArrow" id="eNext" aria-label="다음 화" hidden><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></span><button type="button" class="lbl" id="eLbl" aria-label="작품 열기"></button></div>
+    <div class="epNav" id="eNav"><button type="button" class="lbl" id="eLbl" aria-label="작품 열기"></button></div>
     <button id="plan" class="planLaunch" data-act="planToggle" aria-label="기획 확인하기" aria-haspopup="dialog">기획<span class="planLong"> 확인</span> <span aria-hidden="true">⌄</span></button><button id="eWritingNotes" class="planLaunch" data-act="writingNotes" aria-label="집필 메모" aria-haspopup="dialog"><span class="memoLong">집필 </span>메모</button>
     <div class="eq" aria-label="빠른 도구"><button data-act="tq" data-q="next">다음 화</button><button data-act="tq" data-q="check">퇴고 도우미</button><button data-act="tq" data-q="find">찾기</button></div>
     <span class="sv" id="eSv">저장됨</span>
@@ -279,6 +279,7 @@ body.kbopen nav.tabs,body.editing nav.tabs{transform:translateY(110%)}
     <div id="eProg" aria-hidden="true"><span></span></div>
     <span class="cnt" id="eCnt"></span>
     <button id="eMarks" data-act="marks" hidden></button>
+    <span class="epSteps" id="eSteps" hidden><button type="button" id="ePrev" aria-label="이전 화"></button><button type="button" id="eNext" aria-label="다음 화"></button></span>
     <button id="eSt" data-act="status"></button>
   </div>
   <button id="exitFocus" data-act="focus">집중 모드 끄기</button>
@@ -1775,8 +1776,8 @@ function fillEditor(){
   const next=$('editor').querySelector('[data-q=next]');if(next)next.textContent=eps(sr)[epNo(s)]?'다음 화 열기':'다음 화 쓰기';
   $('eLbl').innerHTML=`<span>${esc(multi?epNo(s)+'화 · '+workDisplayTitle(sr):'작품 관리')}</span>`;
   // 연재: 이전 화 / 다음 화로 바로 넘어가기
-  {const e=eps(sr),i=epNo(s)-1,pv=$('ePrev'),nx=$('eNext');pv.hidden=nx.hidden=!multi;$('eLbl').setAttribute('aria-label',multi?'회차 목록':'작품 열기');$('eLbl').classList.toggle('pick',multi);
-   if(multi){pv.disabled=i<=0;nx.disabled=i>=e.length-1;pv.setAttribute('aria-label',i>0?`이전 화 (${i}화)`:'이전 화 없음');nx.setAttribute('aria-label',i<e.length-1?`다음 화 (${i+2}화)`:'다음 화 없음')}}$('eTitle').placeholder=multi?epNo(s)+'화 제목':'작품 제목';
+  {const e=eps(sr),i=epNo(s)-1,pv=$('ePrev'),nx=$('eNext');$('eSteps').hidden=!multi;$('eLbl').setAttribute('aria-label',multi?'회차 목록':'작품 열기');$('eLbl').classList.toggle('pick',multi);
+   if(multi){pv.disabled=i<=0;nx.disabled=i>=e.length-1;pv.textContent=i>0?`‹ ${i}화`:'‹';nx.textContent=i<e.length-1?`${i+2}화 ›`:'›';pv.setAttribute('aria-label',i>0?`이전 화 (${i}화)`:'이전 화 없음');nx.setAttribute('aria-label',i<e.length-1?`다음 화 (${i+2}화)`:'다음 화 없음')}}$('eTitle').placeholder=multi?epNo(s)+'화 제목':'작품 제목';
   const H={idea:'쓰기 시작하면 초고 단계로 바뀌어요.',draft:'초고는 끝까지 밀고 나가요. 막히는 말은 [ ]로 표시하고 넘어가요.',revise:'⋯ → 퇴고 도우미에서 반복어, 끝맺음, 긴 문장을 확인할 수 있어요.',done:''};
   $('eHint').textContent=H[s.status];$('eHint').hidden=!db.settings.hints||!H[s.status];
   if(goalFor!==s.id){goalFor=s.id;goalFrom=null}
@@ -2222,17 +2223,14 @@ if(migrated)setTimeout(()=>toast('새 구조로 옮겼어요. 예전 회차는 �
 .epNav{flex:1;min-width:0;display:flex;align-items:center;gap:0}
 .epNav .lbl{flex:1;min-width:0}
 .epNav .lbl.pick{color:var(--ink);line-height:40px;padding:0 6px}
-.epArrows{display:flex;flex:none;align-items:center;margin-left:14px;border:1px solid var(--line);border-radius:9px;height:34px;overflow:hidden}
-.epArrows .epArrow{width:32px;height:32px;border-radius:0}
-.epArrows .epArrow+.epArrow{border-left:1px solid var(--line)}
-.epArrows:has(.epArrow[hidden]){display:none}
-@media (min-width:900px){.epArrows{margin-left:28px}}
+.epSteps{display:flex;flex:none;gap:0}
+.epSteps[hidden]{display:none}
+#editor .efoot .epSteps button{border-radius:0;min-width:52px;padding:0 10px}
+#editor .efoot .epSteps button:first-child{border-radius:5px 0 0 5px}
+#editor .efoot .epSteps button:last-child{border-radius:0 5px 5px 0;border-left:0}
+#editor .efoot .epSteps button:disabled{opacity:.3}
 .ebar .lbl>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.epArrow{flex:none;width:34px;height:40px;display:grid;place-items:center;background:none;border:0;color:var(--mute);border-radius:8px}
-.epArrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.epArrow:disabled{opacity:.22}
-.epArrow[hidden]{display:none}
-#editor.paper .epArrow{color:var(--pmute)}#editor.paper .epNav .lbl.pick{color:#2b2925}
+#editor.paper .epNav .lbl.pick{color:#2b2925}
 </style>
 </body>
 </html>
