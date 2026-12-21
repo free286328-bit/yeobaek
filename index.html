@@ -969,9 +969,9 @@ function noteDisplay(owner,scopeLabel='',story=null){
  return notes.length||story?`<div class="pl unifiedPlanNote"><div class="unifiedNoteHeading"><small>집필 메모${scopeLabel?' · '+esc(scopeLabel):''}</small>${story?`<button type="button" data-act="writingNotesScope" data-s="${esc(story.id)}" data-scope="${esc(scope)}">${notes.length?'편집':'추가'} ›</button>`:''}</div>${notes.length?`<ol>${notes.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`:''}</div>`:'';
 }
 function showPlan(p,r){
- const fields=frOf(p).f.map(([k,l])=>[l,p[k]]);
- if(r)fields.push(['목표',r.goal],['갈등',r.wall],['결말 구상',r.end]);
- fields.push(['시점',p.pov?POV[p.pov]:''],['장면',p.scenes?.map((v,i)=>(i+1)+'. '+v).join('\n')],['집필 메모',memoText(p)]);
+ const fields=[['기획 의도 · 쓰고 싶은 장면',p.intent],...frOf(p).f.map(([k,l])=>[l,p[k]])];
+ if(r)fields.push(['목표',r.goal],['갈등',r.wall],['결말',r.end]);
+ fields.push(['시점',p.pov?POV[p.pov]:''],[p.frame==='ep'?'장면':'전개 순서',p.scenes?.map((v,i)=>(i+1)+'. '+v).join('\n')],['집필 메모',memoText(p)]);
  return fields.filter(x=>x[1]).map(([k,v])=>`<div class="pl"><small>${esc(k)}</small><div style="white-space:pre-wrap">${esc(v)}</div></div>`).join('')
 }
 function initialPlanContent(s){
@@ -995,7 +995,7 @@ function renderSeries(){
  <div class="row">${last?`<button class="btn" data-act="openStory" data-s="${last.id}">${serial(r)?epNo(last)+"화 ":""}이어 쓰기</button>`:''}<button class="btn ghost" data-act="newEp" data-r="${r.id}">${last?'＋ '+(e.length+1)+'화 쓰기':'집필 시작'}</button></div>
  ${serial(r)&&e.every(x=>x.status==='done')?`<button class="menu" data-act="finishWork">${r.finished?'연재 재개':'완결로 표시'}</button>`:''}<div class="seg">${Object.entries({body:'본문',plan:'작품 기획',info:'작품 정보',cast:'설정'}).map(([k,v])=>`<button class="${section===k?'cur':''}" data-act="section" data-v="${k}">${v}</button>`).join('')}</div>
  ${section==='body'?e.map((s,i)=>`<div class="ep-row${serial(r)?'':' singleRow'}">${serial(r)?`<span class="ep-no">${i+1}</span>`:''}${storyCard(s,true)}<button class="icon" aria-label="${serial(r)?(i+1)+'화 관리':'작품 메뉴'}" data-act="epMenu" data-s="${s.id}" aria-haspopup="true">⋯</button></div>`).join('')+`<div class="row">${serial(r)?`<button class="btn ghost" data-act="readWork" data-r="${r.id}">전체 이어 읽기</button>`:''}<button class="btn ghost" data-act="exportWork" data-r="${r.id}">${serial(r)?"작품 전체 내보내기":"원고 내보내기"}</button></div>`:
- section==='plan'?`<div class="sec"><h2>${frOf(r.plan).n}</h2><button data-act="workPlan">편집</button></div>${(showPlan(r.plan,r)||'<p class="note">작성한 기획이 없습니다.</p>')+noteDisplay(r,serial(r)?'작품':'',last)+workPlanArchive(r)}${serial(r)?outline(e):''}${serial(r)&&e[0]&&!e[0].initialPlan&&hasPlanData(r.plan,r)?'<button class="menu" data-act="moveWorkPlan" data-r="'+esc(r.id)+'">1화 기획으로 옮기기</button>':''}`:
+ section==='plan'?`${workPlanView(r)+noteDisplay(r,serial(r)?'작품':'',last)+workPlanArchive(r)}${serial(r)&&e[0]&&!e[0].initialPlan&&hasPlanData(r.plan,r)?'<button class="menu" data-act="moveWorkPlan" data-r="'+esc(r.id)+'">1화 기획으로 옮기기</button>':''}`:
  section==='info'?workInfoView(r):`<div class="sec"><h2>등장인물</h2><button data-act="workCast">편집</button></div>${r.charIds.length?esc(names(r.charIds)):'<p class="note">등장인물이 없습니다.</p>'}<div class="sec"><h2>설정집</h2><button data-act="newCodex" data-r="${r.id}">＋ 설정</button></div>${cx.map(codexCard).join('')}`}`
 }
 // 작품 정보 탭: 작품 기획처럼 바로 펼쳐 보고 '편집'으로 고친다
@@ -1012,6 +1012,69 @@ function workInfoView(r){
   ${F('잠금',r.locked?'잠금 · 목록에서 가려져요':'','잠그지 않았어요')}
  </div>
  <div class="row"><button class="btn ghost" data-act="workInfo" data-r="${r.id}">작품 정보 편집</button><button class="btn ghost" data-act="colPickR2" data-r="${r.id}">시리즈 선택</button><button class="btn ghost" data-act="lockToggle" data-r="${r.id}">${r.locked?'잠금 풀기':'잠그기'}</button></div>`;
+}
+
+/* ---------- 작품 기획서 ----------
+   웹소설 기획서(로그라인·기획 의도·줄거리·결말·회차 구성), 스노우플레이크식 '한 줄 → 줄거리 → 사건 목록' 확장,
+   플로터·스크리브너식 사건 카드(전개 순서)를 한 화면에 모았다. 데이터는 기존 r.plan(+ r.end)에 그대로 둔다:
+   plan.logline · plan.intent(새) · 양식 칸(FR) · r.end(결말) · plan.scenes(전개 순서) · plan.beatsDone(새, 연재에서 쓴 사건) · plan.pov */
+const WP_ENDLESS=f=>f==='syn';
+function wpSections(r){
+ const p=r.plan||{},fr=frOf(p),f=fr.f.filter(([k])=>k!=='logline'),done=new Set(p.beatsDone||[]),multi=serial(r);
+ return [
+  {k:'logline',t:'한 줄 요약',h:'누가, 무엇 때문에, 어떻게 되는 이야기인가요?',v:p.logline},
+  {k:'intent',t:'기획 의도 · 꼭 쓰고 싶은 장면',h:'왜 이 이야기를 쓰고 싶은지, 보고 싶은 장면과 감정',v:p.intent},
+  {k:'story',t:'줄거리 · '+fr.n,h:'처음부터 끝까지의 흐름',v:f.some(([k])=>p[k])?f.filter(([k])=>p[k]).map(([k,l])=>f.length>1?`<b>${esc(l)}</b>${esc(p[k])}`:esc(p[k])).join('\n'):'',html:true},
+  ...(WP_ENDLESS(p.frame||'syn')||r.end?[{k:'end',t:'결말',h:'정해 둔 끝. 아직 몰라도 괜찮아요',v:r.end}]:[]),
+  {k:'beats',t:multi?'전개 순서 · 회차 구성':'전개 순서',h:multi?'앞으로 일어날 사건을 순서대로. 하나를 골라 다음 화로 쓸 수 있어요':'일어날 사건이나 장면을 순서대로',v:(p.scenes||[]).length?`<ol class="wpBeats">${p.scenes.map((x,i)=>`<li class="${done.has(x)?'done':''}"><span>${esc(x)}</span>${multi?`<button type="button" data-act="beatNext" data-r="${r.id}" data-i="${i}">${done.has(x)?'썼어요':'다음 화로'}</button>`:''}</li>`).join('')}</ol>`:'',html:true},
+  {k:'pov',t:'시점',h:'',v:p.pov?POV[p.pov]:''}
+ ];
+}
+function workPlanView(r){
+ const secs=wpSections(r),filled=secs.filter(x=>x.v).length,e=eps(r),multi=serial(r);
+ return `<div class="sec"><h2>작품 기획서</h2><button data-act="wpEdit" data-r="${r.id}">편집</button></div>
+ <p class="wpProg"><span style="width:${filled/secs.length*100}%"></span></p><p class="wpCount">${filled}/${secs.length} 채움 · 빈 칸을 누르면 바로 적을 수 있어요</p>
+ <div class="wpDoc">${secs.map(x=>`<div class="wpItem${x.v?'':' blank'}"><button type="button" class="wpLbl" data-act="wpEdit" data-r="${r.id}" data-k="${x.k}"><small>${x.t}</small>${x.v?'':`<span>${esc(x.h||'정하기')}</span>`}</button>${x.v?`<div class="wpVal">${x.html?x.v:esc(x.v)}</div>`:''}</div>`).join('')}</div>
+ ${multi?`<div class="sec"><h2>회차별 기획</h2></div>${e.map((x,i)=>`<button class="flowRow" data-act="openEpPlan" data-s="${x.id}"><small>${i+1}화${x.title?' · '+esc(x.title):''} · ${ST[x.status]}</small><span>${esc(x.event||x.initialPlan?.logline||x.initialPlan?.syn||x.initialPlan?.a1||'기획 없음')}</span>${x.hook?`<em>끝 장면　${esc(x.hook)}</em>`:''}</button>`).join('')}`:''}`;
+}
+function workPlanForm(r,focus){
+ if(!r)return;ctxOf('wplan',r.id,focus||'');
+ const p=structuredClone(r.plan||{frame:'syn',scenes:[]});let frame=FRK.includes(p.frame)?p.frame:(FR[p.frame]&&!FR[p.frame].hidden?p.frame:'syn');
+ const fv={};FKEYS.forEach(k=>fv[k]=p[k]||'');
+ const H=(n,t,h)=>`<div class="wpHead"><b>${n}. ${t}</b>${h?`<small>${h}</small>`:''}</div>`;
+ fsheet('작품 기획서',`<p class="note" style="margin-top:14px">한 줄 → 줄거리 → 사건 순서로 조금씩 넓혀 가요. 다 채우지 않아도 괜찮아요.</p>
+  <section class="wpSec" id="wps_logline">${H(1,'한 줄 요약','누가, 무엇 때문에, 어떻게 되는 이야기인가요?')}<textarea id="wLog" placeholder="${esc(FR.syn.f[0][3])}">${esc(p.logline||'')}</textarea></section>
+  <section class="wpSec" id="wps_intent">${H(2,'기획 의도 · 꼭 쓰고 싶은 장면','이 이야기를 쓰고 싶은 이유, 보고 싶은 장면과 남기고 싶은 감정')}<textarea id="wIntent" placeholder="예: 비 오는 날 우산을 같이 쓰는 장면이 보고 싶다. 끝에는 쓸쓸하지만 따뜻하게.">${esc(p.intent||'')}</textarea></section>
+  <section class="wpSec" id="wps_story">${H(3,'줄거리','구조를 고르면 칸이 바뀌어요. 바꿔도 적어 둔 내용은 남아요')}<div class="frs" id="wFr">${FRK.map(k=>`<button type="button" data-v="${k}" class="${frame===k?'cur':''}"><b>${FR[k].n}</b></button>`).join('')}</div><p class="note" id="wFd" style="margin-top:8px"></p><div id="wF"></div></section>
+  <section class="wpSec" id="wps_end"><div id="wEndBox"></div></section>
+  <section class="wpSec" id="wps_beats">${H(5,serial(r)?'전개 순서 · 회차 구성':'전개 순서','일어날 사건이나 보고 싶은 장면을 카드처럼 하나씩. 꾹 눌러 순서를 바꿔요')}${orderedFields('beat','사건')}</section>
+  <section class="wpSec" id="wps_pov"><div class="povRow"><span>6. 시점</span><div class="seg" id="wPov">${POVS.map(([k,v])=>`<button type="button" data-v="${k}" class="${(p.pov||'')===k?'cur':''}">${v}</button>`).join('')}</div></div></section>
+  <p class="note" style="margin-top:22px">집필 메모는 본문 화면 위 ‘집필 메모’에서 적어요.</p>`,'저장',()=>{
+   readF();
+   const was={plan:structuredClone(r.plan),end:r.end,line:r.line,syn:r.syn};
+   const np={...r.plan,frame,logline:$('wLog').value.trim(),intent:$('wIntent').value.trim(),scenes:orderedValues('beat'),pov:$('wPov').querySelector('.cur')?.dataset.v||''};
+   FKEYS.forEach(k=>{if(!['logline','prev','event','hook'].includes(k))np[k]=fv[k]||''});
+   np.beatsDone=(np.beatsDone||[]).filter(x=>np.scenes.includes(x));
+   r.plan=np;if($('wEnd'))r.end=$('wEnd').value.trim();r.line=np.logline;r.syn=np.syn||'';r.updated=Date.now();
+   if(!save()){Object.assign(r,{plan:was.plan,end:was.end,line:was.line,syn:was.syn});toast('저장하지 못했어요');return false}
+   render();if(cur)fillEditor();toast('작품 기획서를 저장했어요');return true});
+ function readF(){document.querySelectorAll('#wF [data-f]').forEach(t=>fv[t.dataset.f]=t.value)}
+ function drawEnd(){const show=WP_ENDLESS(frame)||!!(r.end||'').trim()||($('wEnd')&&$('wEnd').value.trim());const v=$('wEnd')?$('wEnd').value:(r.end||'');
+  $('wEndBox').innerHTML=show?`${H(4,'결말','정해 둔 끝. 아직 몰라도 괜찮아요')}<textarea id="wEnd" placeholder="예: 언니를 찾지는 못하지만, 언니를 놓아줄 수 있게 된다">${esc(v)}</textarea>`:`<p class="note">4. 결말은 ‘${FR[frame].n}’의 마지막 칸에 적어요.</p>`;requestAnimationFrame(()=>$('wEnd')&&grow($('wEnd')))}
+ function drawF(){const f=FR[frame];$('wFd').textContent=f.d;$('wF').innerHTML=f.f.filter(([k])=>k!=='logline').map(([k,l,h,ph])=>`<label for="wf_${k}"><b style="color:var(--ink);font-weight:500;font-size:14px;display:block;margin-bottom:2px">${l}</b>${h}</label><textarea id="wf_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(fv[k]||'')}</textarea>`).join('');
+  requestAnimationFrame(()=>$('wF').querySelectorAll('textarea').forEach(grow));drawEnd()}
+ drawF();orderedEditor(p.scenes||[],'beat','사건','일어날 일 하나');
+ $('wFr').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;readF();frame=b.dataset.v;[...$('wFr').children].forEach(x=>x.classList.toggle('cur',x===b));drawF()};
+ $('wPov').onclick=e=>{const b=e.target.closest('[data-v]');if(b)[...$('wPov').children].forEach(x=>x.classList.toggle('cur',x===b))};
+ if(focus)setTimeout(()=>{const sec=$('wps_'+(focus==='story'?'story':focus));if(!sec)return;sec.scrollIntoView({block:'start',behavior:'smooth'});const t=sec.querySelector('textarea');if(t&&focus!=='beats')t.focus({preventScroll:true});else if(focus==='beats')$('beatAdd')?.click()},380);
+}
+function beatNext(r,i){
+ const p=r.plan,x=p?.scenes?.[i];if(!x)return;
+ p.beatsDone=p.beatsDone||[];const was=p.beatsDone.slice(),isDone=p.beatsDone.includes(x);
+ if(isDone){ask('다시 안 쓴 사건으로 돌릴까요?',x,'돌리기',()=>{p.beatsDone=p.beatsDone.filter(y=>y!==x);if(!save())p.beatsDone=was;render()});return}
+ p.beatsDone.push(x);if(!save()){p.beatsDone=was;return}
+ const last=eps(r).at(-1);planForm(null,{seriesId:r.id});
+ setTimeout(()=>{const t=$('pf_event');if(t&&!t.value.trim()){t.value=x;t.dispatchEvent(new Event('input',{bubbles:true}));grow(t)}},120);
 }
 function renderCol(){
   const k=K(kid);if(!k){view='stories';return renderStories()}
@@ -1219,6 +1282,7 @@ function reopenForm(d){
   if(k==='plan'){const st=S(a[0]);if(st&&!st.initialPlan&&d.seg?.pFr&&d.seg.pFr!=='ep')planForm(null,{work:st.seriesId,legacyCast:!!d.pick?.pPick});else planForm(st||null,{...(a[1]||{}),legacyCast:!!d.pick?.pPick})}
   else if(k==='writingNotes'){const st=S(a[0])||eps(R(d.writingNotesDraft?.workId)||{id:null})[0];if(!st)return false;if(cur!==st){if(cur)closeEditor();openStory(st)}const legacy=Array.isArray(d.ordered?.writingMemo)?d.ordered.writingMemo:Object.keys(d.f||{}).filter(k=>/^writingMemo\d+$/.test(k)).sort((x,y)=>+x.slice(11)-+y.slice(11)).map(k=>d.f[k]);writingNotes(st,{...(d.writingNotesDraft||{selected:'common',pages:[['common',legacy]],unified:false}),returnPlan:a[1]?.returnPlan})}
   else if(k==='workCast')workCastForm(R(a[0]));
+  else if(k==='wplan'){const r=R(a[0]);if(!r)return false;workPlanForm(r)}
   else if(k==='char')charForm(a[0]?C(a[0])||null:null);
   else if(k==='series')seriesForm(a[0]?R(a[0])||null:null,d.f?.rT!==undefined);
   else if(k==='col')colForm(a[0]?K(a[0])||null:null,a[1]||{});
@@ -1851,7 +1915,7 @@ function planReader(prefer){
   if(reset)$('planReadBody').scrollTop=0;
  }
  if(multi)$('planReadTabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;tab=b.dataset.v;r.planTab=tab;db.settings.planTab=tab;save();draw(true)};
- $('planReadEdit').onclick=()=>{if(tab==='work')planForm(null,{work:r.id,returnPlan:'work'});else planForm(s,{returnPlan:'ep'})};
+ $('planReadEdit').onclick=()=>{if(tab==='work')workPlanForm(r);else planForm(s,{returnPlan:'ep'})};
  draw(true);
 }
 var goalFor=null;
@@ -2250,7 +2314,9 @@ document.addEventListener('click',ev=>{
   else if(a==='finishWork'){const r=R(rid);if(r&&serial(r)&&eps(r).every(x=>x.status==='done')){r.finished=!r.finished;save();render()}}
   else if(a==='shelf'){shelf=b.dataset.v;query='';sFilter='all';tFilter='';render()}
   else if(a==='section'){section=b.dataset.v;render()}
-  else if(a==='workPlan')planForm(null,{work:cur?.seriesId||rid})
+  else if(a==='workPlan')workPlanForm(R(cur?.seriesId||rid))
+  else if(a==='wpEdit'){const r=R(b.dataset.r);if(r)workPlanForm(r,b.dataset.k)}
+  else if(a==='beatNext'){const r=R(b.dataset.r);if(r)beatNext(r,+b.dataset.i)}
   else if(a==='workCast')workCastForm(R(cur?.seriesId||rid));
   else if(a==='moveWorkPlan'){const r=R(b.dataset.r),first=r&&eps(r)[0];if(r&&serial(r)&&first&&!first.initialPlan&&hasPlanData(r.plan,r))ask('기존 기획을 1화로 옮길까요?',r.serialPlanDraft?'기존 구상은 1화에 보존되고, 보관된 연재 작품 기획을 다시 사용합니다.':'기존 구상은 1화에 보존되고, 작품 전체 기획을 새로 작성할 수 있습니다. 각 화의 원고와 기획은 그대로 유지됩니다.','옮기기',()=>{movePlanToFirst(r,first);r.updated=Date.now();save();render();toast('1화 기획으로 옮겼어요')})}
   else if(a==='compareOriginal')compareSheet();
@@ -2334,6 +2400,27 @@ input,textarea,select,[contenteditable="true"],.manuscriptPreview>div,.workRead 
 .infoFacts .fact.q>div{color:var(--faint);font-size:13px}
 .infoFacts .tags{color:var(--acc)}
 .infoFacts .dim{color:var(--mute);font-size:12.5px}
+.wpProg{height:2px;background:#ffffff0d;margin:4px 0 0;border-radius:2px;overflow:hidden}.wpProg span{display:block;height:100%;background:var(--acc)}
+.wpCount{font-size:12px;color:var(--faint);margin:8px 0 6px}
+.wpDoc{margin-top:8px;border-top:1px solid var(--line)}
+.wpItem{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.wpLbl{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font-family:inherit;color:inherit}
+.wpLbl small{display:block;color:var(--acc);font-size:12px;letter-spacing:.01em}
+.wpItem.blank .wpLbl span{display:block;color:var(--faint);font-size:13px;margin-top:6px}
+.wpItem.blank .wpLbl span::before{content:'＋ ';color:var(--acc)}
+.wpVal{white-space:pre-line;font-size:14.5px;line-height:1.85;margin-top:6px}
+.wpVal b{display:block;color:var(--mute);font-weight:500;font-size:12.5px;margin-top:8px}.wpVal b:first-child{margin-top:0}
+.wpBeats{margin:0;padding:0;list-style:none;counter-reset:b}
+.wpBeats li{counter-increment:b;display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}.wpBeats li:first-child{border-top:0}
+.wpBeats li::before{content:counter(b);flex:none;width:20px;color:var(--faint);font-size:12px;padding-top:4px}
+.wpBeats li span{flex:1}
+.wpBeats li.done span{color:var(--faint);text-decoration:line-through;text-decoration-color:#ffffff33}
+.wpBeats li button{flex:none;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:5px;font-size:12px;color:var(--acc);background:none}
+.wpBeats li.done button{color:var(--faint)}
+.wpSec{margin-top:26px}.wpSec:first-of-type{margin-top:18px}
+.wpHead b{display:block;font-weight:500;font-size:15px;color:var(--ink)}.wpHead small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;line-height:1.6}
+.wpSec textarea{margin-top:10px}
+#editor.paper .wpVal,#sheet .wpVal{color:inherit}
 </style>
 </body>
 </html>
