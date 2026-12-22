@@ -1192,7 +1192,7 @@ function renderGuide(){return `<h1 class="h1">사용 안내</h1><div class="box 
 <h3>2. 여러 화로 이어 쓰기</h3>한 편으로 안 끝날 것 같으면 본문 화면 ⋯ → ‘다음 화 쓰기’를 눌러요. 2화가 생기면 여러 화짜리 작품이 되고, 처음 제목은 1화 제목이 돼요. 작품 전체 제목은 작품 화면에서 정해요. 본문 아래 ‹ 1화 · 3화 › 버튼이나 맨 위 ‘n화 · 작품 제목’을 눌러 다른 화로 바로 넘어가요.
 <h3>3. 작품 기획서</h3>작품 화면 → 작품 기획 탭에서 한 줄 요약, 기획 의도와 쓰고 싶은 장면, 줄거리(시놉시스 · 3막 · 기승전결 · 장면 스케치), 결말, 전개 순서, 시점을 적어요. 빈 칸을 누르면 바로 그 칸을 적을 수 있어요. 연재라면 전개 순서의 사건 옆 ‘다음 화로’를 눌러 그 사건으로 다음 화 기획을 시작해요.
 <h3>4. 회차 기획</h3>각 화는 이번 화에서 일어날 일, 장면 순서, 끝 장면만 짧게 적어요. 앞 화가 어떻게 끝났는지는 기획 화면 위에 자동으로 보여요. 본문 화면의 ‘기획’ 버튼으로 이번 화와 작품 전체 기획을 오가며 볼 수 있어요.
-<h3>5. 집필 메모</h3>쓰다가 떠오른 확인할 점, 떡밥, 고칠 곳은 본문 화면 위 ‘집필 메모’에 적어요. 작품 전체 메모와 화별 메모로 나뉘고, ⋯ 로 다른 화나 작품 전체로 옮길 수 있어요. 메모 화면 위에서 목록, 정사각형 칸, 직사각형 칸 중 보기 방식을 고를 수 있어요. 쓰다가 바로 한 줄 남기려면 ‘집필 메모’ 버튼을 길게 누르거나 노트북에서 Ctrl/⌘ + ; 를 눌러 빠른 메모를 열어요. 본문을 선택한 채로 열면 그 문장이 메모 앞에 붙어요.
+<h3>5. 집필 메모</h3>쓰다가 떠오른 확인할 점, 떡밥, 고칠 곳은 본문 화면 위 ‘집필 메모’에 적어요. 작품 전체 메모와 화별 메모로 나뉘고, ⋯ 로 다른 화나 작품 전체로 옮길 수 있어요. 메모 화면 위에서 목록과 칸 중 보기 방식을 고를 수 있어요. 칸 보기에서 긴 메모는 ‘… 더보기’로 펼쳐요. 쓰다가 바로 한 줄 남기려면 ‘집필 메모’ 버튼을 길게 누르거나 노트북에서 Ctrl/⌘ + ; 를 눌러 빠른 메모를 열어요. 본문을 선택한 채로 열면 그 문장이 메모 앞에 붙어요.
 <h3>6. 작품 정보와 분량 목표</h3>작품 화면 → 작품 정보 탭(또는 작품 ⋯ → 작품 정보)에서 태그, 한 편(한 화) 목표 분량, 전체 목표, 마감일을 정해요. 목표 분량을 정하면 본문 아래에 진행 막대가 생기고, 마감일을 정하면 하루에 몇 자씩 쓰면 되는지 알려 줘요.
 <h3>7. 퇴고와 다시 읽기</h3>본문 아래 상태 버튼을 ‘퇴고’로 바꾸면 초고 원문이 보관돼서, 고친 글과 비교할 수 있어요. ⋯ → 퇴고 도우미로 반복어와 긴 문장을 살피고, 여러 화짜리 작품은 작품 화면의 ‘전체 이어 읽기’로 처음부터 읽어요. ⋯ → 미리 읽기 · 내보내기에서 원고를 복사하거나 TXT로 저장하고, ‘피드백용 복사’로 기획과 본문을 함께 복사해 피드백을 받을 수 있어요.
 <h3>8. 시리즈</h3>작품 탭 → 시리즈에서 시리즈를 만들고, 같은 인물로 쓴 단편·AU·연재를 묶어요. 작품 ⋯ → 시리즈 선택으로도 넣을 수 있어요.
@@ -1468,7 +1468,7 @@ function orderedEditor(initial,key='scene',label='장면',placeholder='장소, �
  function draw(list,scopeOrder=[]){
   box.innerHTML=list.map((v,i)=>compact?`<div class="sceneRow"><button type="button" class="memoGrip" title="길게 눌러 순서 이동" aria-label="${label} ${i+1} 순서 이동 (길게 누르거나 위아래 방향키)"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 4.5h8M2 9.5h8"/></svg><span>${i+1}</span></button><textarea rows="1" spellcheck="false" id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea>${scopeActions?`<button type="button" class="memoMore" data-more aria-haspopup="true" aria-label="${label} ${i+1} 더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button><button type="button" class="memoScopeMove" data-note-move hidden tabindex="-1" aria-label="${label} ${i+1} 소속 변경">이동</button>`:''}<button type="button" class="memoRemove" data-move="0" ${scopeActions?'hidden tabindex="-1" ':''}aria-label="${label} ${i+1} 삭제">×</button></div>`:`<div class="sceneRow"><div><small>${label} ${i+1}</small><button type="button" data-move="-1" aria-label="앞으로" ${i?'':'disabled'}>↑</button><button type="button" data-move="1" aria-label="뒤로" ${i+1<list.length?'':'disabled'}>↓</button><button type="button" data-move="0">빼기</button></div><textarea id="${key}${i}" aria-label="${label} ${i+1}" placeholder="${esc(placeholder)}">${esc(v)}</textarea></div>`).join('');
   if(tagged)[...box.children].forEach((row,i)=>row.dataset.noteOrigin=scopeOrder[i]==='episode'?'episode':'work');
-  if(!box.closest('.mvGrid'))box.querySelectorAll('textarea').forEach(grow)
+  box.querySelectorAll('textarea').forEach(grow);if(box.closest('.mvGrid'))memoCardsFit(box.closest('#writingNotePages'))
  }
  draw(initial,initialOrigins||[]);box.restore=draw;
  $(key+'Add').onclick=()=>{draw([...values(),''],[...origins(),'work']);box.lastElementChild.querySelector('textarea').focus();formDirty=true;queueDraft()};
@@ -1537,13 +1537,30 @@ function orderedEditor(initial,key='scene',label='장면',placeholder='장소, �
 function orderedFields(key,label){return `<div id="${key}Rows" class="orderedRows"></div><button type="button" class="menu orderedAdd" id="${key}Add">＋ ${label} 추가</button>`}
 function orderedValues(key){return [...($(key+'Rows')?.querySelectorAll('textarea')||[])].map(x=>x.value).filter(x=>x.trim())}
 
-// 집필 메모 보기 방식: 목록 / 정사각형 칸 / 직사각형 칸 (기기마다 저장)
-const MEMO_VIEWS=[['list','목록'],['square','정사각형'],['rect','직사각형']];
-const memoView=()=>{const v=db.settings?.memoView;return MEMO_VIEWS.some(x=>x[0]===v)?v:'list'};
+// 집필 메모 보기 방식: 목록 / 칸(같은 크기 정사각형, 넘치면 더보기)
+const MEMO_VIEWS=[['list','목록'],['card','칸']];
+const memoView=()=>{const v=db.settings?.memoView;return v==='card'||v==='square'||v==='rect'?'card':'list'};
 function memoViewBar(){return `<div class="memoViewBar" role="group" aria-label="메모 보기 방식">${MEMO_VIEWS.map(([v,l])=>`<button type="button" data-memo-view="${v}" class="${memoView()===v?'cur':''}" aria-pressed="${memoView()===v}"><i class="mvIco mvIco-${v}" aria-hidden="true"></i>${l}</button>`).join('')}</div>`}
 function applyMemoView(){const p=$('writingNotePages');if(!p)return;MEMO_VIEWS.forEach(([v])=>p.classList.toggle('mv-'+v,memoView()===v));p.classList.toggle('mvGrid',memoView()!=='list');
  document.querySelectorAll('[data-memo-view]').forEach(b=>{const on=b.dataset.memoView===memoView();b.classList.toggle('cur',on);b.setAttribute('aria-pressed',String(on))});
- p.querySelectorAll('.orderedRows textarea').forEach(t=>{if(memoView()==='list')grow(t)})}
+ p.querySelectorAll('.orderedRows textarea').forEach(t=>{if(memoView()==='list')grow(t)});memoCardsFit(p)}
+// 칸 보기: 정사각형을 넘치는 메모에만 '… 더보기'
+function memoCardsFit(root){
+ root=root||$('writingNotePages');if(!root)return;const grid=!!root.closest('.mvGrid')||root.classList.contains('mvGrid');
+ root.querySelectorAll('.orderedRows .sceneRow, .writingNoteGroup li').forEach(c=>{
+  let b=c.querySelector(':scope>.memoExpand');
+  if(!grid){c.classList.remove('long','open');return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='memoExpand';c.appendChild(b)}
+  const el=c.querySelector('textarea')||c.querySelector('.writingNoteLine>span');if(!el)return;
+  if(!c.classList.contains('open'))c.classList.toggle('long',el.scrollHeight>el.clientHeight+3);
+  b.textContent=c.classList.contains('open')?'접기':'… 더보기';b.setAttribute('aria-expanded',String(c.classList.contains('open')));
+ })
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.memoExpand');if(!b)return;e.preventDefault();e.stopPropagation();const c=b.parentElement,open=!c.classList.contains('open');c.style.minHeight=open?c.offsetHeight+'px':'';c.classList.toggle('open',open);
+ const t=c.querySelector('textarea');if(t){if(open)grow(t);else t.scrollTop=0}memoCardsFit(c.closest('#writingNotePages'))},true);
+document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName!=='TEXTAREA'||!t.closest('#writingNotePages.mvGrid'))return;const c=t.closest('.sceneRow');if(c?.classList.contains('long')&&!c.classList.contains('open')){c.style.minHeight=c.offsetHeight+'px';c.classList.add('open');grow(t);memoCardsFit(c.closest('#writingNotePages'))}});
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'&&t.closest('#writingNotePages.mvGrid'))requestAnimationFrame(()=>memoCardsFit(t.closest('#writingNotePages')))});
+addEventListener('resize',()=>{const p=$('writingNotePages');if(p?.classList.contains('mvGrid'))memoCardsFit(p)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-memo-view]');if(!b)return;e.preventDefault();const v=b.dataset.memoView;if(v===memoView())return;
  db.settings=db.settings||{};const was=db.settings.memoView;db.settings.memoView=v;if(!save()){db.settings.memoView=was;toast('저장하지 못했어요');return}applyMemoView()});
 // 빠른 메모: 본문을 쓰다가 Ctrl/⌘ + ; (또는 ⋯ → 빠른 메모)로 바로 한 줄 남기기
@@ -2507,27 +2524,27 @@ input,textarea,select,[contenteditable="true"],.manuscriptPreview>div,.workRead 
 .memoViewBar button.cur{color:var(--acc);border-color:var(--acc);background:#342b20}
 .mvIco{display:inline-block;border:1.4px solid currentColor;border-radius:2px;flex:none}
 .mvIco-list{width:12px;height:9px;border-width:1.4px 0;border-radius:0;background:linear-gradient(currentColor,currentColor) center/100% 1.4px no-repeat}
-.mvIco-square{width:11px;height:11px}.mvIco-rect{width:14px;height:9px}
-#writingNotePages.mvGrid .orderedRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:6px}
+.mvIco-card{width:11px;height:11px;background:linear-gradient(currentColor,currentColor) center/1.4px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 1.4px no-repeat}
+#writingNotePages.mvGrid .orderedRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:6px;align-items:start}
 @media(min-width:700px){#writingNotePages.mvGrid .orderedRows{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#writingNotePages.mvGrid .orderedRows .sceneRow{grid-template-columns:auto 1fr auto;grid-template-rows:auto minmax(0,1fr);border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:4px 4px 6px;gap:0;align-items:stretch;overflow:hidden}
-#writingNotePages.mv-square .orderedRows .sceneRow{aspect-ratio:1/1}
-#writingNotePages.mv-rect .orderedRows .sceneRow{aspect-ratio:3/2}
-@media(max-width:699px){#writingNotePages.mv-rect .orderedRows{grid-template-columns:minmax(0,1fr)}#writingNotePages.mv-rect .orderedRows .sceneRow{aspect-ratio:2/1}}
+#writingNotePages.mvGrid .orderedRows .sceneRow{position:relative;aspect-ratio:1/1;grid-template-columns:auto 1fr auto;grid-template-rows:auto minmax(0,1fr);border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:4px 4px 6px;gap:0;align-items:stretch;overflow:hidden}
 #writingNotePages.mvGrid .orderedRows .memoGrip{grid-column:1;grid-row:1;justify-content:flex-start;padding:0 6px;min-height:34px;width:auto}
 #writingNotePages.mvGrid .orderedRows .memoMore{grid-column:3;grid-row:1;min-height:34px;width:38px}
-#writingNotePages.mvGrid .orderedRows .sceneRow textarea{grid-column:1/-1;grid-row:2;height:100%!important;min-height:0!important;resize:none;overflow-y:auto;padding:2px 9px 4px;font-size:14px;line-height:1.6;border:0;background:transparent;box-shadow:none}
+#writingNotePages.mvGrid .orderedRows .sceneRow textarea{grid-column:1/-1;grid-row:2;min-height:0!important;resize:none;overflow:hidden;padding:2px 9px 4px;font-size:14px;line-height:1.6;border:0;background:transparent;box-shadow:none}
+#writingNotePages.mvGrid .orderedRows .sceneRow:not(.open) textarea{height:100%!important}
+#writingNotePages.mvGrid .orderedRows .sceneRow.open{grid-column:1/-1;aspect-ratio:auto}
+#writingNotePages.mvGrid .orderedRows .sceneRow.open textarea{padding-bottom:30px}
 #writingNotePages.mvGrid .orderedRows .sceneRow.memoLift{outline:1.5px solid var(--acc);transform:scale(1.03)}
 #writingNotePages.mvGrid .orderedAdd{margin-top:12px}
-#writingNotePages.mvGrid .writingNoteGroup ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;list-style:none;counter-reset:mn}
+#writingNotePages.mvGrid .writingNoteGroup ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;list-style:none;align-items:start}
 @media(min-width:700px){#writingNotePages.mvGrid .writingNoteGroup ol{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#writingNotePages.mvGrid .writingNoteGroup li{border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:8px 6px 8px 10px;overflow:hidden;font-size:14px;line-height:1.6}
-#writingNotePages.mv-square .writingNoteGroup li{aspect-ratio:1/1}
-#writingNotePages.mv-rect .writingNoteGroup li{aspect-ratio:3/2}
-@media(max-width:699px){#writingNotePages.mv-rect .writingNoteGroup ol{grid-template-columns:minmax(0,1fr)}#writingNotePages.mv-rect .writingNoteGroup li{aspect-ratio:2/1}}
+#writingNotePages.mvGrid .writingNoteGroup li{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:8px 6px 8px 10px;overflow:hidden;font-size:14px;line-height:1.6}
+#writingNotePages.mvGrid .writingNoteGroup li.open{grid-column:1/-1;aspect-ratio:auto;padding-bottom:34px}
 #writingNotePages.mvGrid .writingNoteLine{height:100%}
-#writingNotePages.mvGrid .writingNoteLine>span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7}
-#writingNotePages.mv-rect .writingNoteLine>span{-webkit-line-clamp:4}
+#writingNotePages.mvGrid .writingNoteGroup li:not(.open) .writingNoteLine>span{overflow:hidden;max-height:100%}
+#writingNotePages .memoExpand{display:none}
+#writingNotePages.mvGrid .long .memoExpand,#writingNotePages.mvGrid .open.long .memoExpand,#writingNotePages.mvGrid .open .memoExpand{display:block;position:absolute;right:6px;bottom:4px;min-height:30px!important;width:auto!important;padding:0 8px!important;border:0;border-radius:6px;background:var(--card2);color:var(--acc)!important;font-size:12.5px!important;z-index:1}
+#writingNotePages.mvGrid .long:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(transparent,var(--card2) 70%);pointer-events:none}
 </style>
 </body>
 </html>
