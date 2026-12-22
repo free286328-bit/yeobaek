@@ -566,7 +566,7 @@ const FR={
  syn:{n:'시놉시스',d:'한 문장 요약과 줄거리. 가장 가볍고, 어떤 이야기에도 맞아요.',f:[['logline','한 문장 요약','누가, 무엇 때문에, 어떻게 되는 이야기인가요?','예: 사라진 언니 앞으로 온 편지를 받은 동생이, 보낸 사람을 찾아 낯선 골목을 헤맨다'],['syn','줄거리','처음부터 끝까지 흐름을 편하게 적어요','시작, 중간, 끝을 몇 문장으로']]},
  three:{n:'3막 구조',d:'발단 · 전개 · 절정 · 결말. 사건과 갈등이 있는 이야기에 가장 널리 쓰여요.',f:[['a1','발단','인물과 일상, 그리고 그걸 흔드는 사건','예: 퇴근길, 지도에 없는 골목에서 언니 이름이 적힌 편지를 발견한다'],['a2','전개','일이 커지고, 방해나 갈등이 쌓여요','예: 보낸 사람을 찾을수록 가족이 숨긴 일이 드러난다'],['a3','절정','가장 큰 선택이나 맞섬','예: 편지를 끝까지 읽을지, 덮을지 정해야 한다'],['a4','결말','그 결과로 무엇이 달라지나요?','예: 언니를 찾지는 못하지만, 언니를 놓아준다']]},
  ksj:{n:'기승전결',d:'큰 갈등 없이 ‘전’의 뜻밖의 전환으로 끌고 가요. 짧은 글과 일상물에 잘 맞아요.',f:[['want','기','인물과 평범한 상황','예: 매일 같은 시간에 고양이 밥을 주는 소이'],['block','승','상황이 이어지거나 조금씩 쌓여요','예: 어느 날부터 밥그릇 옆에 도토리가 놓여 있다'],['turn','전','예상 못 한 전환','예: 도토리를 두고 간 건 옆집 꼬마였다'],['change','결','전환 덕분에 달라 보이는 것','예: 이제 밥은 둘이서 준다']]},
- ep:{n:'이번 화 기획',d:'이번 화만 가볍게 짜요. 작품 전체의 기획(구조, 줄거리)은 작품에 따로 있어서 매번 다시 적지 않아도 돼요.',f:[['prev','앞 화에서 이어받는 것','이번 화에서 이어갈 사건이나 상황을 직접 적어요','예: 편지에 적힌 주소를 알아냈다'],['event','이번 화에서 일어날 일','몇 줄이면 충분해요. 무엇이 일어나고, 무엇이 달라지나요?','예: 주소의 집에 가 보지만 아무도 없고, 같은 편지가 쌓여 있다'],['hook','끝 장면','다음 화가 궁금해지게 끝낼 장면이나 한 줄 (선택)','예: 맨 위 편지의 보낸 날짜가 어제다']]},
+ ep:{n:'이번 화 기획',d:'웹소설 작가들의 회차 콘티처럼 이번 화의 핵심 사건, 장면 순서, 끝 장면만 짧게 적어요. 작품 전체의 구조는 작품 기획서에 있어요.',f:[['prev','앞 화에서 이어받는 것 (예전에 적은 내용)','이제는 앞 화의 끝이 위에 자동으로 보여서 따로 적지 않아도 돼요','예: 편지에 적힌 주소를 알아냈다'],['event','이번 화에서 일어날 일','핵심 사건 한두 줄. 무엇이 일어나고, 무엇이 달라지나요?','예: 주소의 집에 가 보지만 아무도 없고, 같은 편지가 쌓여 있다'],['hook','끝 장면','다음 화를 누르게 만드는 마지막 장면이나 한 줄 (선택)','예: 맨 위 편지의 보낸 날짜가 어제다']]},
  sketch:{n:'장면 스케치',d:'사건보다 한 순간과 분위기를 그리는 짧은 글. 일상물, 분위기 글에 맞아요.',f:[['want','순간','보여 주고 싶은 장면','예: 퇴근길 버스에서 졸다가 종점까지 가 버린 밤'],['block','감각 · 분위기','소리, 빛, 냄새, 몸의 감각','예: 창밖으로 가로등이 하나씩 지나가고, 이상하게 마음이 편하다'],['change','여운','끝에 남는 마음이나 이미지','예: 내일도 이 버스를 타고 싶어진다']]},
  goal:{hidden:1,n:'욕망과 갈등 (이전 양식)',d:'예전 양식이에요. 다른 양식으로 바꿔도 적어 둔 내용은 메모로 남아요.',f:[['want','원하는 것','',''],['block','막는 것','',''],['change','달라지는 것','','']]}
 };
@@ -949,6 +949,11 @@ function renderStories(){
 }
 function outline(e){
  return `<details class="journal"><summary>화별 기획</summary>${e.map((x,i)=>`<button class="flowRow" data-act="openEpPlan" data-s="${x.id}"><small>${i+1}화${x.title?' · '+esc(x.title):''} · ${ST[x.status]}</small><span>${esc(x.event||x.initialPlan?.logline||x.initialPlan?.syn||x.initialPlan?.a1||'기획 없음')}</span>${x.hook?`<em>끝 장면　${esc(x.hook)}</em>`:''}</button>`).join('')}</details>`
+}
+function prevEndBox(p,n){
+ const t=(p.body||'').replace(/\s*\n\s*/g,' ').trim(),tail=t?(t.length>140?'…':'')+t.slice(-140):'';
+ if(!t&&!(p.hook||'').trim()&&!(p.event||'').trim())return '';
+ return `<div class="prevEnd"><small>${n}화는 이렇게 끝났어요</small>${(p.hook||'').trim()?`<p><b>끝 장면</b>${esc(p.hook)}</p>`:(p.event||'').trim()?`<p><b>${n}화의 사건</b>${esc(p.event)}</p>`:''}${tail?`<p class="tail">${esc(tail)}</p>`:''}</div>`;
 }
 function lastPage(s){
  if(!s)return '';
@@ -1601,11 +1606,11 @@ function planForm(s,preset={}){
  ${fullPlan?`${r?'':'<label for="pW">작품 제목</label><input id="pW" placeholder="제목을 입력하세요">'}
  <div class="lab2"><b>${initial?'기획 양식':r?'작품 전체 기획':'작품 기획 (선택)'}</b></div><div class="frs" id="pFr">${keys.map(k=>`<button data-v="${k}" class="${frame===k?'cur':''}"><b>${FR[k].n}</b></button>`).join('')}</div>`:''}
  ${converting?`<div class="transitionTitles"><label for="pSerialTitle">연재 작품 제목 <small>선택</small></label><input id="pSerialTitle" placeholder="나중에 정해도 됩니다" value="${esc(unnamedWorkTitle(r.serialTitleDraft)?'':r.serialTitleDraft)}"><div class="titlePreview"><small>1화 제목</small><span>${esc(unnamedWorkTitle(r.title)?(unnamedWorkTitle(prev.title)?'제목 없음':prev.title):r.title)}</span></div><p class="note">기존 제목은 1화 제목으로 옮겨집니다. 연재 제목은 작품 화면에서 나중에 정할 수 있습니다.</p>${choosePlan?`<label>처음 작성한 기획</label><div class="planUse" id="pPlanUse"><button type="button" data-v="work" class="cur" aria-pressed="true"><b>작품 전체 기획으로 유지</b><small>기존 구상은 작품 기획에 남아요.</small></button><button type="button" data-v="first" aria-pressed="false"><b>1화 기획으로 사용</b><small>${r.serialPlanDraft?'보관했던 연재 구상을 다시 사용해요.':'새 작품 기획은 나중에 작성해요.'}</small></button></div>`:''}</div><div class="lab2"><b>2화 기획</b></div>`:''}
- <div id="pF"></div>
+ ${episode&&!fullPlan&&prev?prevEndBox(prev,num-1):''}<div id="pF"></div>
  ${editCast?`<details ${r?'':'open'}><summary>등장인물</summary>${pickH(sel,'pPick')}<div id="pCv"></div></details>`:''}
  ${fullPlan?`<div class="povRow"><span>시점</span><div class="seg" id="pPov">${POVS.map(([k,v])=>`<button type="button" data-v="${k}" class="${(old?.pov||'')===k?'cur':''}">${v}</button>`).join('')}</div></div>
  ${[['goal','목표'],['wall','갈등'],['end','결말 구상']].some(([k])=>(initial?old:r)?.[k])?`<details><summary>이전 기획 항목</summary>${[['goal','목표'],['wall','갈등'],['end','결말 구상']].filter(([k])=>(initial?old:r)?.[k]).map(([k,l])=>`<label>${l}</label><textarea id="old${k}">${esc((initial?old:r)[k])}</textarea>`).join('')}</details>`:''}`:`<div class="povRow"><span>이 화의 시점</span><div class="seg" id="pEpPov">${POVS.map(([k,v])=>`<button type="button" data-v="${k}" class="${(s?.pov||'')===k?'cur':''}">${v}</button>`).join('')}</div></div>`}
- <details class="journal" ${scenes.length||frame==='sketch'?'open':''}><summary>장면 순서</summary><div id="sceneRows" class="orderedRows"></div><button type="button" class="menu orderedAdd" id="sceneAdd">＋ 장면 추가</button></details><details class="journal" ${planNotes.length?'open':''}><summary>집필 메모</summary>${orderedFields('planMemo','메모')}</details>${episode?lastPage(prev):""}${initial&&showPlan(s)?`<details class="journal"><summary>추가 회차 기획</summary>${FR.ep.f.filter(([k])=>k!=='prev'||s.prev).map(([k,l])=>`<label>${l}</label><textarea id="extra_${k}">${esc(s[k]||'')}</textarea>`).join('')} ${s.pov?`<label>추가 시점</label><div class="seg" id="extraPov">${Object.entries(POV).map(([k,v])=>`<button type="button" data-v="${k}" class="${s.pov===k?'cur':''}">${k?v:'지정하지 않음'}</button>`).join('')}</div>`:''}${s.scenes.length?showPlan({frame:'ep',scenes:s.scenes}):''}</details>`:''}`,
+ <details class="journal" ${scenes.length||frame==='sketch'||(episode&&!fullPlan)?'open':''}><summary>장면 순서</summary><div id="sceneRows" class="orderedRows"></div><button type="button" class="menu orderedAdd" id="sceneAdd">＋ 장면 추가</button></details><details class="journal" ${planNotes.length?'open':''}><summary>집필 메모</summary>${orderedFields('planMemo','메모')}</details>${episode?lastPage(prev):""}${initial&&showPlan(s)?`<details class="journal"><summary>추가 회차 기획</summary>${FR.ep.f.filter(([k])=>k!=='prev'||s.prev).map(([k,l])=>`<label>${l}</label><textarea id="extra_${k}">${esc(s[k]||'')}</textarea>`).join('')} ${s.pov?`<label>추가 시점</label><div class="seg" id="extraPov">${Object.entries(POV).map(([k,v])=>`<button type="button" data-v="${k}" class="${s.pov===k?'cur':''}">${k?v:'지정하지 않음'}</button>`).join('')}</div>`:''}${s.scenes.length?showPlan({frame:'ep',scenes:s.scenes}):''}</details>`:''}`,
  old?'저장':'집필 시작',()=>{
  read();scenes.splice(0,scenes.length,...[...document.querySelectorAll("#sceneRows textarea")].map(x=>x.value).filter(x=>x.trim()));const now=Date.now();let work=r;
  if(!episode){
@@ -1630,7 +1635,7 @@ function planForm(s,preset={}){
  work.planTab=episode&&num>1?'ep':'work';db.settings.planTab=work.planTab;db.settings.planOpen=true;if(cur)closeEditor();save();section='body';go('series',work.id);setTimeout(()=>openStory(x),260)
  });
  function read(){document.querySelectorAll('#pF [data-f]').forEach(t=>fv[t.dataset.f]=t.value);if(fullPlan)variants[frame]=Object.fromEntries(FR[frame].f.map(([k])=>[k,fv[k]||'']))}
- function draw(){$('pF').innerHTML=FR[frame].f.filter(([k])=>k!=='prev'||num>1).map(([k,l,h,ph])=>`<label for="pf_${k}">${l}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph||'')}">${esc(fv[k]||'')}</textarea>`).join('');$('pF').querySelectorAll('textarea').forEach(grow)}
+ function draw(){$('pF').innerHTML=FR[frame].f.filter(([k])=>k!=='prev'||(num>1&&!!String(fv.prev||'').trim())).map(([k,l,h,ph])=>`<label for="pf_${k}">${l}</label><textarea id="pf_${k}" data-f="${k}" placeholder="${esc(ph||'')}">${esc(fv[k]||'')}</textarea>`).join('');$('pF').querySelectorAll('textarea').forEach(grow)}
  $('pF').getVariants=()=>{read();return variants};$('pF').restoreVariants=v=>{Object.assign(variants,v);fv=chooseFrame(frame);draw()};orderedEditor(scenes);orderedEditor(planNotes,'planMemo','메모','나중에 확인할 내용',singleEntries?singleEntries.map(x=>x.scope):null);draw();
  if(choosePlan)$('pPlanUse').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;planUse=b.dataset.v;[...$('pPlanUse').children].forEach(x=>{x.classList.toggle('cur',x===b);x.setAttribute('aria-pressed',String(x===b))})};
  if(!fullPlan){$('pEpPov').onclick=e=>{const b=e.target.closest('[data-v]');if(b)[...$('pEpPov').children].forEach(x=>x.classList.toggle('cur',x===b))};return}
@@ -2431,6 +2436,11 @@ input,textarea,select,[contenteditable="true"],.manuscriptPreview>div,.workRead 
 .memoMore svg{width:18px;height:18px;fill:currentColor}
 .memoMore:hover,.memoMore[aria-expanded=true]{color:var(--acc)}
 .sceneRow .memoScopeMove[hidden],.sceneRow .memoRemove[hidden]{display:none}
+.prevEnd{margin:16px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#ffffff05}
+.prevEnd small{display:block;color:var(--acc);font-size:12px;margin-bottom:6px}
+.prevEnd p{margin:4px 0 0;font-size:13.5px;line-height:1.75;color:var(--mute);white-space:pre-line}
+.prevEnd p b{display:inline-block;color:var(--ink);font-weight:500;font-size:12.5px;margin-right:8px}
+.prevEnd .tail{color:var(--faint);font-size:13px;white-space:normal;margin-top:8px}
 </style>
 </body>
 </html>
