@@ -1433,7 +1433,7 @@ function storyCharForm(s,c){
 }
 /* ---------- story plan ---------- */
 function orderedEditor(initial,key='scene',label='장면',placeholder='장소, 사건, 대사 등',initialOrigins=null,scopeActions=false){
- const box=$(key+'Rows'),compact=key!=='scene',tagged=Array.isArray(initialOrigins);
+ const box=$(key+'Rows'),compact=true,tagged=Array.isArray(initialOrigins);
  box.classList.toggle('noteScopeRows',!!scopeActions);
  const origins=()=>[...box.children].map(row=>row.dataset.noteOrigin==='episode'?'episode':'work');
  if(tagged)box.readEntries=()=>[...box.children].map(row=>({scope:row.dataset.noteOrigin==='episode'?'episode':'work',text:row.querySelector('textarea').value}));
@@ -1605,7 +1605,7 @@ function planForm(s,preset={}){
  ${editCast?`<details ${r?'':'open'}><summary>등장인물</summary>${pickH(sel,'pPick')}<div id="pCv"></div></details>`:''}
  ${fullPlan?`<div class="povRow"><span>시점</span><div class="seg" id="pPov">${POVS.map(([k,v])=>`<button type="button" data-v="${k}" class="${(old?.pov||'')===k?'cur':''}">${v}</button>`).join('')}</div></div>
  ${[['goal','목표'],['wall','갈등'],['end','결말 구상']].some(([k])=>(initial?old:r)?.[k])?`<details><summary>이전 기획 항목</summary>${[['goal','목표'],['wall','갈등'],['end','결말 구상']].filter(([k])=>(initial?old:r)?.[k]).map(([k,l])=>`<label>${l}</label><textarea id="old${k}">${esc((initial?old:r)[k])}</textarea>`).join('')}</details>`:''}`:`<div class="povRow"><span>이 화의 시점</span><div class="seg" id="pEpPov">${POVS.map(([k,v])=>`<button type="button" data-v="${k}" class="${(s?.pov||'')===k?'cur':''}">${v}</button>`).join('')}</div></div>`}
- <details class="journal" ${scenes.length||frame==='sketch'?'open':''}><summary>장면 순서</summary><div id="sceneRows"></div><button type="button" class="menu" id="sceneAdd">＋ 장면 추가</button></details><details class="journal" ${planNotes.length?'open':''}><summary>집필 메모</summary>${orderedFields('planMemo','메모')}</details>${episode?lastPage(prev):""}${initial&&showPlan(s)?`<details class="journal"><summary>추가 회차 기획</summary>${FR.ep.f.filter(([k])=>k!=='prev'||s.prev).map(([k,l])=>`<label>${l}</label><textarea id="extra_${k}">${esc(s[k]||'')}</textarea>`).join('')} ${s.pov?`<label>추가 시점</label><div class="seg" id="extraPov">${Object.entries(POV).map(([k,v])=>`<button type="button" data-v="${k}" class="${s.pov===k?'cur':''}">${k?v:'지정하지 않음'}</button>`).join('')}</div>`:''}${s.scenes.length?showPlan({frame:'ep',scenes:s.scenes}):''}</details>`:''}`,
+ <details class="journal" ${scenes.length||frame==='sketch'?'open':''}><summary>장면 순서</summary><div id="sceneRows" class="orderedRows"></div><button type="button" class="menu orderedAdd" id="sceneAdd">＋ 장면 추가</button></details><details class="journal" ${planNotes.length?'open':''}><summary>집필 메모</summary>${orderedFields('planMemo','메모')}</details>${episode?lastPage(prev):""}${initial&&showPlan(s)?`<details class="journal"><summary>추가 회차 기획</summary>${FR.ep.f.filter(([k])=>k!=='prev'||s.prev).map(([k,l])=>`<label>${l}</label><textarea id="extra_${k}">${esc(s[k]||'')}</textarea>`).join('')} ${s.pov?`<label>추가 시점</label><div class="seg" id="extraPov">${Object.entries(POV).map(([k,v])=>`<button type="button" data-v="${k}" class="${s.pov===k?'cur':''}">${k?v:'지정하지 않음'}</button>`).join('')}</div>`:''}${s.scenes.length?showPlan({frame:'ep',scenes:s.scenes}):''}</details>`:''}`,
  old?'저장':'집필 시작',()=>{
  read();scenes.splice(0,scenes.length,...[...document.querySelectorAll("#sceneRows textarea")].map(x=>x.value).filter(x=>x.trim()));const now=Date.now();let work=r;
  if(!episode){
