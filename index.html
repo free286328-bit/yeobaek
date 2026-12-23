@@ -262,6 +262,9 @@ body,#app,#main,#story,#mid,#stage{overflow:hidden;overflow:clip}
 .plot{display:block;width:100%;border-left:1px solid var(--line);padding:2px 0 2px 16px;margin:0 0 26px}
 .plot .x{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;line-height:1.75;font-size:14.5px;margin-top:2px}
 
+.card .lead{margin:0 0 3px}.card .x.dim{color:var(--mute);font-size:15px;-webkit-line-clamp:2}
+#left button.l small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--mute);opacity:.85}
+
 /* 홈 화면 앱의 상태 표시줄 글자는 늘 흰색이라, 밝은 화면에서는 그 자리에 짙은 띠를 깐다 */
 .home[data-mode=light] body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--st);background:var(--acc);z-index:50}
 </style>
@@ -776,17 +779,17 @@ function pans(){const s=db.settings,on=!!V.story;app.classList.toggle('noL',on&&
 function pan(l,r){const s=db.settings;s.hideL=l;s.hideR=r;Store.touch();pans()}
 const only=()=>{const s=db.settings,o=s.hideL&&s.hideR;pan(!o,!o)};
 function left(){const el=$('#left');if(!wide()||V.mode==='cmp'){el.style.display=V.mode==='cmp'?'none':'';return}const r=T(),f=frags();
- el.innerHTML=r.chapters.map((c,i)=>`${r.chapters.length>1?`<button class="l c" data-a="toCh" data-id="${c.id}">${i+1}화${c.title?' '+esc(c.title):''}</button>`:i?'':'<div class="lh">장면</div>'}${c.scenes.map(id=>`<button class="l ${V.sc===id?'on':''}" data-a="toSc" data-id="${id}"><span>${esc(headOf(db.scenes[id]).slice(0,60)||'빈 장면')}</span></button>`).join('')}`).join('')+(V.mode==='weave'&&f.length?`<div class="lh" style="margin-top:26px">조각에서 가져오기</div>${f.map(s=>`<button class="l" data-a="bring" data-id="${s.id}"><span>＋ ${esc(headOf(s).slice(0,60)||'빈 조각')}</span></button>`).join('')}`:'')}
+ el.innerHTML=r.chapters.map((c,i)=>`${r.chapters.length>1?`<button class="l c" data-a="toCh" data-id="${c.id}">${i+1}화${c.title?' '+esc(c.title):''}</button>`:i?'':'<div class="lh">장면</div>'}${c.scenes.map((id,j)=>{const s=db.scenes[id],own=s.jot.trim();return `<button class="l ${V.sc===id?'on':''}" data-a="toSc" data-id="${id}"><span>${own?esc(headOf(s).slice(0,60)):`장면 ${j+1}`}</span>${!own&&s.body.trim()?`<small>${esc(headOf(s).slice(0,40))}</small>`:''}</button>`}).join('')}`).join('')+(V.mode==='weave'&&f.length?`<div class="lh" style="margin-top:26px">조각에서 가져오기</div>${f.map(s=>`<button class="l" data-a="bring" data-id="${s.id}"><span>＋ ${esc(headOf(s).slice(0,60)||'빈 조각')}</span></button>`).join('')}`:'')}
 const titleBox=r=>ta('class="ttl" data-r="title" aria-label="이야기 제목"',r.title,'제목');
 
 /* 엮기 */
 function joinHTML(s,prev){const l=linkOf(s,prev),q=[['cause','원인'],['result','달라진 것'],['feel','감정']].filter(([k])=>(l[k]||'').trim());
  return isGap(l)?`<button class="join gap" data-a="join" data-id="${s.id}" data-p="${prev}">${q.length?'':'빈 곳 · 두 장면은 어떻게 이어지나요'}${q.map(([k,n])=>`<p>${n}　${esc(l[k])}</p>`).join('')}</button>`:`<button class="join" data-a="join" data-id="${s.id}" data-p="${prev}"><b>${LK[l.k]?.[0]||''}</b>${q.map(([k,n])=>`<p>${n}　${esc(l[k])}</p>`).join('')}</button>`}
-const cardHTML=(s)=>`<div class="card ${V.sc===s.id&&wide()?'cur':''}" data-s="${s.id}"><button class="cb" data-a="card" data-id="${s.id}"><span class="x">${esc(headOf(s)||'무슨 일이 일어나는 장면인가요')}</span><span class="t">${[pn(s.people),s.place,s.body.trim()?`${num(cnt(s.body))}자`:'아직 쓰지 않은 장면'].filter(Boolean).map(esc).join(' · ')}</span></button><button class="grip" data-grip aria-label="끌어서 순서 바꾸기">${I.grip}</button></div>`;
+const cardHTML=(s)=>`<div class="card ${V.sc===s.id&&wide()?'cur':''}" data-s="${s.id}"><button class="cb" data-a="card" data-id="${s.id}">${s.jot.trim()||!s.body.trim()?`<span class="x">${esc(headOf(s)||'무슨 일이 일어나는 장면인가요')}</span>`:`<span class="t lead">요약 없음 · 본문 첫머리</span><span class="x dim">${esc(headOf(s))}</span>`}<span class="t">${[pn(s.people),s.place,s.body.trim()?`${num(cnt(s.body))}자`:'아직 쓰지 않은 장면'].filter(Boolean).map(esc).join(' · ')}</span></button><button class="grip" data-grip aria-label="끌어서 순서 바꾸기">${I.grip}</button></div>`;
 function vWeave(){
  const r=T(),many=r.chapters.length>1,g=gaps(r),st=stage(),y=$('.scroll',st)?.scrollTop;
  st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" style="position:relative">${titleBox(r)}<p class="t" style="margin-bottom:22px">장면 ${flat(r).length}${g?` · 빈 곳 ${g}`:flat(r).length>1?' · 모두 이어졌어요':''} · ${num(len(r))}자</p>
- ${plansOf(r).length?`<button class="plot" data-a="plan"><span class="t">줄거리</span><span class="x">${esc(plansOf(r)[0].x)}</span></button>`:`<button class="a" data-a="newPlan" style="margin:-14px 0 14px">${I.plus}줄거리</button>`}
+ ${plansOf(r).length?`<button class="plot" data-a="plan"><span class="t">${esc(plansOf(r)[0].t||'줄거리')}</span><span class="x">${esc(plansOf(r)[0].x)}</span></button>`:`<button class="a" data-a="newPlan" style="margin:-14px 0 14px">${I.plus}줄거리</button>`}
  ${r.chapters.map((c,i)=>`${many?`<div class="chh" data-c="${c.id}"><span>${i+1}화</span><input data-ct="${c.id}" value="${esc(c.title)}" placeholder="화 제목" aria-label="${i+1}화 제목"><button class="ic" data-a="chMenu" data-id="${c.id}" aria-label="${i+1}화 더 보기">${I.more}</button></div>`:''}${c.scenes.map((id,j)=>(j?joinHTML(db.scenes[id],c.scenes[j-1]):'')+cardHTML(db.scenes[id])).join('')}${many&&!c.scenes.length?'<p class="t">이 화에는 아직 장면이 없어요.</p>':''}`).join('')}
  <div class="adds"><button class="a" data-a="addScene">${I.plus}장면</button>${frags().length&&!wide()?`<button class="a" data-a="fromFrag">조각에서 가져오기</button>`:''}<button class="a" data-a="addCh">다음 화</button></div></div></div>`;
  if(y)$('.scroll',st).scrollTop=y;$$('textarea',st).forEach(grow);
@@ -821,7 +824,7 @@ function cardSheet(id){const s=db.scenes[id];V.sc=id;$('#sheet').dataset.sc=id;
  sheet(`<h2>장면</h2><div data-scf="${id}">${sceneForm(s)}</div>${cardOps(id)}`,()=>{if(V.mode==='weave'&&V.story)vWeave();left();if($('#side'))sideIn()})}
 const cardOps=id=>`<div style="margin-top:16px"><button class="btn" data-a="writeSc" data-id="${id}">이 장면 쓰기</button></div><div class="adds" style="margin-top:10px;gap:4px 20px"><button class="a" data-a="scUp" data-id="${id}">위로</button><button class="a" data-a="scDown" data-id="${id}">아래로</button>${T().chapters.some(c=>c.scenes.indexOf(id)>0)?`<button class="a" data-a="splitCh" data-id="${id}">여기부터 다음 화로</button>`:''}<button class="a" data-a="toFrag" data-id="${id}">조각으로 빼기</button><button class="a" data-a="delSc" data-id="${id}" style="color:var(--warn)">삭제</button></div>`;
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.s&&t.closest('[data-scf]')){const s=db.scenes[t.closest('[data-scf]').dataset.scf];if(!s)return;s[t.dataset.s]=t.value;s.updated=now();touchR(R(s.st));grow(t);Store.touch();const x=$(`.card[data-s="${s.id}"] .x`);if(x&&t.dataset.s==='jot')x.textContent=headOf(s)||'무슨 일이 일어나는 장면인가요'}
+ if(t.dataset.s&&t.closest('[data-scf]')){const s=db.scenes[t.closest('[data-scf]').dataset.scf];if(!s)return;s[t.dataset.s]=t.value;s.updated=now();touchR(R(s.st));grow(t);Store.touch();const x=$(`.card[data-s="${s.id}"] .x`);if(x&&t.dataset.s==='jot'){const y=x.closest('.card'),d=document.createElement('div');d.innerHTML=cardHTML(s);$('.cb',y).innerHTML=$('.cb',d).innerHTML;left()}}
  else if(t.dataset.r==='title'){const r=T();r.title=t.value.replace(/\n/g,' ');touchR(r);grow(t);Store.touch()}
  else if(t.dataset.ct){const c=T().chapters.find(c=>c.id===t.dataset.ct);c.title=t.value;touchR(T());Store.touch()}
  else if(t.id==='noteIn'||t.id==='fragIn'){ls.set(t.id==='noteIn'?ND:FD,t.value);grow(t)}
@@ -893,7 +896,7 @@ function addAfter(id){const r=T(),c=id?chOf(r,id):CH(),s=putScene(mkScene({st:r.
 /* 곁: 쓰면서 보는 것 */
 function side(k){if(wide())V.sidew=k;else V.side=k;let e=$('#side');if(!k){e?.remove();$('[data-a=side]')?.classList.remove('on');return}
  if(!e){e=document.createElement('aside');e.id='side';wide()?$('#story').append(e):$('#sidebox')?.replaceWith(e)}
- const tabs=V.mode==='weave'?[['scene','장면'],['people','인물'],['set','설정'],['memo','메모']]:[['people','인물'],['set','설정'],['memo','메모'],['frag','조각'],['flow','흐름'],['word','어휘']];if(!tabs.some(t=>t[0]===k))k=tabs[0][0];if(wide())V.sidew=k;
+ const tabs=V.mode==='weave'?[['scene','장면'],['people','인물'],['set','설정'],['memo','메모']]:[['flow','장면'],['people','인물'],['set','설정'],['memo','메모'],['frag','조각'],['word','어휘']];if(!tabs.some(t=>t[0]===k))k=tabs[0][0];if(wide())V.sidew=k;
  e.innerHTML=`<div class="sidetop">${tabs.map(([a,n])=>`<button data-a="sideTab" data-k="${a}" data-keep class="${a===k?'on':''}">${n}</button>`).join('')}${wide()?'':`<button class="ic" data-a="sideX" data-keep aria-label="닫기">${I.x}</button>`}</div><div class="sidein"></div>`;$('[data-a=side]')?.classList.add('on');sideIn();if(!wide()&&lastTA)keep(lastTA)}
 function closeSide(){V.side=null;const e=$('#side');if(e){const d=document.createElement('div');d.id='sidebox';e.replaceWith(d)}$('[data-a=side]')?.classList.remove('on')}
 function sideIn(){const el=$('#side .sidein'),r=T();if(!el)return;const k=wide()?V.sidew:V.side,s=db.scenes[V.sc];el.scrollTop=0;
@@ -919,7 +922,7 @@ function setHTML(r,s){const all=setsOf(r),hit=setHits(r,s),cats=CATS.filter(k=>a
  ${cats.length>1?`<div class="chips" style="margin:${hit.length?26:10}px 0 4px">${['',...cats].map(k=>`<button class="chip ${setCat===k?'on':''}" data-a="setCat" data-k="${k}" data-keep aria-pressed="${setCat===k}">${k||'전체'}</button>`).join('')}</div>`:''}
  ${cats.filter(k=>!setCat||k===setCat).map(k=>`<div class="lab" style="margin-top:14px">${k}</div>${all.filter(n=>catOf(n.cat)===k).sort((a,b)=>a.t.localeCompare(b.t,'ko')).map(row).join('')}`).join('')}
  ${all.length?'':'<p class="empty">장소, 단체, 물건, 이 세계의 규칙을 적어 두세요. 본문에 이름이 나오면 맨 위에 보여 드려요.</p>'}`}
-const plansOf=r=>r.notes.filter(n=>n.k==='plan');
+const plansOf=r=>r.notes.filter(n=>n.k==='plan').sort((a,b)=>(b.t.trim()==='줄거리')-(a.t.trim()==='줄거리'));
 const flowOf=(r,s)=>flowK||(s?.jot.trim()?'now':plansOf(r).length?'plan':'prev');
 const flowSeg=k=>`<div class="seg sheetseg">${[['now','이 장면'],['plan','줄거리'],['prev','앞 장면']].map(([a,n])=>`<button data-a="flow" data-k="${a}" data-keep class="${a===k?'on':''}">${n}</button>`).join('')}</div>`;
 const planHTML=r=>`${plansOf(r).map(n=>`<button class="note" data-a="note" data-id="${n.id}"><span class="s" style="font-size:17px">${esc(n.t||'줄거리')}</span>\n${esc(n.x)}</button>`).join('')||'<p class="t" style="margin:8px 0">어디로 가는 이야기인지 한 줄만 적어 두어도 길을 잃지 않아요. 비워 두고 써도 괜찮아요.</p>'}<button class="a" data-a="newPlan">${I.plus}${plansOf(r).length?'덧붙이기':'줄거리 적기'}</button>`;
@@ -938,7 +941,7 @@ function noteSheet(id){const r=T(),n=r.notes.find(x=>x.id===id)||db.notes.find(x
  <div class="chips" style="margin-top:16px">${n.k==='thread'?`<button class="chip ${n.done?'on':''}" data-x="done">거뒀어요</button>`:''}${n.k==='plan'?'':`<button class="chip ${all?'on':''}" data-x="all">모든 이야기에서 보기</button>`}${n.k==='memo'?'<button class="chip" data-x="frag">조각으로 바꾸기</button><button class="chip" data-x="toset">설정으로 바꾸기</button><button class="chip" data-x="toplan">줄거리로 바꾸기</button>':n.k==='set'||n.k==='plan'?'<button class="chip" data-x="tomemo">메모로 바꾸기</button>':''}</div><div class="row btw"><button class="a" data-x="del" style="color:var(--warn)">삭제</button><button class="btn" data-a="shut">완료</button></div>`,()=>{if(n.k==='set'&&![n.t,n.x,n.keys].some(x=>x.trim())||n.k==='plan'&&!n.x.trim()&&['','줄거리'].includes(n.t.trim())){r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);Store.touch()}if(V.story)redoNotes()});
  $$('#sheet [data-cat]').forEach(b=>b.onclick=()=>{n.cat=b.dataset.cat;$$('#sheet [data-cat]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});Store.touch()});
  $$('#sheet [data-n]').forEach(t=>t.oninput=()=>{n[t.dataset.n]=t.value;grow(t);Store.touch()});
- $$('#sheet [data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==='frag')return memoToFrag(n);if(k==='toplan'){n.k='plan';if(all&&db.notes.includes(n)){db.notes=db.notes.filter(x=>x!==n);r.notes.push(n)}Store.touch();shut();toast('줄거리로 옮겼어요. ‘흐름’과 ‘엮기’에서 볼 수 있어요');return}
+ $$('#sheet [data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==='frag')return memoToFrag(n);if(k==='toplan'){n.k='plan';if(all&&db.notes.includes(n)){db.notes=db.notes.filter(x=>x!==n);r.notes.push(n)}Store.touch();shut();toast('줄거리로 옮겼어요. ‘장면’과 ‘엮기’에서 볼 수 있어요');return}
   if(k==='toset'||k==='tomemo'){n.k=k==='toset'?'set':'memo';if(n.k==='set'){n.cat=n.cat||'기타';n.kc=1;if(!n.t.trim()){const [h,...z]=n.x.split('\n');if(h.trim().length<=20){n.t=h.trim();n.x=z.join('\n').trim()}}}Store.touch();redoNotes();noteSheet(n.id);toast(n.k==='set'?'설정으로 바꿨어요. 종류를 골라 주세요':'메모로 바꿨어요');return}if(k==='done'){n.done=!n.done;b.classList.toggle('on',n.done)}else if(k==='all'){const to=db.notes.includes(n);if(to){db.notes=db.notes.filter(x=>x!==n);r.notes.push(n)}else{r.notes=r.notes.filter(x=>x!==n);db.notes.push(n)}b.classList.toggle('on',!to)}else{const e={id:uid(),kind:'note',at:now(),name:(n.t||n.x).slice(0,40),data:{...n},story:db.notes.includes(n)?null:r.id};db.trash.unshift(e);r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);shut();toast('휴지통으로 옮겼어요','되돌리기',()=>{restore(e);redoNotes()})}Store.touch()});
 }
 
