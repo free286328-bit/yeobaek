@@ -793,7 +793,7 @@ function toV3(raw){
  return {db:n,snaps,report:{stories:n.stories.length,chapters:from.length,chars,ideas:Object.values(n.scenes).filter(s=>!s.st).length,people:n.people.length}};
 }
 /* ===== 저장소: IndexedDB + 마지막 문장 기록(localStorage) ===== */
-const WAL='yeobaek3-wal',CAP='yeobaek3-cap',OLDK='yeobaek-v2',OLDK1='yeobaek-v1';
+const WAL='yeobaek3-wal',MW='yeobaek3-last',CAP='yeobaek3-cap',OLDK='yeobaek-v2',OLDK1='yeobaek-v1';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let db=null,snaps=[];
 const Store={
@@ -806,25 +806,32 @@ const Store={
   if(!meta.settings?.simple)await this.put('before-simple',structuredClone(meta));
   const [keys,vals,sn]=await new Promise((ok,no)=>{const t=this.h.transaction(['text','snap']),a=t.objectStore('text').getAllKeys(),b=t.objectStore('text').getAll(),c=t.objectStore('snap').getAll();t.oncomplete=()=>ok([a.result,b.result,c.result]);t.onerror=()=>no(t.error)});
   const m=new Map(keys.map((k,i)=>[k,vals[i]]));
+  /* 닫는 순간 적어 둔 마지막 상태. 저장소에 든 것보다 뒤의 것이고 본문이 모두 있을 때만 쓴다 */
+  try{const w=JSON.parse(ls.get(MW)||'null');if(w&&(w.db.sv||0)>=(meta.sv||0)&&Object.keys(w.db.scenes).every(i=>typeof w.text[i]==='string'||m.has(i))){
+   Object.entries(w.text).forEach(([i,b])=>{m.set(i,b);this.text.add(i)});const had=new Set(sn.map(s=>s.id));w.sd.forEach(i=>this.snapDel.add(i));w.sp.forEach(s=>{had.has(s.id)||sn.push(s);this.snapPut.add(s)});
+   Object.keys(meta.scenes).forEach(i=>w.db.scenes[i]||this.gone.add(i));for(const s of Object.values(w.db.scenes))s.body=m.get(s.id);this.back=true;return {db:repair(w.db),snaps:sn.filter(s=>!w.sd.includes(s.id))}}
+   ls.del(MW)}catch(e){}
   for(const s of Object.values(meta.scenes)){if(!m.has(s.id))throw Error('본문 일부를 읽지 못했습니다');s.body=m.get(s.id)}
   return {db:repair(meta),snaps:sn};
  },
+ /* 창이 닫히면 저장소 쓰기가 끊길 수 있어, 아직 저장되지 않은 것을 곧바로 적어 둔다 */
+ last(){if(!this.meta&&!this.busy)return;const f=this.fly||{text:[],sp:[],sd:[]},text={};for(const i of [...f.text,...this.text])if(db.scenes[i])text[i]=db.scenes[i].body;ls.set(MW,JSON.stringify({db:this.strip(db),text,sp:[...new Set([...f.sp,...this.snapPut])],sd:[...f.sd,...this.snapDel]}))},
  strip(d){const scenes={};for(const [k,{body,...s}] of Object.entries(d.scenes))scenes[k]=s;return {...d,scenes}},
  /* 통째로 새로 쓰기(이전·복원). 한 트랜잭션이라 중간 상태가 남지 않는다 */
- replace(d,sn,extra={}){return new Promise((ok,no)=>{const t=this.h.transaction(['kv','text','snap'],'readwrite'),x=t.objectStore('text'),p=t.objectStore('snap'),k=t.objectStore('kv');x.clear();p.clear();for(const s of Object.values(d.scenes))x.put(s.body,s.id);for(const s of sn)p.put(s,s.id);k.put(this.strip(d),'db');for(const [a,b] of Object.entries(extra))k.put(b,a);t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||Error('저장 공간이 부족합니다'))})},
+ replace(d,sn,extra={}){return new Promise((ok,no)=>{const t=this.h.transaction(['kv','text','snap'],'readwrite'),x=t.objectStore('text'),p=t.objectStore('snap'),k=t.objectStore('kv');x.clear();p.clear();for(const s of Object.values(d.scenes))x.put(s.body,s.id);for(const s of sn)p.put(s,s.id);k.put(this.strip(d),'db');for(const [a,b] of Object.entries(extra))k.put(b,a);t.oncomplete=()=>{ls.del(MW);ok()};t.onerror=t.onabort=()=>no(t.error||Error('저장 공간이 부족합니다'))})},
  touch(id){if(this.closed)return;this.meta=true;if(id)this.text.add(id);this.seq++;this.onstate('…');clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),350)},
  async flush(){
   clearTimeout(this.timer);
   if(this.busy){await this.busy;if(!this.meta)return !this.failed}
   if(!this.meta||this.closed||!db)return !this.failed;
   const text=[...this.text],gone=[...this.gone],sp=[...this.snapPut],sd=[...this.snapDel],seq=this.seq;
-  this.text.clear();this.gone.clear();this.snapPut.clear();this.snapDel.clear();this.meta=false;
+  this.text.clear();this.gone.clear();this.snapPut.clear();this.snapDel.clear();this.meta=false;this.fly={text,sp,sd};db.sv=(db.sv||0)+1;
   this.busy=new Promise((ok,no)=>{try{const t=this.h.transaction(['kv','text','snap'],'readwrite'),x=t.objectStore('text'),p=t.objectStore('snap');
    gone.forEach(id=>db.scenes[id]||x.delete(id));text.forEach(id=>db.scenes[id]&&x.put(db.scenes[id].body,id));
    sd.forEach(id=>p.delete(id));sp.forEach(s=>p.put(s,s.id));t.objectStore('kv').put(this.strip(db),'db');
    t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>no(t.error||Error('저장 공간이 부족합니다'))}catch(e){no(e)}})
-  .then(()=>{this.failed='';if(this.seq===seq){ls.del(WAL);this.onstate('저장됨')}return true},e=>{this.meta=true;text.forEach(i=>this.text.add(i));gone.forEach(i=>this.gone.add(i));sp.forEach(i=>this.snapPut.add(i));sd.forEach(i=>this.snapDel.add(i));this.failed=e?.message||'저장하지 못했습니다';this.onstate('저장 안 됨');return false});
-  const r=await this.busy;this.busy=null;
+  .then(()=>{this.failed='';if(this.seq===seq){ls.del(WAL);ls.del(MW);this.onstate('저장됨')}return true},e=>{this.meta=true;text.forEach(i=>this.text.add(i));gone.forEach(i=>this.gone.add(i));sp.forEach(i=>this.snapPut.add(i));sd.forEach(i=>this.snapDel.add(i));this.failed=e?.message||'저장하지 못했습니다';this.onstate('저장 안 됨');return false});
+  const r=await this.busy;this.busy=null;this.fly=null;
   if(r&&this.meta)this.timer=setTimeout(()=>this.flush(),200);
   return r;
  }
@@ -1605,6 +1612,7 @@ async function start(){
   catch(e){try{await Store.put('db',undefined)}catch(_){}block('글을 옮기지 못했습니다',`원본은 그대로 있습니다. 이전 판에서 계속 쓸 수 있습니다. (${e.message})`,[['이전 판 열기',()=>location.href='old/'],['원본 글 받기',()=>saveOut('여백 원본.json',raw)]]);return}}
  else{db=blank();snaps=[];await Store.replace(db,snaps)}
  /* 마지막 저장 뒤에 갑자기 닫혔다면 남은 문장을 되살린다 */
+ if(Store.back)Store.touch();
  try{const w=JSON.parse(ls.get(WAL)||'null');if(w&&typeof w.body==='string'){const s=db.scenes[w.id];if(s&&s.body!==w.body){s.body=w.body;Store.touch(s.id)}else if(!s&&w.body.trim())putScene(mkScene({body:w.body}));else ls.del(WAL)}}catch(e){}
  V.before=!!await Store.get('before');
  /* 새 구조로 옮긴 뒤, 옮기기 전의 모든 글이 남아 있는지 한 줄씩 맞춰 보고 나서야 저장한다 */
@@ -1617,7 +1625,7 @@ async function start(){
  if(db.stories.length&&!moved&&!db.settings.v4Seen)sheet(`<h2>여백을 새로 엮었습니다</h2><p class="t" style="font-size:14.5px;line-height:1.95">구상에서 장면을 고르면 바로 쓰기 시작합니다. 쓰다가 멈추면 ‘막혔을 때’를, 다 쓴 뒤에는 ‘고치기’를 누르세요.<br><br>쓰시던 글은 모두 옮겼고, 원본도 이 기기에 남겨 두었습니다.</p><div class="row end"><button class="btn" data-a="shut">시작하기</button></div>`);if(!db.settings.v4Seen){db.settings.v4Seen=1;Store.touch();Store.flush()}
  if(moved)sheet(`<h2>글을 모두 옮겼습니다</h2><p class="t">이야기 ${moved.stories}편, 본문 ${num(moved.chars)}자, 조각 ${moved.ideas}개, 인물 ${moved.people}명을 옮기고 원본과 하나씩 맞춰 봤습니다.<br><br>옮기기 전 원본도 이 기기에 그대로 남겨 뒀습니다.</p><div class="row end"><button class="btn" data-a="shut">시작하기</button></div>`);
 }
-const bye=()=>{if(!db||Store.closed)return;const t=document.activeElement;if(t?.dataset?.b&&Store.meta)ls.set(WAL,JSON.stringify({id:t.dataset.b,body:t.value,at:now()}));Store.flush()};
+const bye=()=>{if(!db||Store.closed)return;const t=document.activeElement;if(t?.dataset?.b&&Store.meta)ls.set(WAL,JSON.stringify({id:t.dataset.b,body:t.value,at:now()}));Store.last();Store.flush()};
 addEventListener('pagehide',bye);document.addEventListener('visibilitychange',()=>document.hidden?bye():(applyMode(),fit()));
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 start();
