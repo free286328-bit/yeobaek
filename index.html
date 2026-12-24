@@ -471,6 +471,8 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .ordr.drag{background:var(--paper);box-shadow:0 0 0 1px var(--acc);z-index:3;position:relative}
 .oline{position:absolute;left:0;right:0;height:1px;background:var(--acc);z-index:4;pointer-events:none}
 .page .ordr .grip{margin-top:12px}.page .ordr .pick{margin-right:0}
+/* PC에서는 Enter로 남기므로 버튼을 두지 않는다. 휴대폰은 Enter가 줄바꿈이라 버튼이 있어야 한다 */
+@media not all and (pointer:coarse){.tk{display:none}.add+.tk+*{margin-top:10px}}
 
 /* 홈 화면 앱의 상태 표시줄 글자는 늘 흰색이라, 밝은 화면에서는 그 자리에 짙은 띠를 깐다 */
 .home[data-mode=light] body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--st);background:#1b211f;z-index:50}
@@ -1152,8 +1154,9 @@ function decouple(){
 function quickAdd(cid,txt){const r=T(),c=r.chapters.find(k=>k.id===cid),L=txt.split('\n').map(x=>x.replace(/^\s*(?:[-•·*]|\d+[.)])\s+/,'').trim()).filter(Boolean);if(!c||!L.length)return;
  L.forEach(j=>{const s=putScene(mkScene({st:r.id,jot:j}));c.scenes.push(s.id)});touchR(r);Store.touch();V.mode==='weave'?vWeave():sideIn();const f=$(`[data-qa="${cid}"]`),i=$('input',f),s=f.closest('.scroll,.sidein');i.focus({preventScroll:true});const b=f.getBoundingClientRect(),q=s.getBoundingClientRect();if(b.bottom>q.bottom-24)s.scrollTop+=b.bottom-q.bottom+24}
 /* 짧게 적는 칸(메모·조각): PC에서는 Enter로 남기고 Ctrl+Enter로 줄을 바꾼다. 휴대폰에는 Ctrl이 없어 Enter가 줄바꿈이다 */
+const touch=()=>matchMedia('(pointer:coarse)').matches;
 const QUICK={noteIn:()=>A.addNote(),fragIn:()=>A.addFrag(),cap:()=>capture()};let nlOK=false;
-document.addEventListener('beforeinput',e=>{const f=QUICK[e.target.id];if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();f()}});
+document.addEventListener('beforeinput',e=>{const f=QUICK[e.target.id];if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&!touch()){e.preventDefault();f()}});
 /* 질문 칸에서는 Enter가 다음 질문. 한글 조합이 끝난 뒤에만 온다 */
 document.addEventListener('beforeinput',e=>{if(e.target.id==='aT'&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing){e.preventDefault();askGo(1)}});
 document.addEventListener('submit',e=>{const l=e.target.closest('[data-ls]');if(l){e.preventDefault();const i=$('input',l);if(!i.value.trim())return;addLesson(i.value,null);pLesson();$('[data-ls] input').focus({preventScroll:true});return}const f=e.target.closest('[data-qa]');if(!f)return;e.preventDefault();quickAdd(f.dataset.qa,$('input',f).value)});
@@ -1313,7 +1316,7 @@ function sideIn(){const el=$('#side .sidein'),r=T();if(!el)return;const k=V.cur,
  $$('textarea',el).forEach(grow)}
 const FD='yeobaek3-fd',ND='yeobaek3-nd';
 function fragHTML(r){const all=frags(),f=all.filter(s=>!s.used),mine=f.filter(s=>s.for===r.id),etc=f.filter(s=>s.for!==r.id),used=all.filter(s=>s.used&&s.for===r.id),row=s=>`<div class="frow"><button class="note" data-a="frag" data-id="${s.id}"><span class="s">${esc(s.jot||s.body||'빈 조각')}</span></button><button class="a" data-a="insFrag" data-id="${s.id}" data-keep>원고에 넣기</button></div>`;
- return `${ta('id="fragIn" class="add" aria-label="새 조각"',ls.get(FD)||'','떠오른 장면이나 대사 한 줄')}<div class="row end" style="margin:0"><button class="a" data-a="addFrag" data-keep>담기</button></div>${olist('frag',mine.map(s=>[s.id,row(s)]))}${etc.length?`${mine.length?'<div class="lab" style="margin-top:16px">다른 조각</div>':''}${olist('frag',etc.map(s=>[s.id,row(s)]))}`:''}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>`<button class="note" data-a="frag" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}`}
+ return `${ta('id="fragIn" class="add" aria-label="새 조각"',ls.get(FD)||'',touch()?'아직 쓸 곳을 모르는 장면이나 대사':'쓸 곳을 모르는 장면을 적고 Enter')}<div class="row end tk" style="margin:0"><button class="a" data-a="addFrag" data-keep>담기</button></div>${olist('frag',mine.map(s=>[s.id,row(s)]))}${etc.length?`${mine.length?'<div class="lab" style="margin-top:16px">다른 조각</div>':''}${olist('frag',etc.map(s=>[s.id,row(s)]))}`:''}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>`<button class="note" data-a="frag" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}`}
 const NK={memo:'메모',thread:'복선',set:'설정'};
 let nk='memo',setCat='',setKey='';
 const setsOf=r=>[...r.notes,...db.notes].filter(n=>n.k==='set');
@@ -1335,7 +1338,7 @@ function plotHTML(r){const c=CH(),jots=listIds(c).map(id=>db.scenes[id]),i=r.cha
  <div class="lab" style="margin-top:26px">줄거리</div>${plotBox(r)}${pv?`<div class="lab" style="margin-top:22px">${i}화의 끝부분</div><p class="s" style="white-space:pre-line;line-height:1.95;font-size:15.5px">${pv.length>400?'…':''}${esc(pv.slice(-400))}</p>`:''}`}
 function newSet(){const n=mkNote('set','','',{cat:setCat||'장소',kc:1});T().notes.push(n);Store.touch();noteSheet(n.id)}
 function notesHTML(r){const row=n=>`<button class="note ${n.done?'done':''}" data-a="note" data-id="${n.id}">${n.t?`<span class="s" style="font-size:16px">${esc(n.t)}</span>\n`:''}${esc(n.x)}</button>`;
- return `<div class="seg sheetseg">${['memo','thread'].map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div>${ta('id="noteIn" enterkeyhint="enter" class="add"',ls.get(ND)||'',{memo:'잊지 않을 것 한 줄',thread:'나중에 거둘 것 한 줄'}[nk])}<div class="row end" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${olist(nk,noteList(nk).map(n=>[n.id,row(n)]))}`}
+ return `<div class="seg sheetseg">${['memo','thread'].map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div>${ta('id="noteIn" enterkeyhint="enter" class="add"',ls.get(ND)||'',({memo:'잊지 않을 것',thread:'나중에 거둘 것'}[nk])+(touch()?' 한 줄':'을 적고 Enter'))}<div class="row end tk" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${olist(nk,noteList(nk).map(n=>[n.id,row(n)]))}`}
 function redoNotes(){const b=$('#notesBox');if(b){b.innerHTML=b.dataset.k==='set'?setHTML(T(),null):notesHTML(T());$$('textarea',b).forEach(grow)}if(V.mode==='weave')vWeave();if($('#side'))sideIn()}
 function notesSheet(k){const set=k==='set';sheet(`<h2>${set?'설정':'메모와 복선'}</h2><div id="notesBox" data-k="${set?'set':'memo'}">${set?setHTML(T(),null):notesHTML(T())}</div>`)}
 function noteSheet(id){const r=T(),n=r.notes.find(x=>x.id===id)||db.notes.find(x=>x.id===id);if(!n)return;const all=db.notes.includes(n);
