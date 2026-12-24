@@ -466,6 +466,11 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .sch,.rd .brk{margin:calc(var(--fs)*var(--lh)*4) 0;min-height:0;height:calc(var(--fs)*var(--lh));line-height:calc(var(--fs)*var(--lh));letter-spacing:.05em;font-size:13px}
 .sc:has(+.sc) textarea.b{min-height:calc(var(--fs)*var(--lh))}
 .rd section p:last-child{margin-bottom:0}
+.olist{position:relative}.ordr{display:flex;align-items:flex-start;border-bottom:1px solid var(--hair)}
+.ordr>:first-child{flex:1;border:0}.ordr .grip{height:46px;width:38px;margin-right:-10px;opacity:.75}
+.ordr.drag{background:var(--paper);box-shadow:0 0 0 1px var(--acc);z-index:3;position:relative}
+.oline{position:absolute;left:0;right:0;height:1px;background:var(--acc);z-index:4;pointer-events:none}
+.page .ordr .grip{margin-top:12px}.page .ordr .pick{margin-right:0}
 
 /* 홈 화면 앱의 상태 표시줄 글자는 늘 흰색이라, 밝은 화면에서는 그 자리에 짙은 띠를 깐다 */
 .home[data-mode=light] body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--st);background:#1b211f;z-index:50}
@@ -827,8 +832,10 @@ function dropSnap(s){snaps=snaps.filter(x=>x!==s);Store.snapPut.delete(s);Store.
 /* ===== 조회 ===== */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const R=id=>db.stories.find(r=>r.id===id),P=id=>db.people.find(p=>p.id===id);
+/* 순서: 손으로 옮긴 것(ord)은 그 자리에, 새로 적은 것은 맨 위에 */
+const byOrd=d=>(a,b)=>(a.ord==null?0:1)-(b.ord==null?0:1)||(a.ord==null?d(a,b):a.ord-b.ord);
 /* for: 어느 이야기를 쓰다가 적은 조각인지. 잠긴 이야기의 조각은 함께 가린다 */
-const frags=()=>Object.values(db.scenes).filter(s=>!s.st&&!(R(s.for)&&isLocked(R(s.for)))).sort((a,b)=>(!!a.used-!!b.used)||b.created-a.created);
+const frags=()=>Object.values(db.scenes).filter(s=>!s.st&&!(R(s.for)&&isLocked(R(s.for)))).sort((a,b)=>(!!a.used-!!b.used)||byOrd((a,b)=>b.created-a.created)(a,b));
 const chOf=(r,sid)=>r.chapters.find(c=>c.scenes.includes(sid));
 const flat=r=>r.chapters.flatMap(c=>c.scenes);
 const len=r=>flat(r).reduce((a,id)=>a+cnt(db.scenes[id].body),0);
@@ -944,7 +951,7 @@ function pFrag(){
  V.sel=new Set([...V.sel].filter(id=>db.scenes[id]&&!db.scenes[id].st));
  page(`${bookTop()}${ta('id="cap" aria-label="떠오른 장면"',cap,'떠오른 장면이나 대사 한 줄')}
  <div class="capbar"><div id="capP">${cap.trim()?pchips(V.capP,'capP'):''}</div><button class="a" data-a="capture" data-keep ${cap.trim()?'':'hidden'} id="capB">담기</button></div>
- ${f.length?f.map(s=>`<div class="it"><button data-a="frag" data-id="${s.id}"><span class="x">${esc(s.jot||s.body||'빈 조각')}</span><span class="t">${[ago(s.created),R(s.for)?`‘${ttl(R(s.for))}’에서`:'',pn(s.people),s.used?'원고에 들어감':'',s.body&&s.jot?`본문 ${num(cnt(s.body))}자`:''].filter(Boolean).map(esc).join(' · ')}</span></button><button class="pick ${V.sel.has(s.id)?'on':''}" data-a="pick" data-id="${s.id}" aria-label="고르기" aria-pressed="${V.sel.has(s.id)}"><i></i></button></div>`).join(''):`<p class="empty">장면이 떠오를 때마다 담아 두세요. 몇 개를 골라 한 이야기로 엮을 수 있습니다.</p>`}`,selbar());
+ ${f.length?olist('frag',f.map(s=>[s.id,`<div class="it"><button data-a="frag" data-id="${s.id}"><span class="x">${esc(s.jot||s.body||'빈 조각')}</span><span class="t">${[ago(s.created),R(s.for)?`‘${ttl(R(s.for))}’에서`:'',pn(s.people),s.used?'원고에 들어감':'',s.body&&s.jot?`본문 ${num(cnt(s.body))}자`:''].filter(Boolean).map(esc).join(' · ')}</span></button><button class="pick ${V.sel.has(s.id)?'on':''}" data-a="pick" data-id="${s.id}" aria-label="고르기" aria-pressed="${V.sel.has(s.id)}"><i></i></button></div>`])):`<p class="empty">장면이 떠오를 때마다 담아 두세요. 몇 개를 골라 한 이야기로 엮을 수 있습니다.</p>`}`,selbar());
 }
 const selbar=()=>V.sel.size?`<div class="selbar"><button class="a" data-a="unpick" style="color:var(--mute)">${V.sel.size}개 고름 · 취소</button><button class="btn" data-a="weave">이야기로 엮기</button></div>`:'';
 function capture(){const t=$('#cap').value.trim();if(!t)return;putScene(mkScene({jot:t,people:V.capP.slice()}));V.capP=[];ls.del(CAP);const el=$('#cap');el.value='';pFrag();if(app.classList.contains('kb'))$('#cap').focus();toast('담았습니다')}
@@ -1157,6 +1164,26 @@ function vWeave(){
  ${past.length?`<div class="lab" style="margin-top:40px"><span>지나온 장면</span></div>${past.map(x=>`<button class="note" data-a="part" data-id="${x.id}"><span class="s">${esc(itm(x,'from')||filled(x)[0]?.x||'')}</span>${itm(x,'change')?`<span class="t">${esc(itm(x,'change'))}</span>`:''}</button>`).join('')}`:''}</div></div>`;
  if(y)$('.scroll',st).scrollTop=y;$$('textarea',st).forEach(grow);
 }
+/* 끌어서 순서 바꾸기: 장면·메모·복선·설정·조각이 함께 쓴다. 묶음 안에서만 자리를 바꾼다 */
+const ogrip=`<button class="grip" data-og aria-label="끌어서 순서 바꾸기. 위아래 화살표 키로도 옮길 수 있습니다">${I.grip}</button>`;
+const olist=(k,rows)=>rows.length?`<div class="olist" data-ord="${k}">${rows.map(([id,h])=>`<div class="ordr" data-oid="${id}">${h}${ogrip}</div>`).join('')}</div>`:'';
+const noteList=k=>[...T().notes,...db.notes].filter(n=>n.k===k).sort((a,b)=>a.done-b.done||byOrd((a,b)=>k==='set'?a.t.localeCompare(b.t,'ko'):0)(a,b));
+function reorder(kind,ids){
+ if(kind==='scene'){const c=CH(),set=new Set(ids),q=ids.slice();c.scenes=c.scenes.map(id=>set.has(id)?q.shift():id);touchR(T())}
+ else{const all=kind==='frag'?frags():noteList(kind),m=new Map(all.map(x=>[x.id,x])),set=new Set(ids),q=ids.slice();all.map(x=>set.has(x.id)?m.get(q.shift()):x).forEach((x,i)=>x.ord=i)}
+ Store.touch();
+}
+function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
+document.addEventListener('pointerdown',e=>{
+ const g=e.target.closest?.('[data-og]');if(!g||e.button)return;e.preventDefault();
+ const row=g.closest('.ordr'),box=row.parentNode,sc=box.closest('.sidein,.in,.scroll'),kind=box.dataset.ord,rows=[...box.children],from=rows.indexOf(row),y0=e.clientY,s0=sc.scrollTop,b0=box.getBoundingClientRect().top,R0=rows.map(x=>{const b=x.getBoundingClientRect();return {top:b.top-b0,bot:b.bottom-b0,mid:(b.top+b.bottom)/2-b0}});
+ let to=from,on=false,cy=y0,raf=0,line=null;try{g.setPointerCapture(e.pointerId)}catch(_){}
+ const upd=()=>{const dy=cy-y0+sc.scrollTop-s0;if(!on&&Math.abs(dy)<5)return;if(!on){on=true;row.classList.add('drag');line=document.createElement('i');line.className='oline';box.append(line)}
+  row.style.transform=`translateY(${dy}px)`;const m=R0[from].mid+dy,o=R0.filter((_,i)=>i!==from);to=o.filter(x=>x.mid<m).length;line.style.top=(to?o[to-1].bot:0)+'px'};
+ const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+50&&cy<y0?-8:cy>b.bottom-50&&cy>y0?8:0;if(on&&d){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+ const mv=v=>{cy=v.clientY;upd()},fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on)return;line.remove();row.classList.remove('drag');row.style.transform='';if(ok&&to!==from){const ids=rows.map(x=>x.dataset.oid);ids.splice(to,0,ids.splice(from,1)[0]);reorder(kind,ids);redrawList(kind)}};
+ const u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x);
+});
 function moveScene(id,chId,i){const r=T();r.chapters.forEach(c=>{const k=c.scenes.indexOf(id);if(k>=0){c.scenes.splice(k,1);if(c.id===chId&&k<i)i--}});r.chapters.find(c=>c.id===chId).scenes.splice(i,0,id);touchR(r);Store.touch()}
 main.addEventListener('pointerdown',e=>{
  const g=e.target.closest('[data-grip]');if(!g||e.button)return;e.preventDefault();
@@ -1166,7 +1193,7 @@ main.addEventListener('pointerdown',e=>{
  try{g.setPointerCapture(e.pointerId)}catch(_){}
  const upd=()=>{const dy=cy-y0+sc.scrollTop-s0;if(!on&&Math.abs(dy)<5)return;if(!on){on=true;wv.classList.add('dragging');card.classList.add('drag');line=document.createElement('div');line.className='dropline';wv.append(line)}
   card.style.transform=`translateY(${dy}px)`;const c=c0+dy;last=null;for(const it of items)if(it.mid<c)last=it;const n=last?last.bot+10:(items[0]?.top||0)-10;line.style.top=n+'px'};
- const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+70?-9:cy>b.bottom-70?9:0;if(on&&d){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+ const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+70&&cy<y0?-9:cy>b.bottom-70&&cy>y0?9:0;if(on&&d){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
  const mv=v=>{cy=v.clientY;upd()};
  const fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on)return;if(ok){let ch,i;if(!last){ch=r.chapters[0].id;i=0}else if(last.ch){ch=last.ch;i=0}else{const c=chOf(r,last.id);ch=c.id;i=c.scenes.indexOf(last.id)+1}moveScene(id,ch,i)}vWeave();left()};
  const u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x);
@@ -1241,6 +1268,7 @@ function mir(t,x){const m=document.createElement('div');m.className='mirror';m.s
 function caretY(t,pos=t.selectionEnd){const v=t.value;if(pos>=v.length&&v.length)return t.offsetHeight;const ps=v.lastIndexOf('\n',pos-1)+1,key=[t.dataset.b,ps,t.clientWidth,db.settings.fs,db.settings.lh,db.settings.font].join();if(cyC.key!==key)cyC={key,h:ps?mir(t,v.slice(0,ps-1)):0};return cyC.h+mir(t,v.slice(ps,pos))}
 let kT=0;function keep(t,now_){cancelAnimationFrame(kT);const f=()=>{if(!t.isConnected||document.activeElement!==t)return;const s=t.closest('.scroll');if(!s)return;const lh=parseFloat(getComputedStyle(t).lineHeight),b=s.getBoundingClientRect(),y=t.getBoundingClientRect().top+caretY(t),lo=b.bottom-lh*1.6,hi=b.top+lh*1.4;if(y>lo)s.scrollTop+=y-lo;else if(y<hi)s.scrollTop-=hi-y};now_?f():kT=requestAnimationFrame(f)}
 document.addEventListener('keydown',e=>{const t=e.target;
+ if(t.dataset?.og!=null&&/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();const row=t.closest('.ordr'),box=row.parentNode,ids=[...box.children].map(x=>x.dataset.oid),i=ids.indexOf(row.dataset.oid),j=i+(e.key==='ArrowUp'?-1:1);if(ids[j]){[ids[i],ids[j]]=[ids[j],ids[i]];const k=box.dataset.ord,id=row.dataset.oid;reorder(k,ids);redrawList(k);$(`[data-ord="${k}"] [data-oid="${id}"] [data-og]`)?.focus({preventScroll:true})}return}
  /* Ctrl+8 별 세 개. 커서 자리에서 장면을 바꾼다 */
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='Digit8'||e.code==='Numpad8'||e.key==='8')&&t.dataset?.b){e.preventDefault();if(e.repeat)return;if(e.isComposing){t.blur();setTimeout(()=>cut(t.dataset.b,t.selectionStart,false),0)}else cut(t.dataset.b,t.selectionStart,false);return}
  /* Ctrl+' 큰따옴표, Ctrl+. 말줄임표. 한글을 조합하는 중이면 글자를 먼저 맺고 넣는다 */
@@ -1280,7 +1308,7 @@ function sideIn(){const el=$('#side .sidein'),r=T();if(!el)return;const k=V.cur,
  $$('textarea',el).forEach(grow)}
 const FD='yeobaek3-fd',ND='yeobaek3-nd';
 function fragHTML(r){const all=frags(),f=all.filter(s=>!s.used),mine=f.filter(s=>s.for===r.id),etc=f.filter(s=>s.for!==r.id),used=all.filter(s=>s.used&&s.for===r.id),row=s=>`<div class="frow"><button class="note" data-a="frag" data-id="${s.id}"><span class="s">${esc(s.jot||s.body||'빈 조각')}</span></button><button class="a" data-a="insFrag" data-id="${s.id}" data-keep>원고에 넣기</button></div>`;
- return `${ta('id="fragIn" class="add" aria-label="새 조각"',ls.get(FD)||'','떠오른 장면이나 대사 한 줄')}<div class="row end" style="margin:0"><button class="a" data-a="addFrag" data-keep>담기</button></div>${mine.map(row).join('')}${etc.length?`${mine.length?'<div class="lab" style="margin-top:16px">다른 조각</div>':''}${etc.map(row).join('')}`:''}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>`<button class="note" data-a="frag" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}`}
+ return `${ta('id="fragIn" class="add" aria-label="새 조각"',ls.get(FD)||'','떠오른 장면이나 대사 한 줄')}<div class="row end" style="margin:0"><button class="a" data-a="addFrag" data-keep>담기</button></div>${olist('frag',mine.map(s=>[s.id,row(s)]))}${etc.length?`${mine.length?'<div class="lab" style="margin-top:16px">다른 조각</div>':''}${olist('frag',etc.map(s=>[s.id,row(s)]))}`:''}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>`<button class="note" data-a="frag" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}`}
 const NK={memo:'메모',thread:'복선',set:'설정'};
 let nk='memo',setCat='',setKey='';
 const setsOf=r=>[...r.notes,...db.notes].filter(n=>n.k==='set');
@@ -1288,7 +1316,7 @@ const setHits=(r,s)=>s?setsOf(r).filter(n=>[n.t,...n.keys.split(',')].map(x=>x.t
 const hitKey=(r,s)=>setHits(r,s).map(n=>n.id).join();
 function setHTML(r,s){const all=setsOf(r),cats=CATS.filter(k=>all.some(n=>catOf(n.cat)===k));if(!cats.includes(setCat))setCat='';
  return `<button class="a" data-a="newSet">${I.plus}새 설정</button>${cats.length>1?`<div class="chips" style="margin:10px 0 4px">${['',...cats].map(k=>`<button class="chip ${setCat===k?'on':''}" data-a="setCat" data-k="${k}" data-keep aria-pressed="${setCat===k}">${k||'전체'}</button>`).join('')}</div>`:''}
- ${cats.filter(k=>!setCat||k===setCat).map(k=>`<div class="lab" style="margin-top:14px">${k}</div>${all.filter(n=>catOf(n.cat)===k).sort((a,b)=>a.t.localeCompare(b.t,'ko')).map(setRow).join('')}`).join('')}
+ ${cats.filter(k=>!setCat||k===setCat).map(k=>`<div class="lab" style="margin-top:14px">${k}</div>${olist('set',noteList('set').filter(n=>catOf(n.cat)===k).map(n=>[n.id,setRow(n)]))}`).join('')}
  ${all.length?'':'<p class="empty">장소, 단체, 물건, 이 세계의 규칙을 적어 두세요. 원고에 이름이 나오면 맨 위에 보여 줍니다.</p>'}`}
 const setRow=n=>`<button class="note" data-a="note" data-id="${n.id}"><span class="s" style="font-size:17px">${esc(n.t||'이름 없음')}</span>${n.x.trim()?`\n${esc(n.x)}`:''}</button>`;
 const plotBox=(r,ph='누가 나오고, 무슨 일이 생기고, 어디로 가는지')=>ta('data-r="plot" class="s plotin" aria-label="줄거리"',r.plot,ph);
@@ -1296,11 +1324,11 @@ const plotBox=(r,ph='누가 나오고, 무슨 일이 생기고, 어디로 가는
 function plotHTML(r){const c=CH(),jots=listIds(c).map(id=>db.scenes[id]),i=r.chapters.indexOf(c),pv=i>0?chText(r.chapters[i-1]).trimEnd():'',p=live(r,c,'part'),s=live(r,c,'stuck');
  return `${s&&filled(s).length?`<div class="lab" style="margin:0"><span>막혔을 때 적은 답</span><button class="a" data-a="foldStuck" data-keep>접기</button></div>${partHTML(s)}<p class="les"><small>다음에 혼자 풀 때</small>${esc(STUCK[s.t].tip)}</p>`:''}
  ${p&&filled(p).length?`<div class="lab" style="margin:${s&&filled(s).length?26:0}px 0 0"><span>지금 쓰는 장면</span></div>${partHTML(p)}<button class="a" data-a="nextPart">다음 장면 고르기</button>`:`<button class="a" data-a="askPart">쓸 장면 고르기</button>`}
- ${lessonHTML()}<div class="lab" style="margin-top:22px">적어 둔 장면</div>${jots.map(s=>`<button class="pr ckr" data-a="planDone" data-id="${s.id}" data-keep aria-pressed="${s.done}" aria-label="${esc(headOf(s))}, 원고에 쓴 장면 표시"><span class="ck ${s.done?'on':''}"></span><span class="${s.done?'dn':''}">${esc(headOf(s))}</span></button>`).join('')}${qadd(c)}
+ ${lessonHTML()}<div class="lab" style="margin-top:22px">적어 둔 장면</div>${olist('scene',jots.map(s=>[s.id,`<button class="pr ckr" data-a="planDone" data-id="${s.id}" data-keep aria-pressed="${s.done}" aria-label="${esc(headOf(s))}, 원고에 쓴 장면 표시"><span class="ck ${s.done?'on':''}"></span><span class="${s.done?'dn':''}">${esc(headOf(s))}</span></button>`]))}${qadd(c)}
  <div class="lab" style="margin-top:26px">줄거리</div>${plotBox(r)}${pv?`<div class="lab" style="margin-top:22px">${i}화의 끝부분</div><p class="s" style="white-space:pre-line;line-height:1.95;font-size:15.5px">${pv.length>400?'…':''}${esc(pv.slice(-400))}</p>`:''}`}
 function newSet(){const n=mkNote('set','','',{cat:setCat||'장소',kc:1});T().notes.push(n);Store.touch();noteSheet(n.id)}
-function notesHTML(r,s){const hit=setHits(r,s),all=[...r.notes,...db.notes],row=n=>`<button class="note ${n.done?'done':''}" data-a="note" data-id="${n.id}">${n.t?`<span class="s" style="font-size:16px">${esc(n.t)}</span>\n`:''}${esc(n.x)}</button>`;
- return `<div class="seg sheetseg">${Object.keys(NK).map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div>${hit.length?`<div class="lab" style="margin-top:8px">이 대목에 나온 설정</div>${hit.map(setRow).join('')}`:''}${nk==='set'?setHTML(r,s):`${ta('id="noteIn" class="add"',ls.get(ND)||'',{memo:'잊지 않을 것 한 줄',thread:'나중에 거둘 것 한 줄'}[nk])}<div class="row end" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${all.filter(n=>n.k===nk).sort((a,b)=>a.done-b.done).map(row).join('')}`}`}
+function notesHTML(r,s){const hit=setHits(r,s),row=n=>`<button class="note ${n.done?'done':''}" data-a="note" data-id="${n.id}">${n.t?`<span class="s" style="font-size:16px">${esc(n.t)}</span>\n`:''}${esc(n.x)}</button>`;
+ return `<div class="seg sheetseg">${Object.keys(NK).map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div>${hit.length?`<div class="lab" style="margin-top:8px">이 대목에 나온 설정</div>${hit.map(setRow).join('')}`:''}${nk==='set'?setHTML(r,s):`${ta('id="noteIn" class="add"',ls.get(ND)||'',{memo:'잊지 않을 것 한 줄',thread:'나중에 거둘 것 한 줄'}[nk])}<div class="row end" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${olist(nk,noteList(nk).map(n=>[n.id,row(n)]))}`}`}
 function redoNotes(){const b=$('#notesBox');if(b)b.innerHTML=notesHTML(T(),db.scenes[V.sc]);if(V.mode==='weave')vWeave();if($('#side'))sideIn()}
 function notesSheet(){sheet(`<h2>메모와 설정</h2><div id="notesBox">${notesHTML(T(),null)}</div>`)}
 function noteSheet(id){const r=T(),n=r.notes.find(x=>x.id===id)||db.notes.find(x=>x.id===id);if(!n)return;const all=db.notes.includes(n);
