@@ -554,6 +554,21 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 
 @media(max-width:400px){.bar:has([aria-label="작은따옴표"]){gap:1px;padding-inline:5px}.bar button[data-v]{min-width:30px;padding-inline:3px}.bar button.nr{min-width:23px}.bar .st{padding-inline:1px}}
 
+
+.rd .rv details{margin:10px 0;font-size:15px;line-height:1.75}
+.rv summary{color:var(--acc);cursor:pointer;padding:7px 0;font-size:14px}
+.rv .stg{gap:clamp(10px,3vw,22px);flex-wrap:wrap}
+.rv .stg button{font-size:14px}
+.fbrow{display:flex;border-bottom:1px solid var(--hair);align-items:center}
+.fbrow button:first-child{flex:1;min-width:0;padding:10px 0;font-size:16px;line-height:1.65;text-align:left}
+.fbrow span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.fbrow small,.activeFeedback small{display:block;font-size:13px;color:var(--mute)}
+.activeFeedback{border-bottom:1px solid var(--hair);margin-bottom:16px;padding-bottom:16px}
+.activeFeedback p,#strip.expanded span{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24vh;overflow:auto}
+.activeFeedback p{font-size:16px;line-height:1.8;margin-top:6px}
+#strip.expanded span{display:block;max-height:18dvh}
+@media(max-width:360px){.rv .btw button{font-size:14px;padding-inline:5px}.rd .rv .stg{gap:8px}.rv .stg button{font-size:13px}}
+
 /* 홈 화면 앱의 상태 표시줄 글자는 늘 흰색이라, 밝은 화면에서는 그 자리에 짙은 띠를 깐다 */
 .home[data-mode=light] body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--st);background:#1b211f;z-index:50}
 </style>
@@ -1243,7 +1258,7 @@ function gapList(finish){
 /* 예전 ‘막혔을 때’에 적은 답 */
 const partHTML=p=>`<div class="part">${filled(p).map(x=>`<label><small>${esc(x.l)}</small>${ta(`data-pi="${p.id}:${x.k}"`,x.x)}</label>`).join('')}</div>`;
 function partSheet(id){const r=T(),p=r.parts.find(x=>x.id===id);if(!p)return;sheet(`<h2>${p.kind==='part'?'장면':STUCK[p.t].t}</h2>${partHTML(p)}<div class="row btw"><button class="a" data-x="del" style="color:var(--warn)">삭제</button><button class="btn" data-a="shut">완료</button></div>`,()=>V.mode==='weave'&&vWeave());$('#sheet [data-x=del]').onclick=()=>{const i=r.parts.indexOf(p);r.parts.splice(i,1);Store.touch();shut();toast('지웠습니다','되돌리기',()=>{r.parts.splice(i,0,p);Store.touch();render()})}}
-function strip(){const e=$('#strip');if(!e)return;const f=V.fix&&fixOf(V.fix);if(f){e.innerHTML=`<button class="m" data-a="fixMore" data-keep><small>고칠 것</small><span>${esc(f.note||f.quote||'다시 보기')}</span></button><button class="a" data-a="fixDone">고친 글 보기</button>`;e.hidden=false;return}
+function strip(){const e=$('#strip');if(!e)return;const f=V.fix&&fixOf(V.fix);e.classList.toggle("expanded",!!V.expandFix&&!!f);if(f){e.innerHTML=`<button class="m" data-a="toggleFeedback" data-keep><small>${V.expandFix?'접기':'피드백'}</small><span>${esc(f.note||f.quote||'다시 보기')}</span></button><button class="a" data-a="fixDone">반영 확인</button>`;e.hidden=false;return}
  const s=live(T(),CH(),'stuck'),b=filled(s);if(wide()||V.side||!b.length){e.hidden=true;return}e.hidden=false;
 
  V.bi%=b.length+1;const x=b[V.bi];e.innerHTML=(x?`<button class="m" data-a="beat" data-keep><small>${esc(x.l)}</small><span>${esc(x.x.replace(/\n/g,' / '))}</span></button>`:`<button class="m" data-a="foldStuck" data-keep><span class="ac">풀렸다면, 이 답 접기</span></button>`)+`<button class="ic" data-a="beat" data-keep aria-label="다음 답">${I.nx}</button>`}
@@ -1419,7 +1434,7 @@ function takeSnap(c,label,auto){const r=T(),sc=c.scenes.map(id=>({id,body:db.sce
 let walT=0,hitT=0;
 document.addEventListener('beforeinput',e=>{if(e.target.dataset?.b)autoKeep(CH())},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset?.b)return;const s=db.scenes[t.dataset.b];if(!s||Store.closed)return;
- const active=curOf(CH());if(active&&t.value!==s.body&&t.value.trim())wroteFor.add(active);cyC={};s.body=t.value;s.updated=now();touchR(T());Store.touch(s.id);
+ const active=curOf(CH());if(active&&t.value!==s.body&&t.value.trim())wroteFor.add(active);cyC={};moveMarks(s,t.value);s.body=t.value;s.updated=now();touchR(T());Store.touch(s.id);
  const w=()=>{if(!Store.closed&&db.scenes[s.id]===s&&(Store.meta||Store.busy))ls.set(WAL,JSON.stringify({id:s.id,body:s.body,at:now()}))};clearTimeout(walT);if(s.body.length<40000)w();else walT=setTimeout(w,120);
  clearTimeout(hitT);hitT=setTimeout(()=>{const r=T();if($('#side')&&V.cur==='set'&&r&&document.activeElement===t&&hitKey(r,db.scenes[V.sc])!==setKey)sideIn()},900);
  if(t.value)$('#inv')?.remove();grow(t);if(/^delete|^history/.test(e.inputType||''))shrink(t);sum(s.id);keep(t);
@@ -1474,7 +1489,7 @@ document.addEventListener('compositionend',lateQuote);document.addEventListener(
 /* 이미 적은 곧은 따옴표를 한 번에 맞춘다. 글자 수가 같아 고칠 곳 표시는 그대로 맞는다 */
 const straight=r=>flat(r).reduce((n,id)=>n+(db.scenes[id].body.match(/["'＇]/g)||[]).length,0);
 function curlStory(){const r=T(),ids=flat(r).filter(id=>/["'＇]/.test(db.scenes[id].body)),n=straight(r);ask('따옴표 모양을 맞출까요',`이 이야기 본문의 곧은 따옴표 ${n}개를 둥근 따옴표로 바꿉니다. 바꾸기 전 원고는 보관해 둡니다.`,'맞추기',()=>{
- r.chapters.filter(c=>c.scenes.some(i=>ids.includes(i))).forEach(c=>takeSnap(c,'따옴표 맞추기 전'));ids.forEach(id=>{const s=db.scenes[id],was=s.body;s.body=curl(was);s.marks.forEach(m=>{const i=m.quote?was.indexOf(m.quote):-1;if(i>=0)m.quote=s.body.substr(i,m.quote.length);if(m.base)m.base=curl(m.base)});Store.touch(id)});touchR(r);Store.flush();render();toast(`따옴표 ${n}개를 맞췄습니다`)},'')}
+ r.chapters.filter(c=>c.scenes.some(i=>ids.includes(i))).forEach(c=>takeSnap(c,'따옴표 맞추기 전'));ids.forEach(id=>{const s=db.scenes[id],was=s.body;s.body=curl(was);s.marks.forEach(m=>{const i=markPos(m,was);if(i>=0)m.quote=s.body.substr(i,m.quote.length);if(m.base)m.base=curl(m.base)});Store.touch(id)});touchR(r);Store.flush();render();toast(`따옴표 ${n}개를 맞췄습니다`)},'')}
 function put(txt,to){const t=to||(lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`));if(!t)return;t.focus({preventScroll:true});let v=txt;const sel=t.value.slice(t.selectionStart,t.selectionEnd),pair=txt==='“”'||txt==='‘’'||txt==='[]';if(pair)v=txt[0]+sel+txt[1];if(!document.execCommand('insertText',false,v)){t.setRangeText(v,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new InputEvent('input',{bubbles:true}))}if(pair&&!sel)t.setSelectionRange(t.selectionStart-1,t.selectionStart-1);if(txt==='[]'&&!sel)toast('느낌만 적고 ‘고치기’에서 다시 찾아보세요.')}
 function jump(id,a,b){const r=T(),c=chOf(r,id);if(!c)return;V.sc=id;nav({mode:'write',ch:c.id,sc:id});focusScene(id,a,b)}
 function scMenu(id){const r=T(),c=chOf(r,id),i=c.scenes.indexOf(id),s=db.scenes[id];
@@ -1496,6 +1511,8 @@ function sideIn(){const el=$('#side .sidein'),r=T();if(!el)return;const k=V.cur,
  else if(k==='set'){el.innerHTML=setHTML(r,s);setKey=hitKey(r,s)}
  else if(k==='memo')el.innerHTML=notesHTML(r)
  else el.innerHTML=`<div class="seg sheetseg">${BK.slice(0,2).map(([a,n])=>`<button data-a="sbk" data-k="${a}" data-keep class="${sbk===a?'on':''}">${n}</button>`).join('')}</div>`+(sbk==='frag'?fragHTML(r):db.words.length?`<p class="t">누르면 커서 자리에 들어갑니다.</p>${db.words.map(w=>`<button class="note" data-a="useWord" data-id="${w.id}" data-keep><span class="s" style="font-size:17px">${esc(w.w)}</span>${w.mean?`<span class="t">${esc(w.mean)}</span>`:''}</button>`).join('')}`:'<p class="empty">수첩에 담은 어휘를 여기서 꺼내 쓸 수 있습니다.</p>');
+ const f=V.mode==='write'&&V.fix&&fixOf(V.fix);
+ if(wide()&&f&&!f.done)el.insertAdjacentHTML('afterbegin',`<div class="activeFeedback"><div class="btw"><small>반영 중 · ${esc(STG[f.stage]?.n||'피드백')}</small>${f.quote?'<button class="a" data-a="fixMore" data-keep>위치 보기</button>':''}</div><p>${esc(f.note||f.quote)}</p></div>`);
  $$('textarea',el).forEach(grow)}
 const FD='yeobaek3-fd',ND='yeobaek3-nd';
 function fragHTML(r){const all0=frags(),bar=tagBar(),all=all0.filter(inTag),f=all.filter(s=>!s.used),mine=f.filter(s=>s.for===r.id),etc=f.filter(s=>s.for!==r.id),used=all.filter(s=>s.used&&s.for===r.id),row=s=>`<div class="frow"><button class="note" data-a="frag" data-id="${s.id}"><span class="s">${esc(s.jot||s.body||'빈 조각')}</span>${tagsOf(s).length?`<span class="t">${esc(tagsOf(s).join(' · '))}</span>`:''}</button><button class="a" data-a="insFrag" data-id="${s.id}" data-keep>원고에 넣기</button></div>`;
@@ -1576,7 +1593,7 @@ function noteSheet(id){const r=T(),n=r.notes.find(x=>x.id===id)||db.notes.find(x
  $$('#sheet [data-n]').forEach(t=>t.oninput=()=>{n[t.dataset.n]=t.value;grow(t);Store.touch();if(t.dataset.n!=='x')mt()});
  $$('#sheet [data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==='done'){n.done=!n.done;$('.pick',b).classList.toggle('on',n.done)}else if(k==='all'){const to=db.notes.includes(n);if(to){db.notes=db.notes.filter(x=>x!==n);r.notes.push(n)}else{r.notes=r.notes.filter(x=>x!==n);db.notes.push(n)}$('.pick',b).classList.toggle('on',!to)}else{const e={id:uid(),kind:'note',at:now(),name:(n.t||n.x).slice(0,40),data:{...n},story:db.notes.includes(n)?null:r.id};db.trash.unshift(e);r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);shut();toast('휴지통으로 옮겼습니다','되돌리기',()=>{restore(e);redoNotes()})}Store.touch()});
 }
-/* --- 고치기: 초고를 마친 뒤에만, 큰 것부터, 한 번에 세 곳 --- */
+/* --- 고치기: 초고를 마친 뒤에만, 큰 것부터, 피드백을 골라 반영 --- */
 const STG=[
  {n:'큰 흐름',q:['처음에 인물이 원한 것이 끝까지 이야기를 끌고 가나요','다음 장면으로 넘어갈 때 인물의 선택이 납득되나요','읽다가 건너뛰고 싶은 곳이나 갑자기 뛰는 곳이 있나요'],w:['까닭이 안 보인다','너무 빨리 지나간다','없어도 된다','자리를 옮기고 싶다']},
  {n:'인물과 대화',q:['이 인물이라서 고른 말이나 숨긴 말이 있나요','감정을 직접 말할 때와 행동으로 보여 줄 때, 어느 쪽이 더 잘 어울리나요','대화 뒤에 달라진 마음이나 관계가 독자에게도 보이나요'],w:['이 인물의 말 같지 않다','감정을 설명하고 있다','행동이 필요하다','없어도 되는 말이다']},
@@ -1584,45 +1601,92 @@ const STG=[
 const fixesOf=c=>[...c.scenes.flatMap(id=>db.scenes[id].marks.map(m=>({m,sid:id}))),...(c.picks||[]).map(m=>({m,sid:null}))];
 const openFix=c=>fixesOf(c).filter(x=>!x.m.done);
 const fixOf=id=>fixesOf(CH()).find(x=>x.m.id===id)?.m;
-/* 읽기 */
+/* 문장 위치는 원고 입력 때 앞뒤의 변하지 않은 부분을 기준으로 이동한다. */
+function markPos(m,b){
+ if(!m.quote)return -1;
+ if(Number.isInteger(m.pos))return m.pos>=0&&b.startsWith(m.quote,m.pos)?m.pos:-1;
+ const lines=b.split('\n'),p=m.p;
+ if(Number.isInteger(p)&&lines[p]!=null){
+  const i=lines[p].indexOf(m.quote);
+  if(i>=0&&i===lines[p].lastIndexOf(m.quote))return lines.slice(0,p).reduce((n,x)=>n+x.length+1,0)+i;
+ }
+ const i=b.indexOf(m.quote);return i===b.lastIndexOf(m.quote)?i:-1
+}
+function moveMarks(s,b){
+ const old=s.body,ms=s.marks.filter(m=>!m.done&&m.quote);if(!ms.length||old===b)return;
+ let i=0,j=0,n=Math.min(old.length,b.length);
+ while(i<n&&old[i]===b[i])i++;
+ while(j<n-i&&old[old.length-1-j]===b[b.length-1-j])j++;
+ for(const m of ms){
+  const p=markPos(m,old),end=p+m.quote.length;
+  if(p<0){m.pos=-1;continue}
+  m.pos=end<=i?p:p>=old.length-j?p+b.length-old.length:-1;
+ }
+}
+function feedbackList(items,done=false){
+ if(!items.length)return '';
+ const row=({m})=>`<div class="fbrow"><button data-a="${done?'editFeedback':'goFix'}" data-id="${m.id}"><small>${esc(STG[m.stage]?.n||'전체')}${done?' · 완료':''}</small><span>${esc(m.note||m.quote)}</span></button>${done?'':`<button class="a" aria-label="피드백 관리" data-a="editFeedback" data-id="${m.id}">…</button>`}</div>`;
+ return done?`<details><summary>완료한 피드백 ${items.length}</summary>${items.map(row).join('')}</details>`:items.slice(0,3).map(row).join('')+(items.length>3?`<details><summary>나머지 ${items.length-3}개 보기</summary>${items.slice(3).map(row).join('')}</details>`:'')
+}
+function editFeedback({id}){
+ const c=CH(),m=fixOf(id);if(!m)return;
+ sheet(`<h2>피드백</h2>${m.quote?`<p class="ba">${esc(m.quote)}</p>`:''}<label class="f"><small>반영할 내용</small>${ta('id="fbtext"',m.note||'')}</label><div class="row btw"><button class="a" id="fbdel">삭제</button>${m.done&&revising(c)?'<button class="a" id="reopen">다시 열기</button>':''}<button class="btn" id="fbsave">저장</button></div>`);
+ const update=()=>{const x=$('#fbtext').value.trim();if(!x&&!m.quote){$('#fbtext').focus();return false}m.note=x;return true};
+ const finish=()=>{Store.touch();shut();vRead()};
+ $('#fbsave').onclick=()=>{if(update())finish()};
+ if($('#reopen'))$('#reopen').onclick=()=>{if(update()){m.done=false;finish()}};
+ $('#fbdel').onclick=()=>ask('피드백을 지울까요?','원고는 그대로 남습니다.','삭제',()=>{
+ const f=fixesOf(c).find(x=>x.m===m);if(!f)return;
+ const list=f.sid?db.scenes[f.sid].marks:c.picks;list.splice(list.indexOf(m),1);if(V.fix===id)V.fix=null;finish()})
+}
 const SENT=/[^.!?…。]*[.!?…。]+["'”’」』)\]]*\s*|[^.!?…。]+$/g;
-function sentHTML(s,p,o){const mk=s.marks.filter(m=>!m.done);let q=0;return (p.match(SENT)||[p]).map(x=>{const inq=q>0;for(const ch of x){if('“「『'.includes(ch))q++;else if('”」』'.includes(ch))q=Math.max(0,q-1);else if(ch==='"')q=q?0:1}const h=`<span data-id="${s.id}" data-o="${o}" data-l="${x.length}" class="${mk.some(m=>m.quote===x.trim())?'mk ':''}${inq||/[“"「『]/.test(x)?'dl':''}">${V.rep?x.split(V.rep).map(esc).join(`<mark>${esc(V.rep)}</mark>`):esc(x)}</span>`;o+=x.length;return h}).join('')}
+function sentHTML(s,p,o){const mk=s.marks.filter(m=>!m.done);let q=0;return (p.match(SENT)||[p]).map(x=>{const inq=q>0;for(const ch of x){if('“「『'.includes(ch))q++;else if('”」』'.includes(ch))q=Math.max(0,q-1);else if(ch==='"')q=q?0:1}const h=`<span data-id="${s.id}" data-o="${o}" data-l="${x.length}" class="${mk.some(m=>m.quote===x.trim()&&markPos(m,s.body)===o+x.length-x.trimStart().length)?'mk ':''}${inq||/[“"「『]/.test(x)?'dl':''}">${V.rep?x.split(V.rep).map(esc).join(`<mark>${esc(V.rep)}</mark>`):esc(x)}</span>`;o+=x.length;return h}).join('')}
 function paras(b){let o=0;return b.split('\n').map(l=>{const x=[l,o];o+=l.length+1;return x})}
 function vRead(){
  const r=T(),c=CH(),many=r.chapters.length>1,st=stage(),i=r.chapters.indexOf(c),v=c.rev,g=v&&v.stage<3?STG[v.stage]:null,open=openFix(c),ids=c.scenes.filter(id=>db.scenes[id].body.trim()),later=blankSpots(c).length;
  const keepY=$('.scroll',st)?.scrollTop;if(!g||v.stage!==1)V.talk=false;if(!g||v.stage!==2)V.rep='';
- const lens=g?`<div class="rv"><div class="stg">${STG.map((x,k)=>`<button data-a="stage" data-k="${k}" class="${k===v.stage?'on':k<v.stage?'ov':''}" ${k>v.stage?'disabled':''}>${x.n}</button>`).join('')}</div>
- <ul>${g.q.map(x=>`<li>${x}</li>`).join('')}</ul>${lessonHTML(v.stage)}
- <p class="t">읽다가 걸리는 문장을 누르세요. 한 번에 세 곳까지 고릅니다.</p>
- ${open.length?`<div class="fxs">${open.map(({m})=>`<button data-a="goFix" data-id="${m.id}"><span class="s">${esc(m.quote?m.quote.slice(0,60):m.note.slice(0,80))}</span>${m.quote&&m.note?`<small>${esc(m.note)}</small>`:''}</button>`).join('')}</div>`:''}${open.length<3?'<button class="a" data-a="pickAll">글 전체에서 고칠 것 적기</button>':''}</div>`:'';
+ const lens=g?`<div class="rv"><div class="stg">${STG.map((x,k)=>`<button data-a="stage" data-k="${k}" class="${k===v.stage?'on':''}">${x.n}</button>`).join('')}</div>
+  <div class="btw"><button class="a" data-a="feed">피드백 요청</button><button class="btn" data-a="pickAll">피드백 추가</button></div>
+  <p class="t">반영할 의견을 하나씩 남깁니다. 아래 문장을 누르면 그 위치에 표시합니다.</p>
+  ${feedbackList(open)}${feedbackList(fixesOf(c).filter(f=>f.m.done),true)}
+  <details><summary>${g.n} 살펴보기</summary><ul>${g.q.map(x=>`<li>${x}</li>`).join('')}</ul>${lessonHTML(v.stage)}</details>
+  </div>`:v?`<div class="rv">${feedbackList(fixesOf(c).filter(f=>f.m.done),true)}</div>`:'';
  st.innerHTML=`<div class="scroll"><article class="rd ${V.talk?'talk':''} ${g?'pk':''}">${later?'<button class="a gaps" data-a="later">비워 둔 곳 '+later+'</button>':''}${lens}<h2>${esc(ttl(r))}</h2>${many?`<h3 style="margin-top:0">${i+1}화${c.title?'　'+esc(c.title):''}</h3>`:''}${ids.map((id,j)=>{const s=db.scenes[id];return `${j?`<div class="brk">${r.brk?'＊＊＊':'&nbsp;'}</div>`:''}<section data-sc="${id}">${paras(s.body).map(p=>`<p>${p[0].trim()?sentHTML(s,p[0],p[1]):''}</p>`).join('')}</section>`}).join('')||'<p class="t">아직 쓴 글이 없습니다. 원고를 쓰면 여기에서 책처럼 읽을 수 있습니다.</p>'}
- ${ids.length&&!v?`<p class="t fin">초고 때는 고치지 않고 끝까지 씁니다. 다 썼다면 초고를 마치고 고치기를 시작하세요.</p>`:''}</article></div>
- <div class="bar">${g?v.stage===1?`<button data-a="talk" class="${V.talk?'on':''}">대사만</button>`:v.stage===2?`<button data-a="rep" class="${V.rep?'on':''}">되풀이된 말</button>`:'':''}${ids.length&&v?'<button data-a="feed">AI에게 물어보기</button>':''}<span class="sp"></span>${many&&!g?`<button data-a="chGo" data-d="-1" aria-label="이전 화" ${i?'':'style="visibility:hidden"'}>‹</button><span class="st">${i+1}화</span><button data-a="chGo" data-d="1" aria-label="다음 화" ${r.chapters[i+1]?'':'style="visibility:hidden"'}>›</button>`:''}<button class="pcx" data-a="only"></button>${!ids.length?'<button class="btn" data-a="mode" data-k="write">원고로</button>':!v?'<button class="btn" data-a="draftEnd">초고 마치기</button>':g?open.length?'<button class="btn" data-a="goFix">고치러 가기</button>':`<button class="btn" data-a="stageUp">${v.stage<2?'다음, '+STG[v.stage+1].n:'고치기 마치기'}</button>`:'<button data-a="again">다시 고치기</button><button class="btn" data-a="cmpDraft">초고와 비교</button>'}</div>`;
+ ${ids.length&&!v?`<p class="t fin">초고를 마치면 지금 원고를 따로 보관하고 피드백을 정리할 수 있습니다.</p>`:''}</article></div>
+ <div class="bar">${g?v.stage===1?`<button data-a="talk" class="${V.talk?'on':''}">대사만</button>`:v.stage===2?`<button data-a="rep" class="${V.rep?'on':''}">반복 어휘</button>`:'':''}${ids.length&&v&&!g?'<button data-a="feed">AI에게 물어보기</button>':''}${g?'<button data-a="cmpDraft">초고와 비교</button>':''}<span class="sp"></span>${many&&!g?`<button data-a="chGo" data-d="-1" aria-label="이전 화" ${i?'':'style="visibility:hidden"'}>‹</button><span class="st">${i+1}화</span><button data-a="chGo" data-d="1" aria-label="다음 화" ${r.chapters[i+1]?'':'style="visibility:hidden"'}>›</button>`:''}<button class="pcx" data-a="only"></button>${!ids.length?'<button class="btn" data-a="mode" data-k="write">원고로</button>':!v?'<button class="btn" data-a="draftEnd">초고 마치기</button>':g?open.length?'<button class="btn" data-a="goFix">반영하기</button>':`<button class="btn" data-a="stageUp">고치기 마치기</button>`:'<button data-a="again">다시 고치기</button><button class="btn" data-a="cmpDraft">초고와 비교</button>'}</div>`;
  if(keepY)$('.scroll',st).scrollTop=keepY;
 }
-function draftEnd(){const c=CH(),l=blankSpots(c);const go=()=>{const s=takeSnap(c,'초고');c.rev={stage:0,at:now(),draft:s.id};touchR(T());Store.touch();render();sheet(`<h2>초고를 끝까지 썼습니다</h2><p class="t" style="font-size:14.5px;line-height:1.9">초고는 그대로 보관했습니다. 하루쯤 덮어 두었다가 읽으면 남의 글처럼 보입니다. 바로 시작해도 괜찮습니다.</p><div class="row btw"><button class="a" id="lt" style="color:var(--mute)">나중에</button><button class="btn" data-a="shut">지금 고치기</button></div>`);$('#lt').onclick=()=>{shut();nav({story:null,tab:'story',sc:null},'back')}};
+function draftEnd(){const c=CH(),l=blankSpots(c);const go=()=>{const s=takeSnap(c,'초고');c.rev={stage:0,at:now(),draft:s.id};touchR(T());Store.touch();render();sheet(`<h2>초고를 끝까지 썼습니다</h2><p class="t" style="font-size:14.5px;line-height:1.9">초고를 따로 보관했습니다. 살펴볼 항목을 고르고 요청문을 복사하거나, 받은 피드백을 바로 남길 수 있습니다.</p><div class="row btw"><button class="a" id="lt" style="color:var(--mute)">나중에</button><button class="btn" data-a="shut">지금 고치기</button></div>`);$('#lt').onclick=()=>{shut();nav({story:null,tab:'story',sc:null},'back')}};
  if(!l.length)return go();gapList(go)}
 
-function stageUp(){const c=CH(),v=c.rev;takeSnap(c,`${jo(STG[v.stage].n,'을','를')} 고친 뒤`);v.stage++;touchR(T());Store.touch();$('.scroll',stage()).scrollTop=0;vRead();
- if(v.stage<3)return;sheet(`<h2>고치기를 마쳤습니다</h2><p class="t">이번 글을 고치며 알게 된 것을 한 줄로 남겨 두면, 다음 글을 쓸 때 다시 보여 줍니다.</p><label class="f"><small>배운 점</small>${ta('id="lx" autofocus','','예: 감정은 이름보다 행동으로 쓸 때 더 잘 보인다')}</label><div class="row btw"><button class="a" data-a="shut" style="color:var(--mute)">다음에</button><button class="btn" id="lb">남기기</button></div>`);$('#lb').onclick=()=>{const x=$('#lx').value;if(!x.trim())return $('#lx').focus();addLesson(x,0);shut();toast('수첩의 배운 점에 남겼습니다')}}
-const full3=()=>toast('한 번에 세 곳까지입니다. 하나를 고친 뒤에 다시 골라 주세요');
-function pickAll(){const c=CH();sheet(`<h2>글 전체에서 고칠 것</h2><label class="f"><small>무엇을 어떻게 바꾸고 싶나요</small>${ta('id="px" autofocus','','예: 두 사람이 만나는 까닭을 앞에서 보여 주기')}</label><div class="row end"><button class="btn" id="pb">고칠 것으로 정하기</button></div>`);$('#pb').onclick=()=>{const x=$('#px').value.trim();if(!x)return $('#px').focus();(c.picks??=[]).push({id:uid(),quote:'',note:x,stage:c.rev.stage,done:false,at:now(),base:chText(c)});Store.touch();shut();vRead()}}
-function goFix(id){const c=CH(),o=openFix(c),f=id?o.find(x=>x.m.id===id):o[0];if(!f)return;V.fix=f.m.id;if(!f.sid){const y=c.scenes.find(i=>db.scenes[i].body.trim());Object.assign(V,{sc:y});nav({mode:'write',sc:y});focusScene(y,0)}else{const i=db.scenes[f.sid].body.indexOf(f.m.quote);jump(f.sid,i<0?0:i,i<0?0:i+f.m.quote.length)}strip()}
+function stageUp(){const c=CH(),v=c.rev;if(!revising(c)||openFix(c).length)return;const last=v.stage;takeSnap(c,'고치기를 마친 뒤');v.stage=3;V.fix=null;touchR(T());Store.touch();$('.scroll',stage()).scrollTop=0;vRead();
+ sheet(`<h2>고치기를 마쳤습니다</h2><p class="t">이번 글을 고치며 알게 된 것을 한 줄로 남겨 두면, 다음 글을 쓸 때 다시 보여 줍니다.</p><label class="f"><small>배운 점</small>${ta('id="lx" autofocus','','예: 감정은 이름보다 행동으로 쓸 때 더 잘 보인다')}</label><div class="row btw"><button class="a" data-a="shut" style="color:var(--mute)">다음에</button><button class="btn" id="lb">남기기</button></div>`);$('#lb').onclick=()=>{const x=$('#lx').value;if(!x.trim())return $('#lx').focus();addLesson(x,last);shut();toast('수첩의 배운 점에 남겼습니다')}}
+
+function pickAll(){const c=CH();sheet(`<h2>피드백 추가</h2><label class="f"><small>${STG[c.rev.stage].n} · 이 화에 반영할 의견 한 가지</small>${ta('id="px" autofocus','','예: 두 사람이 만나는 까닭을 앞에서 보여 주기')}</label><div class="row end"><button class="btn" id="pb">남기기</button></div>`);$('#pb').onclick=()=>{const x=$('#px').value.trim();if(!x)return $('#px').focus();(c.picks??=[]).push({id:uid(),quote:'',note:x,stage:c.rev.stage,done:false,at:now()});Store.touch();shut();vRead();toast('피드백을 남겼습니다')}}
+function goFix(id){
+ const c=CH(),o=openFix(c),f=id?o.find(x=>x.m.id===id):o[0];if(!f)return;
+ const m=f.m,y=f.sid||c.scenes.find(i=>db.scenes[i].body.trim());if(!y)return;
+ V.fix=m.id;V.expandFix=false;
+ if(m.base==null){m.base=f.sid?db.scenes[y].body:chText(c);if(f.sid){const p=markPos(m,m.base);if(p>=0)m.p=m.base.slice(0,p).split('\n').length-1}Store.touch()}
+ if(f.sid){const i=markPos(m,db.scenes[y].body);jump(y,Math.max(0,i),i<0?0:i+m.quote.length);if(i<0)toast('표시한 문장이 바뀌어 위치를 찾지 못했습니다')}
+ else{nav({mode:'write',sc:y});focusScene(y,0)}
+ strip()
+}
 /* 고친 곳의 앞뒤를 문단 단위로 뽑는다 */
 function hunks(a,b,pi){const d=lcs(a.split('\n'),b.split('\n')),out=[];let ai=0,h=null;for(const [t,x] of d){if(t==='='){h=null;ai++}else{if(!h)out.push(h={a:[],b:[],hit:false});if(t==='-'){h.a.push(x);if(ai===pi)h.hit=true;ai++}else h.b.push(x)}}const q=out.map(h=>({a:h.a.filter(x=>x.trim()),b:h.b.filter(x=>x.trim()),hit:h.hit})).filter(h=>h.a.length||h.b.length),w=q.filter(h=>h.hit);return w.length?w:q}
 const diffP=(a,b)=>lcs(a.split(/(\s+)/),b.split(/(\s+)/)).map(([t,x])=>t==='='?esc(x):t==='-'?`<del>${esc(x)}</del>`:`<ins>${esc(x)}</ins>`).join('');
 function fixSheet(){const c=CH(),f=fixesOf(c).find(x=>x.m.id===V.fix);if(!f)return;const m=f.m,cur=f.sid?db.scenes[f.sid].body:chText(c),base=m.base??cur,h=hunks(base,cur,m.p),a=h.flatMap(x=>x.a).join('\n'),b=h.flatMap(x=>x.b).join('\n'),same=!h.length;
- sheet(`<h2>${same?'아직 달라진 곳이 없습니다':'고치기 전과 뒤'}</h2>${m.note?`<p class="t">${esc(m.note)}</p>`:''}${same?`<p class="ba">${esc(m.quote||'')}</p><p class="t" style="margin-top:10px">다시 읽고 그대로 두기로 했다면, 그것도 고치기입니다.</p>`:`<div class="lab" style="margin-top:12px">고치기 전</div><p class="ba">${esc(a||'(없던 글)')}</p><div class="lab" style="margin-top:12px">고친 뒤</div><p class="ba">${h.length===1&&h[0].a.length===1&&h[0].b.length===1?diffP(a,b).replace(/<del>.*?<\/del>/gs,''):esc(b||'(지운 글)')}</p><label class="f"><small>배운 점 한 줄 (비워 두어도 됩니다)</small>${ta('id="lx"','','무엇이 나아졌나요')}</label>`}<div class="row btw"><button class="a" data-a="shut" style="color:var(--mute)">더 고치기</button><button class="btn" id="fd">${same?'그대로 두기':'고치기 끝'}</button></div>`);
- $('#fd').onclick=()=>{const x=$('#lx')?.value||'';m.done=true;m.a=a.slice(0,1200);m.b=b.slice(0,1200);delete m.base;addLesson(x,m.stage??0,{a:m.a,b:m.b});V.fix=null;touchR(T());Store.touch();sheetFrom=null;shut();nav({mode:'read'},'back');const n=openFix(CH()).length;toast(n?`남은 곳 ${n}`:'고른 곳을 모두 고쳤습니다')}}
+ sheet(`<h2>${same?'아직 달라진 곳이 없습니다':'고치기 전과 뒤'}</h2>${m.note?`<p class="t">${esc(m.note)}</p>`:''}${same?`<p class="ba">${esc(m.quote||'')}</p><p class="t" style="margin-top:10px">다시 읽고 그대로 두기로 했다면, 그것도 고치기입니다.</p>`:`<div class="lab" style="margin-top:12px">고치기 전</div><p class="ba">${esc(a||'(없던 글)')}</p><div class="lab" style="margin-top:12px">고친 뒤</div><p class="ba">${h.length===1&&h[0].a.length===1&&h[0].b.length===1?diffP(a,b).replace(/<del>.*?<\/del>/gs,''):esc(b||'(지운 글)')}</p><label class="f"><small>배운 점 한 줄 (비워 두어도 됩니다)</small>${ta('id="lx"','','무엇이 나아졌나요')}</label>`}<div class="row btw"><button class="a" data-a="shut" style="color:var(--mute)">더 고치기</button><button class="btn" id="fd">${same?'그대로 두기':'반영 완료'}</button></div>`);
+ $('#fd').onclick=()=>{const x=$('#lx')?.value||'';m.done=true;m.a=a.slice(0,1200);m.b=b.slice(0,1200);delete m.base;addLesson(x,m.stage??0,{a:m.a,b:m.b});V.fix=null;touchR(T());Store.touch();sheetFrom=null;shut();nav({mode:'read'},'back');const n=openFix(CH()).length;toast(n?`남은 곳 ${n}`:'피드백을 모두 확인했습니다')}}
 function unsel(){$('.picked')?.remove();$$('.rd .sel').forEach(x=>x.classList.remove('sel'));if($('.bar',stage()))$('.bar',stage()).style.display=''}
 main.addEventListener('click',e=>{const sp=e.target.closest('.rd.pk span[data-o]');if(!sp){if(e.target.closest('.rd'))unsel();return}if(String(getSelection()).trim())return;
- const c=CH(),was=sp.classList.contains('sel');unsel();if(was)return;const s=db.scenes[sp.dataset.id],a=+sp.dataset.o,l=+sp.dataset.l,q=s.body.substr(a,l),qt=q.trim(),m=s.marks.find(m=>!m.done&&m.quote===qt);if(!qt)return;sp.classList.add('sel');V.sc=s.id;
- $('.bar',stage()).style.display='none';stage().insertAdjacentHTML('beforeend',`<div class="picked"><q>${esc(qt)}</q>${m?'':`<div class="chips">${STG[c.rev.stage].w.map(w=>`<button class="chip" data-w="${w}" data-keep>${w}</button>`).join('')}</div>`}<input id="mkN" placeholder="무엇이 걸리나요" value="${esc(m?.note||'')}" aria-label="무엇이 걸리나요"><div class="btw" style="margin-top:6px"><button class="a" data-x="word">어휘에 담기</button>${m?'<button class="a" data-x="un">고르지 않기</button><button class="btn" data-x="go">고치러 가기</button>':'<button class="btn" data-x="mark">고칠 곳으로</button>'}</div></div>`);
+ const c=CH(),was=sp.classList.contains('sel');unsel();if(was)return;const s=db.scenes[sp.dataset.id],a=+sp.dataset.o,l=+sp.dataset.l,q=s.body.substr(a,l),qt=q.trim(),m=s.marks.find(m=>!m.done&&m.quote===qt&&markPos(m,s.body)===a+q.length-q.trimStart().length);if(!qt)return;sp.classList.add('sel');V.sc=s.id;
+ $('.bar',stage()).style.display='none';stage().insertAdjacentHTML('beforeend',`<div class="picked"><q>${esc(qt)}</q>${m?'':`<div class="chips">${STG[c.rev.stage].w.map(w=>`<button class="chip" data-w="${w}" data-keep>${w}</button>`).join('')}</div>`}<input id="mkN" placeholder="이 문장에 대한 피드백" value="${esc(m?.note||'')}" aria-label="이 문장에 대한 피드백"><div class="btw" style="margin-top:6px"><button class="a" data-x="word">어휘에 담기</button>${m?'<button class="a" data-x="un">고르지 않기</button><button class="btn" data-x="go">고치러 가기</button>':'<button class="btn" data-x="mark">피드백 남기기</button>'}</div></div>`);
  const sc=sp.closest('.scroll'),b=sp.getBoundingClientRect(),sb=sc.getBoundingClientRect();if(b.bottom>sb.bottom-20)sc.scrollTop+=b.bottom-sb.bottom+40;const box=$('.picked'),x=k=>$(`[data-x=${k}]`,box);
  $$('[data-w]',box).forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');$$('[data-w]',box).forEach(y=>y.classList.toggle('on',y===b&&on));$('#mkN').value=on?b.dataset.w:''});
  $('#mkN').oninput=e=>{if(m){m.note=e.target.value;Store.touch()}};$('#mkN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!m)x('mark').click()};
- if(m){x('un').onclick=()=>{s.marks=s.marks.filter(y=>y!==m);Store.touch();unsel();vRead()};x('go').onclick=()=>goFix(m.id)}
- else x('mark').onclick=()=>{if(openFix(c).length>=3){unsel();return full3()}s.marks.push({id:uid(),quote:qt,note:$('#mkN').value.trim(),stage:c.rev.stage,done:false,at:now(),base:s.body,p:s.body.slice(0,a).split('\n').length-1});Store.touch();unsel();vRead();toast(`고칠 곳 ${openFix(c).length} / 3`)};
+ if(m){x('un').onclick=()=>{if(V.fix===m.id)V.fix=null;s.marks=s.marks.filter(y=>y!==m);Store.touch();unsel();vRead()};x('go').onclick=()=>goFix(m.id)}
+ else x('mark').onclick=()=>{s.marks.push({id:uid(),quote:qt,note:$('#mkN').value.trim(),stage:c.rev.stage,done:false,at:now(),pos:a+q.length-q.trimStart().length,p:s.body.slice(0,a).split('\n').length-1});Store.touch();unsel();vRead();toast(`고칠 곳 ${openFix(c).length}`)};
  x('word').onclick=()=>{unsel();wordSheet(null,qt)};
 });
 const STOP=new Set('그리고 하지만 그러나 그래서 그런데 그녀 그는 그것 이것 저것 있었다 없었다 했다 하는 있는 없는 그 이 저 수 것 것이 것은 것을 한 두 더 안 못 때 나 너 내 네 그의 나는 그녀는 그녀의 있다 없다 않았다 않는 않은 같은 같이 하고 했고 듯 채 거 게 말 위 속 중 다 또'.split(' '));
@@ -1702,11 +1766,11 @@ function bindScope(fn){let s='';$$('#sheet [data-sc1]').forEach(b=>b.onclick=()=
 function exportSheet(){const r=T();sheet(`<h2>내보내기</h2>${scopeSeg(r)}<button class="li" data-e="docx"><span>워드 파일</span><small>.docx</small></button><button class="li" data-e="txt"><span>텍스트 파일</span><small>.txt</small></button><button class="li" data-e="copy"><span>본문 복사</span></button>`);const s=bindScope();
  $$('#sheet [data-e]').forEach(b=>b.onclick=async()=>{const bl=blocks(r,s()),k=b.dataset.e,nm=ttl(r)+(s()?` ${r.chapters.findIndex(c=>c.id===s())+1}화`:'');if(k==='copy'){toast(await copy(plain(bl))?'복사했습니다':'복사하지 못했습니다');return}if(await give(`${nm}.${k}`,k==='txt'?new Blob(['\ufeff'+plain(bl)],{type:'text/plain'}):docx(bl)))toast('내보냈습니다')})}
 function feedText(r,ch,q,mode){const many=r.chapters.length>1,chs=ch?r.chapters.filter(c=>c.id===ch):r.chapters,ids=chs.flatMap(c=>c.scenes),g=STG[CH().rev?.stage];const ps=[...new Set([...r.cast,...ids.flatMap(id=>db.scenes[id].people)])].map(P).filter(p=>p&&(!extra(p)||p.only===r.id)).map(p=>{const e=eff(r,p);return `- ${p.name||'이름 없음'}\n`+PF.filter(([k])=>!['memo','keys'].includes(k)&&(e[k]||'').trim()).map(([k,n])=>`  ${n}: ${e[k].replace(/\n/g,' / ')}`).join('\n')}),mk=chs.flatMap(openFix).map(({m})=>`- ${m.quote?`“${m.quote}”`:'글 전체'}${m.note?` → ${m.note}`:''}`),pt=chs.map(curOf).filter(Boolean).at(-1),st=chs.map(c=>live(r,c,'stuck')).filter(p=>filled(p).length).at(-1);
- const head=mode==='stuck'?`소설을 쓰다가 막혔습니다. 저는 소설을 처음 배우는 중이라 스스로 풀어 보고 싶습니다. 문장을 대신 써 주지 말고 아래 순서로 도와주세요.\n\n1. 지금 원고에서 막힌 까닭으로 보이는 것 한 가지\n2. 이 인물이 할 법한 선택 세 가지와, 각각 무엇을 잃게 되는지\n3. 제가 직접 답하면 다음 문장이 나올 만한 질문 세 가지`:`소설 원고를 읽고 피드백해 주세요. 저는 소설을 처음 배우는 중입니다. 글을 대신 고쳐 쓰지 말고, 원고의 구절을 짧게 짚으며 설명해 주세요.\n\n1. 잘된 곳 한 가지와 그 까닭\n2. ${g?`이번에는 ‘${g.n}’만 봐 주세요. 그 가운데 `:'큰 흐름, 인물과 대화, 문장과 어휘 순서로 살펴보고 '}가장 먼저 고치면 좋을 곳을 세 가지까지만\n3. 각각 왜 걸리는지, 어떤 방향으로 고쳐 볼 수 있는지\n4. 다음 글에서도 기억하면 좋을 점 한 줄`;
+ const head=mode==='stuck'?`소설을 쓰다가 막혔습니다. 저는 소설을 처음 배우는 중이라 스스로 풀어 보고 싶습니다. 문장을 대신 써 주지 말고 아래 순서로 도와주세요.\n\n1. 지금 원고에서 막힌 까닭으로 보이는 것 한 가지\n2. 이 인물이 할 법한 선택 세 가지와, 각각 무엇을 잃게 되는지\n3. 제가 직접 답하면 다음 문장이 나올 만한 질문 세 가지`:`소설 원고를 읽고 피드백해 주세요. 저는 소설을 처음 배우는 중입니다. 글을 대신 고쳐 쓰지 말고, 원고의 구절을 짧게 짚으며 설명해 주세요.\n\n1. 잘된 곳 한 가지와 그 까닭\n2. ${g?`이번에는 ‘${g.n}’만 봐 주세요. 그 가운데 `:'큰 흐름, 인물과 대화, 문장과 어휘 순서로 살펴보고 '}먼저 고치면 좋을 곳을 중요도 순으로 정리해 주세요\n3. 각 의견은 ‘원문 구절 / 걸리는 이유 / 수정 방향’ 순서로 나누고, 마지막에 여백에 옮겨 적을 한 줄을 덧붙여 주세요. 수정 예문은 제가 요청할 때만 제시해 주세요.\n4. 다음 글에서도 기억하면 좋을 점 한 줄`;
  const pbl=p=>filled(p).map(x=>`- ${x.l}: ${x.x.trim().replace(/\n/g,' / ')}`).join('\n');
  return `${head}\n${q.trim()?`\n[제 고민]\n${q.trim()}\n`:''}${r.plot.trim()?`\n[줄거리]\n${r.plot.trim()}\n`:''}${pt?`\n[지금 쓰는 장면]\n${[pt.jot,pt.note].map(x=>x.trim()).filter(Boolean).join('\n')}\n`:''}${st?`\n[막혔을 때 스스로 답해 본 것]\n${pbl(st)}\n`:''}${r.pov?`\n[시점]\n${r.pov}\n`:''}${ps.length?`\n[인물]\n${ps.join('\n')}\n`:''}${mk.length&&mode!=='stuck'?`\n[제가 고치려고 고른 곳]\n${mk.join('\n')}\n`:''}\n[원고${many&&!ch?' 전체':''}]\n${plain(blocks(r,ch))}`}
-function feedSheet(mode){const r=T();let md=mode||(CH().rev?'done':'stuck'),sc='';sheet(`<h2>AI에게 물어보기</h2><p class="t">원고, 인물, 고민을 한 글로 묶어 복사합니다. 앱이 글을 읽고 판단하지는 않습니다. 쓰시는 AI나 읽어 줄 사람에게 붙여 넣으세요.</p><div class="seg sheetseg"><button data-md="stuck">막힌 곳 묻기</button><button data-md="done">쓴 글 봐 달라기</button></div>${scopeSeg(r)}<label class="f"><small>지금 고민</small>${ta('id="fq"',r.worry||'','예: 두 사람이 왜 다시 만나는지 납득이 안 됩니다')}</label><p class="t" id="fl" style="margin-top:12px"></p><div class="row end"><button class="btn" id="fc">요청문 복사</button></div>`);
- const txt=()=>feedText(r,sc,$('#fq').value,md),n=()=>{$$('#sheet [data-md]').forEach(b=>b.classList.toggle('on',b.dataset.md===md));$('#fl').textContent=`${num(txt().length)}자`};$$('#sheet [data-md]').forEach(b=>b.onclick=()=>{md=b.dataset.md;n()});
+function feedSheet(mode){const r=T();let md=mode||(CH().rev?'done':'stuck'),sc='';sheet(`<h2>AI에게 물어보기</h2><p class="t">원고와 줄거리, 인물 정보, 고민을 함께 복사합니다. 자동으로 전송되지 않습니다.</p><div class="seg sheetseg"><button data-md="stuck">막힌 곳 묻기</button><button data-md="done">피드백 받기</button></div>${scopeSeg(r)}<label class="f"><small>지금 고민</small>${ta('id="fq"',r.worry||'','예: 두 사람이 왜 다시 만나는지 납득이 안 됩니다')}</label><p class="t" id="fl" style="margin-top:12px"></p><div class="row end"><button class="btn" id="fc">요청문 복사</button></div>`);
+ const txt=()=>feedText(r,sc,$('#fq').value,md),n=()=>{$$('#sheet [data-md]').forEach(b=>b.classList.toggle('on',b.dataset.md===md));$('#fl').textContent=`${md==='done'?(STG[CH().rev?.stage]?.n||'전체 검토')+' · ':''}${num(txt().length)}자`};$$('#sheet [data-md]').forEach(b=>b.onclick=()=>{md=b.dataset.md;n()});
  if(r.chapters.length>1){sc=CH().id;$$('#sheet [data-sc1]').forEach(x=>{x.classList.toggle('on',x.dataset.sc1===sc);x.onclick=()=>{sc=x.dataset.sc1;$$('#sheet [data-sc1]').forEach(y=>y.classList.toggle('on',y===x));n()}})}n();$('#fq').addEventListener('input',e=>{r.worry=e.target.value;Store.touch();n()});$('#fc').onclick=async()=>{const ok=await copy(txt());if(ok)shut();toast(ok?'복사했습니다':'복사하지 못했습니다')}}
 
 function findSheet(){const r=T();sheet(`<h2>찾기와 바꾸기</h2><label class="f"><small>찾을 말</small><input id="fa" autofocus></label><label class="f"><small>바꿀 말</small><input id="fb"></label><div class="btw" style="margin-top:8px"><span class="t" id="fn"></span><button class="a" id="fr" hidden>모두 바꾸기</button></div><div id="fr2"></div>`);
@@ -1753,7 +1817,7 @@ async function backup(){await Store.flush();const ok=await give(`여백 백업 $
 const A={sceneView,sceneNotes,linkMode,between,shut,up,only,panL(){pan(!db.settings.hideL,!!db.settings.hideR)},panR(){pan(!!db.settings.hideL,!db.settings.hideR)},search:searchSheet,capture,bk(d){V.bk=d.k;render()},sbk(d){sbk=d.k;sideIn()},lesson:d=>lessonSheet(d.id),unpick(){V.sel.clear();pFrag()},weave:weaveSel,newStory:()=>nav({tab:'new',story:null}),blankStory:()=>beginDraft(false),mkStory:()=>beginDraft(true),
  resume(){const {r,ch,sc}=lastPlace();nav({story:r.id,mode:ch.rev?'read':'write',ch:ch.id,sc});if(V.mode==='write')focusScene(V.sc)},
  askPart:pickPart,nextPart:pickPart,askSc(d){const field=$('#sheet.on [data-s=jot]');if(field&&!field.value.trim()){toast('장면을 한 줄 적어 주세요');field.focus();return}if(!db.scenes[d.id]?.jot.trim())return;sheetClose=null;sheetFrom=null;shut();setCur(d.id)},beat(){V.bi++;strip()},foldStuck(){T().parts.filter(p=>p.ch===CH().id&&p.kind==='stuck').forEach(p=>p.done=true);V.bi=0;Store.touch();if($('#side'))sideIn();strip()},part:d=>partSheet(d.id),
- draftEnd,stageUp,stage(d){CH().rev.stage=+d.k;Store.touch();vRead()},talk(){V.talk=!V.talk;vRead()},later:()=>gapList(),feed:()=>feedSheet('done'),pickAll,goFix:d=>goFix(d.id),fixDone:fixSheet,fixMore(){const f=fixesOf(CH()).find(x=>x.m.id===V.fix);if(f?.sid){const i=db.scenes[f.sid].body.indexOf(f.m.quote);if(i>=0)focusScene(f.sid,i,i+f.m.quote.length)}},again(){const c=CH(),s=takeSnap(c,'다시 고치기 전');c.rev={stage:0,at:now(),draft:s.id};T().done=false;Store.touch();vRead()},cmpDraft(){const id=CH().rev.draft;if(!snaps.some(s=>s.id===id))return toast('보관한 초고가 지워져 비교할 수 없습니다');nav({mode:'cmp',snap:id})},async origin(){const p=await Store.get('before-v4');if(p&&await give(`여백 원본 ${stamp()}.json`,new Blob([JSON.stringify({app:'yeobaek',v:3,at:new Date(p.at).toISOString(),db:p.db,snaps:p.snaps})],{type:'application/json'})))toast('원본을 저장했습니다')},
+ toggleFeedback(){V.expandFix=!V.expandFix;strip()},editFeedback,draftEnd,stageUp,stage(d){const c=CH();if(!revising(c)||!STG[d.k]||c.rev.stage===+d.k)return;c.rev.stage=+d.k;Store.touch();vRead()},talk(){V.talk=!V.talk;vRead()},later:()=>gapList(),feed:()=>feedSheet('done'),pickAll,goFix:d=>goFix(d.id),fixDone:fixSheet,fixMore(){const f=fixesOf(CH()).find(x=>x.m.id===V.fix);if(f?.sid){const i=markPos(f.m,db.scenes[f.sid].body);if(i>=0)focusScene(f.sid,i,i+f.m.quote.length);else toast('표시한 문장이 바뀌어 위치를 찾지 못했습니다')}},again(){const c=CH(),s=takeSnap(c,'다시 고치기 전');c.rev={stage:0,at:now(),draft:snaps.some(x=>x.id===c.rev?.draft)?c.rev.draft:s.id};T().done=false;Store.touch();vRead()},cmpDraft(){const id=CH().rev.draft;if(!snaps.some(s=>s.id===id))return toast('보관한 초고가 지워져 비교할 수 없습니다');nav({mode:'cmp',snap:id})},async origin(){const p=await Store.get('before-v4');if(p&&await give(`여백 원본 ${stamp()}.json`,new Blob([JSON.stringify({app:'yeobaek',v:3,at:new Date(p.at).toISOString(),db:p.db,snaps:p.snaps})],{type:'application/json'})))toast('원본을 저장했습니다')},
  frag:d=>fragSheet(d.id),pick(d,b){V.sel.has(d.id)?V.sel.delete(d.id):V.sel.add(d.id);b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));$('.selbar')?.remove();main.insertAdjacentHTML('beforeend',selbar())},
  tag(d,b){const f=b.closest('form'),l=tagSel(f);putTags(f,l.includes(d.t)?l.filter(x=>x!==d.t):[...l,d.t])},ft(d){V.ft=V.ft===d.t?'':d.t;if(!$('#cap')?.value.trim())V.capT=V.ft?[V.ft]:[];V.story?sideIn():pFrag()},pickTag(){frags().filter(inTag).forEach(s=>V.sel.add(s.id));pFrag()},kin(d){const c=sheetClose,m=!!$('#sheet').dataset.nt;if(c)c();m?noteSheet(d.id):fragSheet(d.id)},ftn(d){V.nt=V.nt===d.t?'':d.t;redoNotes()},
  open(d){const r=R(d.id);nav({story:d.id,mode:'write',ch:db.settings.last?.story===d.id?db.settings.last.ch:r.chapters[r.chapters.length-1].id,sc:db.settings.last?.story===d.id?db.settings.last.sc:null})},unlock:d=>unlock(R(d.id)),
