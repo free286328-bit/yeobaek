@@ -507,7 +507,6 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .startrow{margin-top:22px;flex-wrap:wrap}.startrow .a{margin-right:auto}
 .startrow .btn{padding-inline:18px}
 .linkHead{margin:28px 0 4px;justify-content:space-between;min-height:40px;font-size:17px}.chh+.sceneRun .linkHead{margin-top:4px}.linkHead button{min-height:40px;font-size:14px}
-.between{display:flex;width:100%;align-items:center;justify-content:center;min-height:44px;font-size:14px;color:var(--acc);background:var(--wash)}
 .near{border-left:1px solid var(--line);padding:2px 0 2px 14px;margin:15px 0}
 .near p,.sample p{line-height:1.8;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .near small,.sample p{color:var(--mute);font-size:14px}
@@ -518,7 +517,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .sceneCheck{flex:none;width:35px;min-height:46px;display:flex;padding:10px 0 0 2px}
 .sceneText{flex:1;text-align:left;padding:10px 0;overflow-wrap:anywhere;min-height:46px}
 @media(max-width:420px){.bar button[data-v],.bar button.br{min-width:31px;padding:0 4px}.bar .st{padding:0 2px}.bar{gap:2px}}
-@media(hover:hover){.btn:not(.q):not(.w):hover{color:var(--ink);background:var(--wash)}.sceneText:hover,.between:hover{color:var(--acc)}}
+@media(hover:hover){.btn:not(.q):not(.w):hover{color:var(--ink);background:var(--wash)}.sceneText:hover{color:var(--acc)}}
 
 .sceneHead{display:flex;align-items:center;gap:14px;min-height:42px;font-size:16px}
 .sceneHead .a{margin-left:auto;font-size:14px;min-height:40px}
@@ -588,6 +587,17 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .edR{display:flex;gap:18px}
 /* 지금 쓰는 장면은 글이나 선 대신 바탕색으로 알아본다(사용자 요청) */
 .sceneWindow .ordr:has(>.here),.card.cur:not(.drag){background:var(--here);box-shadow:none;border-radius:8px;border-bottom-color:transparent;margin:0 -10px;padding:0 10px}
+/* 장면 잇기: 빈 곳은 점선과 빈 점, 이은 곳은 실선과 찬 점 */
+.sceneRun.lk .card{border-bottom-color:transparent}
+.lk .join,.lk .join.gap{margin:0 0 0 7px;max-width:none;width:auto;min-height:0;padding:7px 0 7px 22px;color:var(--ink);border-left:1px solid var(--acc)}
+.lk .join.gap{border-left-style:dashed}
+.lk .join::before,.lk .join.gap::before{top:27px;margin-top:-3.5px;left:-4px;width:7px;height:7px}
+.jb{display:block;width:100%;text-align:left;min-height:40px;font-size:15px;color:var(--acc)}
+.gap .jb{font-size:13.5px;color:var(--mute)}
+.jo{padding:2px 0 6px}.jo button{display:flex;align-items:baseline;gap:14px;min-height:42px;padding:9px 0;width:100%;text-align:left;font-size:13.5px;color:var(--mute)}
+.jo button b{flex:none;width:3.4em;font-size:15.5px;font-weight:400;color:var(--ink)}.jo .on b{color:var(--acc)}
+.jo button.a{color:var(--acc);font-size:14px}
+@media(hover:hover){.jb:hover,.jo button:hover b{color:var(--acc)}}
 /* 편집을 여는 …에는 테두리가 없다(사용자 요청) */
 .chip.dots,.memoTags .chip.dots{box-shadow:none;background:none;padding:0 7px;color:var(--acc);font-size:15px}
 .kinds .als{font-size:13px;min-height:27px;padding:0 6px;color:var(--mute)}.stEd .seen{font-size:13.5px;min-height:34px}.fresh{border-bottom:1px solid var(--hair);margin-bottom:6px}.stFoot{display:flex;align-items:flex-end;gap:10px}.stFoot .kinds{flex:1}.stFoot .big{margin:0 -4px 5px 0}.scHead .als{flex:none;font-size:13px;min-height:34px;color:var(--mute)}.stEd [data-sk=keys]{font-size:14.5px;color:var(--mute);border:0;min-height:0;margin:0}.scX.big svg{width:16px;height:16px}
@@ -1509,22 +1519,31 @@ const cardHTML=(s,on)=>s.id===sceneEd?`<div class="card ${on?'cur':''}" data-s="
 /* 쓸 장면(카드)과 본문은 서로 연결하지 않는다. 카드 = 요약(jot)만, 본문 = body만 */
 const cardIds=c=>c.scenes.filter(id=>db.scenes[id].jot.trim());
 const qadd=c=>`<form class="qadd" data-qa="${c.id}"><input placeholder="장면을 적고 Enter" aria-label="새 장면" enterkeyhint="enter" autocomplete="off"><button class="a">추가</button></form>`;
-function cardsHTML(c){
- const q=curOf(c),ids=cardIds(c);
- return `<div class="sceneRun"><div class="linkHead"><span>장면</span>${ids.length>1?'<button class="a" data-a="linkMode" aria-expanded="false">장면 잇기</button>':''}</div>
- ${ids.map((id,i)=>(i?`<button hidden class="between" data-a="between" data-id="${id}">＋ 사이에 장면 넣기</button>`:'')+cardHTML(db.scenes[id],q?.id===id)).join('')}${qadd(c)}<div class="adds">${frags().length?`<button class="a" data-a="fromFrag" data-id="${c.id}">수첩의 조각에서 가져오기</button>`:''}${c===CH()&&!q?'<button class="a" data-a="askPart">쓸 장면 고르기</button>':''}</div></div>`
+/* 장면 잇기: 켰을 때만 장면 사이에 금빛 선과 점이 보인다. 이음말은 두 장면의 짝(뒤 장면의 links[앞 장면 id].k)에 붙어, 순서가 바뀌면 빈 곳이 되고 되돌리면 다시 이어진다. 원고와는 연결하지 않는다 */
+const LK={so:['그래서','앞 장면 때문에 벌어진 일'],but:['하지만','막히거나 뒤집힌 일'],mean:['그동안','같은 때 다른 곳에서'],then:['그 뒤','시간이 흐른 다음']};
+function joinHTML(id,prev){
+ const k=db.scenes[id].links[prev]?.k,w=LK[k]?.[0],open=V.lo===id;
+ return `<div class="join ${w?'':'gap'}"><button class="jb" data-a="join" data-id="${id}" aria-expanded="${open}">${w||'빈 곳 · 두 장면은 어떻게 이어지나요'}</button>${open?`<div class="jo">${Object.entries(LK).map(([x,[n,m]])=>`<button class="${x===k?'on':''}" data-a="joinSet" data-id="${id}" data-k="${x}" aria-pressed="${x===k}"><b>${n}</b><span>${m}</span></button>`).join('')}<button class="a" data-a="between" data-id="${id}">사이에 장면 넣기</button></div>`:''}</div>`
 }
-function linkMode(d,b){
- const opened=b.getAttribute('aria-expanded')!=='true';
- b.setAttribute('aria-expanded',String(opened));b.textContent=opened?'잇기 마치기':'장면 잇기';
- $$('.between',b.closest('.sceneRun')).forEach(x=>x.hidden=!opened)
+function cardsHTML(c){
+ const q=curOf(c),ids=cardIds(c),lk=ids.length>1&&V.lk===c.id;
+ return `<div class="sceneRun ${lk?'lk':''}"><div class="linkHead"><span>장면</span>${ids.length>1?`<button class="a" data-a="linkMode" data-id="${c.id}" aria-expanded="${lk}">${lk?'잇기 마치기':'장면 잇기'}</button>`:''}</div>
+ ${ids.map((id,i)=>(lk&&i?joinHTML(id,ids[i-1]):'')+cardHTML(db.scenes[id],q?.id===id)).join('')}${qadd(c)}<div class="adds">${frags().length?`<button class="a" data-a="fromFrag" data-id="${c.id}">수첩의 조각에서 가져오기</button>`:''}${c===CH()&&!q?'<button class="a" data-a="askPart">쓸 장면 고르기</button>':''}</div></div>`
+}
+const reJoin=(a,id)=>{vWeave();$(`[data-a=${a}][data-id="${id}"]`)?.focus({preventScroll:true})};
+function linkMode({id}){V.lk=V.lk===id?null:id;V.lo=null;reJoin('linkMode',id)}
+function join({id}){V.lo=V.lo===id?null:id;reJoin('join',id)}
+function joinSet({id,k}){
+ const r=T(),ids=cardIds(chOf(r,id)),p=ids[ids.indexOf(id)-1],s=db.scenes[id];if(!p)return;
+ if(s.links[p]?.k===k)delete s.links[p];else s.links[p]={k};
+ V.lo=null;s.updated=now();touchR(r);Store.touch();reJoin('join',id)
 }
 function between({id}){
  const r=T(),c=chOf(r,id),ids=cardIds(c),before=ids[ids.indexOf(id)-1];
  if(!before)return;
  let added=null;
  const context=(label,key)=>`<div class="near"><small>${label}</small><p>${esc(db.scenes[key].jot)}</p></div>`;
- sheet(`<h2>장면 잇기</h2>${context('앞 장면',before)}
+ V.lo=null;sheet(`<h2>사이에 장면 넣기</h2>${context('앞 장면',before)}
  <div class="insertScene">${ta('id="middle" autofocus aria-label="사이에 넣을 장면"', '', '앞의 일로 마음이 달라진 인물이 무슨 행동을 하는지 적어 보세요.')} </div>
  ${context('다음 장면',id)}
  <details class="sample"><summary>장면을 잇는 예시</summary><p>친구가 전화를 받지 않는다. → 둘이 역에서 마주친다.</p><p>불안해진 주인공이 막차 시간을 확인하고 역으로 달려간다. 친구는 그를 보고도 모른 척한다.</p><p>첫 행동은 둘이 만나는 이유를 만들고, 친구의 반응은 다음 대화의 실마리가 됩니다. 이미 자연스럽게 이어진다면 비워 두어도 좋습니다.</p></details>
@@ -1550,7 +1569,7 @@ function decouple(){
   for(const id of c.scenes.slice()){const s=db.scenes[id];if(!s.body.trim())continue;
    if(s.jot.trim()||s.place.trim()||s.note.trim()){const k=putScene(mkScene({st:r.id,jot:s.jot.trim()?s.jot:[s.place,s.note].filter(x=>x.trim()).join('\n'),place:s.jot.trim()?s.place:'',note:s.jot.trim()?s.note:'',...(s.jot.trim()&&s.memos?{memos:s.memos}:{}),people:s.people.slice(),links:s.links,done:true}));s.jot=s.place=s.note='';delete s.memos;s.links={};c.scenes.splice(c.scenes.indexOf(id),0,k.id);Store.touch(id)}}}
   const t=flat(r).flatMap(id=>Object.values(db.scenes[id].links).flatMap(l=>[l.cause,l.result,l.feel])).filter(x=>(x||'').trim());if(t.length){r.notes.unshift(foldNote(mkNote('memo','장면 사이에 적은 것',t.join('\n'))));Store.touch()}
-  flat(r).forEach(id=>{if(Object.keys(db.scenes[id].links).length){db.scenes[id].links={};Store.touch()}})}
+  flat(r).forEach(id=>{const L=db.scenes[id].links;if(Object.values(L).some(l=>[l.cause,l.result,l.feel].some(x=>(x||'').trim()))){db.scenes[id].links=Object.fromEntries(Object.entries(L).filter(([,l])=>l.k).map(([p,l])=>[p,{k:l.k}]));Store.touch()}})}
 }
 /* 장면을 줄줄이 적기: Enter마다 한 장, 여러 줄을 붙여 넣으면 줄마다 한 장 */
 function quickAdd(cid,txt){const r=T(),c=r.chapters.find(k=>k.id===cid),L=txt.split('\n').map(x=>x.replace(/^\s*(?:[-•·*]|\d+[.)])\s+/,'').trim()).filter(Boolean);if(!c||!L.length)return;
@@ -1859,6 +1878,7 @@ const setRow=n=>`<button class="note" data-a="setOpen" data-id="${n.id}"><span c
 const plotBox=(r,ph='어떤 이야기인지, 어디로 향하는지 떠오르는 만큼만')=>ta('data-r="plot" class="s plotin" aria-label="줄거리"',r.plot,ph);
 /* 쓰면서 보는 줄거리: 이번 화에 쓸 것, 아직 쓰지 않은 카드, 전체 줄거리, 바로 앞의 글 */
 let expandedChapter=null;
+/* `…`은 아직 고르지 않은 장면에만 둔다. 거기서는 글을 누르면 골라지므로, 고르지 않고 고치거나 지우는 길이 이것뿐이다. 지금 쓰는 장면과 다 쓴 장면은 글을 누르면 고친다 */
 /* 목록에서 장면을 누르면 바로 그 장면이 지금 쓰는 장면이 된다. 화면은 옮기지 않는다. 한 번 더 누르면 고친다 */
 let sceneWin=null;
 function sceneSel({id}){
@@ -1896,7 +1916,7 @@ function sceneRows(c){
   <button class="sceneCheck" data-a="planDone" data-id="${x.id}" data-keep aria-pressed="${x.done}" aria-label="${number}번째 장면 완료 표시"><span class="ck ${x.done?'on':''}"></span></button>
   <button class="sceneText" data-a="${cur||x.done?'card':'sceneSel'}" data-id="${x.id}" data-keep ${cur?'aria-current="step"':''}>
   <span class="sceneLine${x.done?' dn':''}"><small>${number}</small>${esc(x.jot)}</span></button>
-  ${cur?'<button class="a toRough" data-a="toRough" aria-label="장면 메모 쓰기">메모</button>':''}  <button class="sceneMore" data-a="card" data-id="${x.id}" aria-label="${number}번째 장면 고치기" title="장면 고치기">${I.more}${x.note.trim()?'<i></i>':''}</button></div>`]
+  ${cur?'<button class="a toRough" data-a="toRough" aria-label="장면 메모 쓰기">메모</button>':''}${cur||x.done?'':`<button class="sceneMore" data-a="card" data-id="${x.id}" aria-label="${number}번째 장면 고치기" title="장면 고치기">${I.more}${x.note.trim()?'<i></i>':''}</button>`}</div>`]
  });
  return header+`<div class="${all?'allScenes':'nearScenes'}">${olist('scene',items)}</div>`
 }
@@ -2336,7 +2356,7 @@ function trashSheet(){const K={scene:'장면',story:'이야기',person:'인물',
 async function backup(){await Store.flush();const ok=await give(`여백 백업 ${stamp()}.json`,new Blob([JSON.stringify(backupObj())],{type:'application/json'}));if(ok){db.settings.lastBackup=now();Store.touch();toast('백업 파일을 저장했습니다')}if(V.tab==='keep'&&!V.story)pKeep()}
 
 /* --- 누르기 --- */
-const A={sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,memoDel,sceneView,linkMode,between,shut,up,only,panL(){pan(!db.settings.hideL,!!db.settings.hideR)},panR(){pan(!!db.settings.hideL,!db.settings.hideR)},search:searchSheet,capture,bk(d){V.bk=d.k;render()},sbk(d){sbk=d.k;sideIn()},lesson:d=>lessonSheet(d.id),unpick(){V.sel.clear();pFrag()},weave:weaveSel,newStory:()=>nav({tab:'new',story:null}),blankStory:()=>beginDraft(false),mkStory:()=>beginDraft(true),
+const A={sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,memoDel,sceneView,linkMode,join,joinSet,between,shut,up,only,panL(){pan(!db.settings.hideL,!!db.settings.hideR)},panR(){pan(!!db.settings.hideL,!db.settings.hideR)},search:searchSheet,capture,bk(d){V.bk=d.k;render()},sbk(d){sbk=d.k;sideIn()},lesson:d=>lessonSheet(d.id),unpick(){V.sel.clear();pFrag()},weave:weaveSel,newStory:()=>nav({tab:'new',story:null}),blankStory:()=>beginDraft(false),mkStory:()=>beginDraft(true),
  resume(){const {r,ch,sc}=lastPlace();nav({story:r.id,mode:ch.rev?'read':'write',ch:ch.id,sc});if(V.mode==='write')focusScene(V.sc)},
  askPart:pickPart,nextPart:pickPart,askSc(d){const field=$('#sheet.on [data-s=jot]');if(field&&!field.value.trim()){toast('장면을 한 줄 적어 주세요');field.focus();return}if(!db.scenes[d.id]?.jot.trim())return;sheetClose=null;sheetFrom=null;shut();setCur(d.id)},beat(){V.bi++;strip()},foldStuck(){T().parts.filter(p=>p.ch===CH().id&&p.kind==='stuck').forEach(p=>p.done=true);V.bi=0;Store.touch();if($('#side'))sideIn();strip()},part:d=>partSheet(d.id),
  toggleFeedback(){V.expandFix=!V.expandFix;strip()},editFeedback,draftEnd,toDraft,stageUp,stage(d){const c=CH();if(!revising(c)||!STG[d.k]||c.rev.stage===+d.k)return;c.rev.stage=+d.k;Store.touch();vRead()},talk(){V.talk=!V.talk;vRead()},later:()=>gapList(),feed:()=>feedSheet('done'),goFix:d=>goFix(d.id),fixDone:fixSheet,fixMore(){const f=fixesOf(CH()).find(x=>x.m.id===V.fix);if(f?.m.ranges){const t=rangeStart(CH(),f.m);if(t)focusScene(t.sid,t.pos,t.pos);else toast("표시한 문장이 바뀌어 위치를 찾지 못했습니다")}else if(f?.sid){const i=markPos(f.m,db.scenes[f.sid].body);if(i>=0)focusScene(f.sid,i,i+f.m.quote.length);else toast('표시한 문장이 바뀌어 위치를 찾지 못했습니다')}},again(){const c=CH(),s=takeSnap(c,'다시 고치기 전');c.rev={stage:0,at:now(),draft:snaps.some(x=>x.id===c.rev?.draft)?c.rev.draft:s.id};T().done=false;Store.touch();vRead()},cmpDraft(){const id=CH().rev.draft;if(!snaps.some(s=>s.id===id))return toast('보관한 초고가 지워져 비교할 수 없습니다');nav({mode:'cmp',snap:id})},async origin(){const p=await Store.get('before-v4');if(p&&await give(`여백 원본 ${stamp()}.json`,new Blob([JSON.stringify({app:'yeobaek',v:3,at:new Date(p.at).toISOString(),db:p.db,snaps:p.snaps})],{type:'application/json'})))toast('원본을 저장했습니다')},
