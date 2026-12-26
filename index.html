@@ -796,7 +796,7 @@ const ago=t=>{const d=new Date(t),n=new Date(),k=x=>new Date(x.getFullYear(),x.g
 const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 
 /* ===== 인물 항목 ===== */
-const PF=[['line','소개','떠오르는 대로 적으세요. 한 줄이어도 괜찮습니다'],['want','원하는 것','이 이야기에서 끝까지 놓지 못하는 것'],['fears','두려워하는 것','가장 피하고 싶은 일'],['voice','말투','반말인지 존댓말인지, 말이 긴지 짧은지'],['lines','대사 예시','이 인물이 할 법한 말 두세 줄'],['rel','관계','다른 인물과 어떤 사이인지'],['who','인물 설정','외모, 나이, 성격, 특징, MBTI 등 떠오르는 대로'],['job','직업',''],['env','환경','사는 곳, 집안 형편, 자주 가는 곳, 주변 사람'],['call','호칭','자기를, 상대를 어떻게 부르는지'],['look','겉모습',''],['likes','좋아하는 것',''],['inner','속마음','겉으로 보이는 것과 다른 부분'],['memo','메모','과거, 비밀, 기억해 둘 것'],['keys','다른 이름','별명이나 성. 쉼표로 나눔']];
+const PF=[['line','소개','떠오르는 대로 적으세요. 한 줄이어도 괜찮습니다'],['who','인물 설정','외모, 나이, 성격, 특징, MBTI 등 떠오르는 대로'],['want','원하는 것','이 이야기에서 끝까지 놓지 못하는 것'],['fears','두려워하는 것','가장 피하고 싶은 일'],['voice','말투','반말인지 존댓말인지, 말이 긴지 짧은지'],['lines','대사 예시','이 인물이 할 법한 말 두세 줄'],['rel','관계','다른 인물과 어떤 사이인지'],['job','직업',''],['env','환경','사는 곳, 집안 형편, 자주 가는 곳, 주변 사람'],['call','호칭','자기를, 상대를 어떻게 부르는지'],['look','겉모습',''],['likes','좋아하는 것',''],['inner','속마음','겉으로 보이는 것과 다른 부분'],['memo','메모','과거, 비밀, 기억해 둘 것'],['keys','다른 이름','별명이나 성. 쉼표로 나눔']];
 
 /* ===== 새 구조 ===== */
 const blank=()=>({v:3,created:now(),scenes:{},stories:[],people:[],words:[],notes:[],lessons:[],trash:[],log:{},settings:{mode:'auto',fs:18,lh:2,font:'serif',lock:null,lastBackup:0,ov1:1}});
@@ -2249,10 +2249,10 @@ function snapBack(s){const r=T(),c=CH();takeSnap(c,'되돌리기 전');
 const extra=p=>!!p.only&&(!!R(p.only)||db.trash.some(t=>t.kind==='story'&&t.data.story.id===p.only));
 function addExtra(v){const r=T();newPerson(p=>{p.name=v;p.only=r.id;r.cast.push(p.id);touchR(r);Store.touch()})}
 const exForm=()=>'<form class="qadd" data-ex="1"><input placeholder="이 이야기에만 나올 인물을 적고 Enter" aria-label="이 이야기에만 나오는 인물" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form>';
-/* 인물은 이름, 자유롭게 적는 칸(소개), 메모만 먼저 보인다(메모는 사용자 요청). 나머지는 적어 둔 것과 직접 꺼낸 것만 보여 빈칸을 채우라고 하지 않는다 */
-const PFX=['want','fears','rel','who','voice'];
+/* 인물은 이름, 자유롭게 적는 칸(소개), 인물 설정, 메모만 먼저 보인다(인물 설정과 메모는 사용자 요청). 나머지는 적어 둔 것과 직접 꺼낸 것만 보여 빈칸을 채우라고 하지 않는다 */
+const PFX=['want','fears','rel','voice'];
 const pfSt=id=>V.pf?.id===id?V.pf:(V.pf={id,s:new Set(),all:false});
-const pfOn=(p,o)=>{const s=pfSt(p.id).s;return PF.filter(([k])=>k==='line'||k==='memo'||s.has(k)||(p[k]||'').trim()||(o[k]||'').trim())};
+const pfOn=(p,o)=>{const s=pfSt(p.id).s;return PF.filter(([k])=>['line','who','memo'].includes(k)||s.has(k)||(p[k]||'').trim()||(o[k]||'').trim())};
 const pfMore=(p,on)=>{const L=PF.filter(x=>!on.includes(x)),all=pfSt(p.id).all,a=L.filter(([k])=>PFX.includes(k)).sort((x,y)=>PFX.indexOf(x[0])-PFX.indexOf(y[0])),b=L.filter(([k])=>!PFX.includes(k)),B=([k,n])=>`<button type="button" class="a" data-a="pf" data-k="${k}" data-id="${p.id}">${n}</button>`;return L.length?`<div class="mv pfx"><small>더 적고 싶을 때만</small>${a.map(B).join('')}${b.length?all||!a.length?b.map(B).join(''):`<button type="button" class="a" data-a="pf" data-k="" data-id="${p.id}" aria-label="다른 항목 보기">${DOTS}</button>`:''}</div>`:''};
 const nameKeys=p=>({t:p.name,keys:[p.keys||'',/^[가-힣]{3}$/.test(p.name.trim())?p.name.trim().slice(1):''].join(',')});
 function extraSheet(id){const r=T(),p=P(id);if(!p)return;const x=extra(p),o=()=>r.over[id]||{},e=eff(r,p),L=pfOn(p,o()),nk=nameKeys(e),mc=mentions(r,nk).length;
