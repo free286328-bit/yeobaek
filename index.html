@@ -1280,7 +1280,7 @@ function drawPop(ed){
  const p=$('#pop');if(!p)return;const L=fragTags(),on=toTags();
  p.innerHTML=`<div class="in">${ed?'<div id="tgL"></div>':`<div class="chips memoTags">${L.map(t=>`<button type="button" class="chip ${on.includes(t)?'got':''}" data-a="ftag" data-t="${esc(t)}" data-keep>${esc(t)}</button>`).join('')}</div>`}</div><form class="qadd" id="tgN"><input placeholder="새 태그" aria-label="새 태그" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form>${L.length?`<button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button>`:''}`;
  if(ed)drawTagEdit();const e=$('.popEd',p);if(e)e.onclick=()=>{if(p.contains(document.activeElement))document.activeElement.blur();drawPop(!ed)};
- $('#tgN').onsubmit=ev=>{ev.preventDefault();const i=$('#tgN input'),A=db.settings.ftags,N=cleanTags(i.value);if(!N.length)return;N.forEach(t=>A.includes(t)||A.push(t));Store.touch();if(!ed)putFrag([...new Set([...toTags(),...N])]);else drawTags();drawPop(ed);$('#tgN input').focus({preventScroll:true})};
+ $('#tgN').onsubmit=ev=>{ev.preventDefault();const i=$('#tgN input'),A=db.settings.ftags,N=cleanTags(i.value);if(!N.length)return;N.forEach(t=>A.includes(t)||A.push(t));Store.touch();/* 만들기만 하고 글에 붙이지 않는다(사용자 요청). 붙이는 것은 태그를 눌렀을 때만 */drawTags();drawPop(ed);$('#tgN input').focus({preventScroll:true})};
  placePop()
 }
 function tagPop(d,b){
@@ -1833,7 +1833,7 @@ function drawCats(){
 function catPop(d,b){
  if($('#pop'))return closePop();const a=app.getBoundingClientRect(),k=b.getBoundingClientRect();popAt={x:k.left-a.left,t:k.top-a.top,b:k.bottom-a.top};
  app.insertAdjacentHTML('beforeend','<div id="pop" role="dialog" aria-label="설정의 종류"><div class="in"><div id="ctL"></div></div><form class="qadd" id="ctN"><input placeholder="새 종류" aria-label="새 종류" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form></div>');drawCats();placePop();
- $('#ctN').onsubmit=e=>{e.preventDefault();const i=$('#ctN input'),n=i.value.trim(),r=T(),L=catsOf(r);if(!n)return;if(!L.includes(n)){L.splice(L.indexOf('기타'),0,n);r.cats=L;touchR(r);Store.touch()}const s=setEd&&findSet(setEd);if(s){s.cat=n;kindsOn=false;Store.touch()}i.value='';drawCats();placePop();i.focus({preventScroll:true})}
+ $('#ctN').onsubmit=e=>{e.preventDefault();const i=$('#ctN input'),n=i.value.trim(),r=T(),L=catsOf(r);if(!n)return;if(!L.includes(n)){L.splice(L.indexOf('기타'),0,n);r.cats=L;touchR(r);Store.touch()}i.value='';drawCats();placePop();i.focus({preventScroll:true})}
 }
 /* 메모(나를 위한 말, 거둘 복선)와 설정(쓰면서 찾아보는 자료)은 쓰임이 달라 칸을 나눈다 */
 const setRow=n=>`<button class="note" data-a="setOpen" data-id="${n.id}"><span class="s" style="font-size:17px">${esc(n.t||'이름 없음')}</span>${n.x.trim()?`<span class="stX">${esc(n.x.trim())}</span>`:''}</button>`;
