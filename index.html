@@ -702,6 +702,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .ordr.drag::after,.card.drag::after{content:"";position:absolute;inset:-25px -12px;z-index:-2;pointer-events:none;--k:var(--bg);background:linear-gradient(transparent,var(--k) 24px,var(--k) calc(100% - 24px),transparent)}#side .ordr.drag::after{--k:var(--side)}#sheet .ordr.drag::after{--k:var(--paper)}
 /* 메모가 있는 장면은 글 아래에 개수를 보인다. 지금 쓰는 장면은 바로 아래에 메모가 펼쳐져 있어 뺀다(사용자 요청) */
 .sceneMemo{display:block;margin-top:2px;font-size:12.5px;line-height:1.6;color:var(--mute)}
+#side .sceneWindow .toRough{min-width:36px;justify-content:center}
 </style>
 </head>
 <body spellcheck="false">
@@ -2092,6 +2093,8 @@ function moveScenes(){
   rows().forEach(x=>{const a=at.get(x.dataset.oid);if(a==null)x.animate([{opacity:0},{opacity:1}],{duration:300});else if(Math.abs(a-top(x))>1)x.animate([{transform:`translateY(${a-top(x)}px)`},{transform:'none'}],o)});
   const d=R.map((x,i)=>r0[i]-top(x));R.forEach((x,i)=>Math.abs(d[i])>1&&x.animate([{transform:`translateY(${d[i]}px)`},{transform:'none'}],o))},150)
 }
+/* 지금 쓰는 장면의 단추: 메모가 있으면 개수만, 없으면 ‘메모’(사용자 요청). 메모를 더하거나 지우면 setMemos가 바로 맞춘다 */
+const roughLab=s=>{const n=memosOf(s).length;return `data-sc="${s.id}" aria-label="${n?`장면 메모 ${n}개`:'장면 메모 쓰기'}">${n||'메모'}`};
 function sceneRows(c){
  const list=cardIds(c).map(id=>db.scenes[id]),q=curOf(c),n=list.length;
  const all=expandedChapter===c&&n>3,H=sceneHold?.c===c.id&&sceneHold.ids.every(id=>list.some(x=>x.id===id))?new Set(sceneHold.ids):null;
@@ -2105,7 +2108,7 @@ function sceneRows(c){
   <button class="sceneCheck" data-a="planDone" data-id="${x.id}" data-keep aria-pressed="${x.done}" aria-label="${number}번째 장면 완료 표시"><span class="ck ${x.done?'on':''}"></span></button>
   <button class="sceneText" data-a="${cur||x.done?'card':'sceneSel'}" data-id="${x.id}" data-keep ${cur?'aria-current="step"':''}>
   <span class="sceneLine${x.done?' dn':''}"><small>${number}</small>${esc(x.jot)}</span>${!cur&&memosOf(x).length?`<span class="sceneMemo">메모 ${memosOf(x).length}</span>`:''}</button>
-  ${cur?'<button class="a toRough" data-a="toRough" aria-label="장면 메모 쓰기">메모</button>':''}${cur||x.done?'':`<button class="sceneMore" data-a="card" data-id="${x.id}" aria-label="${number}번째 장면 고치기" title="장면 고치기">${I.more}</button>`}</div>`]
+  ${cur?`<button class="a toRough" data-a="toRough" ${roughLab(x)}</button>`:''}${cur||x.done?'':`<button class="sceneMore" data-a="card" data-id="${x.id}" aria-label="${number}번째 장면 고치기" title="장면 고치기">${I.more}</button>`}</div>`]
  });
  return header+`<div class="${all?'allScenes':'nearScenes'}">${olist('scene',items)}</div>`
 }
@@ -2125,8 +2128,7 @@ function memosOf(s){
 }
 function setMemos(s,L){
  s.memos=L;s.note=joinMemos(L);s.updated=now();touchR(R(s.st));Store.touch();
- const more=$(`#side .sceneMore[data-id="${s.id}"]`),dot=more&&$('i',more);
- if(more&&!!s.note.trim()!==!!dot){if(dot)dot.remove();else more.append(document.createElement('i'))}
+ const b=$(`#side .toRough[data-sc="${s.id}"]`),n=L.length;if(b){b.textContent=n||'메모';b.setAttribute('aria-label',n?`장면 메모 ${n}개`:'장면 메모 쓰기')}
 }
 const MD='yeobaek3-md';
 const drafts=()=>{try{return JSON.parse(ls.get(MD)||'{}')||{}}catch(e){return {}}};
