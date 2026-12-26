@@ -608,7 +608,8 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .tgr .scX{margin:0}
 .s.noT{color:var(--mute);opacity:.6;letter-spacing:.14em}
 .stX{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--mute);margin-top:2px;white-space:pre-line}
-.stEd [data-sk=t]{font-size:17px}.stEd [data-sk=x]{min-height:4.2em;max-height:none;margin-top:4px;border-bottom:1px solid var(--line)}.stEd .f{margin-top:12px}.ordr:has(>.stEd)>.grip{display:none}
+.stEd [data-sk=t]{font-size:17px}.stEd [data-sk=x]{min-height:4.2em;max-height:none;margin-top:4px;border-bottom:1px solid var(--line)}.stEd .f{margin-top:12px}.ordr:has(>.stEd)>.grip,.ordr:has(>.ntEd)>.grip{display:none}
+.ntFoot{display:flex;align-items:center;gap:18px;margin-top:2px}.ntTag{flex:1;min-width:0}.ntTag input{min-height:38px;border:0;font-size:16px}
 /* 세계관처럼 긴 설정은 넓게 펼쳐 쓴다 */
 #sheet .long{min-height:min(38vh,340px);font-size:17px;line-height:1.95}@media(min-width:900px){#sheet:has(.bigSet){width:min(760px,92%)}}
 .scEd .memoLab{margin-top:14px;font-size:14px;color:var(--mute)}.scEd .edR{justify-content:flex-end;margin-top:4px}.scHead{display:flex;align-items:flex-start;gap:8px}.scHead textarea{flex:1}.scX{flex:none;width:32px;min-width:0;height:34px;margin:0 -4px 0 0;color:var(--mute)}.scX.sure{width:auto;color:var(--warn);font-size:14px;padding:0 4px}.scX svg{width:17px;height:17px}.ordr:has(>.scEd)>.grip{display:none}.card .scEd{padding:12px 0 8px}.weave .memos.ed .tagTop{background:var(--bg);--pt:0px}
@@ -1044,7 +1045,7 @@ const Hist={
   if(back)g.post=cur;to.push(g);this.at=now()
  },
  apply(s){
-  this.mute=true;clearTimeout(walT);sceneEd=memoEd=fragEd=setEd=setNew=null;stash();const m=spots[spotKey()],d=this.cl(s.d),old=db.scenes;
+  this.mute=true;clearTimeout(walT);sceneEd=memoEd=fragEd=setEd=setNew=noteEd=null;stash();const m=spots[spotKey()],d=this.cl(s.d),old=db.scenes;
   for(const id in d.scenes){if(!old[id]||old[id].body!==d.scenes[id].body)Store.text.add(id);Store.gone.delete(id)}for(const id in old)if(!d.scenes[id])Store.gone.add(id);
   const keep={settings:db.settings,sv:db.sv,log:db.log};for(const k in db)delete db[k];Object.assign(db,d,keep);db.settings.ftags=s.tags.slice();
   for(const x of s.sn){const n=snaps.find(y=>y.id===x.id);if(!n){const c={...x};Store.snapDel.delete(c.id);snaps.push(c);Store.snapPut.add(c)}else if(n.ch!==x.ch){n.ch=x.ch;Store.snapPut.add(n)}}
@@ -1163,7 +1164,7 @@ const ta=(a,v,ph='',o='')=>`<textarea rows="1" writingsuggestions="false" ${a} p
 
 /* --- 이동 --- */
 function nav(o,dir='fwd',push=true){
- closePop();if(setEd)setTidy();stash();sceneEd=null;
+ closePop();if(setEd)setTidy();if(noteEd)noteTidy();stash();sceneEd=null;
  const same=!!V.story===!!('story' in o?o.story:V.story);if('story' in o&&o.story!==V.story||'ch' in o&&o.ch!==V.ch)V.fix=null;
  leaveEditor();Object.assign(V,o);if(push)history.pushState(pick(),'');render(dir,same);
 }
@@ -1306,8 +1307,8 @@ function tagPop(d,b){
 document.addEventListener('pointerdown',e=>{if($('#pop')&&!e.target.closest('#pop,[data-a=tagPop],[data-a=catPop],#toast'))closePop()},true);
 addEventListener('resize',placePop);
 const inTag=s=>!V.ft||tagsOf(s).includes(V.ft);
-const tagSel=f=>f.closest('#sheet')?(o=>o.k?o.tags||[]:tagsOf(o))(tagObj()):V.capT;
-function putTags(f,t){if(f.closest('#sheet')){const s=tagObj();setTags(s,t);kin(s)}else V.capT=[...new Set(t)];$('.chips',f).innerHTML=tagChips(tagSel(f),f.closest('#sheet')&&tagObj().k?noteTags():undefined)}
+const tagSel=f=>f.matches('.ntTag')?memos().find(n=>n.id===noteEd)?.tags||[]:f.closest('#sheet')?(o=>o.k?o.tags||[]:tagsOf(o))(tagObj()):V.capT;
+function putTags(f,t){if(f.matches('.ntTag')){const n=memos().find(n=>n.id===noteEd);if(n){setTags(n,t);$$('.xtN').forEach(e=>e.innerHTML=chipX(n.tags,'noteX',n.id))}return}if(f.closest('#sheet')){const s=tagObj();setTags(s,t);kin(s)}else V.capT=[...new Set(t)];$('.chips',f).innerHTML=tagChips(tagSel(f),f.closest('#sheet')&&tagObj().k?noteTags():undefined)}
 function addTags(f){const i=$('input',f),t=cleanTags(i.value);i.value='';if(t.length)putTags(f,[...tagSel(f),...t])}
 function kin(s){const e=$('#kin');if(!e)return;const of=s.k?x=>x.tags||[]:tagsOf,t=of(s),L=(s.k?memos():frags()).filter(x=>x!==s).map(x=>[x,of(x).filter(y=>t.includes(y))]).filter(x=>x[1].length).sort((x,y)=>y[1].length-x[1].length);e.innerHTML=L.length?`<div class="lab" style="margin-top:22px">태그가 같은 ${s.k?'메모':'조각'}</div>${L.map(([x,y])=>`<button class="note" data-a="kin" data-id="${x.id}"><span class="s">${esc(s.k?x.x.trim().split('\n')[0]||'아직 쓰지 않은 메모':headOf(x))}</span><span class="t">${esc(y.join(' · '))}</span></button>`).join('')}`:''}
 
@@ -1590,7 +1591,7 @@ document.addEventListener('compositionend',e=>{
  },30)
 });
 /* 이미 적은 메모와 조각을 고칠 때도 Enter로 끝낸다 */
-const quickOf=t=>QUICK[t.id]||(t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:t.dataset?.sk&&t.dataset.sk!=='x'?setNext:null);
+const quickOf=t=>QUICK[t.id]||(t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:t.dataset?.nj?noteClose:t.dataset?.sk&&t.dataset.sk!=='x'?setNext:null);
 document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||e.target.dataset.sk||!touch())){e.preventDefault();f()}});
 /* 질문 칸에서는 Enter가 다음 질문. 한글 조합이 끝난 뒤에만 온다 */
 document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if(xf){e.preventDefault();const i=$('input',xf),v=i.value.trim();if(!v)return i.focus();addExtra(v);sideIn();const f=$('[data-ex] input');f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'});return}const tg=e.target.closest('[data-tg]');if(tg){e.preventDefault();addTags(tg);return}const l=e.target.closest('[data-ls]');if(l){e.preventDefault();const i=$('input',l);if(!i.value.trim())return;addLesson(i.value,null);pLesson();$('[data-ls] input').focus({preventScroll:true});return}const f=e.target.closest('[data-qa]');if(!f)return;e.preventDefault();quickAdd(f.dataset.qa,$('input',f).value)});
@@ -1669,6 +1670,7 @@ function sceneClose(){const t=$('[data-scj]'),no=t&&!t.value.trim();const id=sce
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='memoIn'){const id=t.closest('[data-memos]').dataset.memos;setDraft(id,{...draftOf(id),x:t.value});grow(t);return}
  if(t.dataset.sk){const n=findSet(t.closest('[data-st]').dataset.st);if(!n||Store.closed)return;n[t.dataset.sk]=t.value;grow(t);touchR(T());Store.touch();return}
+ if(t.dataset.nj){const n=memos().find(n=>n.id===t.dataset.nj);if(!n||Store.closed)return;if(t.value.trim()){n.x=t.value;Store.touch()}grow(t);return}
  if(t.dataset.fj){const s=db.scenes[t.dataset.fj];if(!s||Store.closed)return;s.jot=t.value;s.updated=now();Store.touch();grow(t);return}
  if(t.dataset.memo){const s=db.scenes[t.closest('[data-memos]').dataset.memos],m=s&&memosOf(s).find(m=>m.id===t.dataset.memo);if(!m||Store.closed)return;m.x=t.value;setMemos(s,s.memos);grow(t);return}
  if(t.dataset.s&&t.closest('[data-scf]')){const s=db.scenes[t.closest('[data-scf]').dataset.scf];if(!s)return;if(t.dataset.s==='jot'&&!t.value.trim()){grow(t);return}s[t.dataset.s]=t.value;s.updated=now();touchR(R(s.st));grow(t);Store.touch();const x=$(`.card[data-s="${s.id}"] .x`);if(x&&t.dataset.s==='jot')x.textContent=headOf(s)}
@@ -1751,7 +1753,7 @@ document.addEventListener('keydown',e=>{const t=e.target;
  if(quickOf(t)&&(e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter')&&(e.ctrlKey||e.metaKey)){e.preventDefault();const go=()=>{nlOK=true;t.focus({preventScroll:true});document.execCommand('insertText',false,'\n');nlOK=false};if(e.isComposing){t.blur();setTimeout(go,0)}else go();return}
  if(quickOf(t)&&e.key==='Enter')nlOK=e.shiftKey;
  if(e.key==='Enter'&&t.dataset?.home!=null){e.preventDefault();goHome();return}
- if(e.key==='Escape'){if($('#pop'))closePop();else if(setEd&&t.closest?.('.stEd'))setClose();else if($('#sheet').classList.contains('on'))shut();else if($('.picked'))unsel();return}
+ if(e.key==='Escape'){if($('#pop'))closePop();else if(setEd&&t.closest?.('.stEd'))setClose();else if(noteEd&&t.closest?.('.ntEd'))noteClose();else if($('#sheet').classList.contains('on'))shut();else if($('.picked'))unsel();return}
  if(e.key==='Tab'&&$('#sheet').classList.contains('on')){const f=$$('#sheet button,#sheet input,#sheet textarea').filter(x=>x.offsetParent);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&(t===a||t.id==='sheet')){e.preventDefault();z.focus()}else if(!e.shiftKey&&t===z){e.preventDefault();a.focus()}else if(!$('#sheet').contains(t)){e.preventDefault();a.focus()}}return}
  if(e.key==='Enter'&&!e.isComposing&&t.classList?.contains('ttl')){e.preventDefault();$('textarea.b',main)?.focus();return}
  if(t.dataset?.b&&!e.isComposing&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&t.selectionStart===t.selectionEnd){const a=$$('textarea.b',main),i=a.indexOf(t);if(e.key==='ArrowUp'&&t.selectionStart===0&&a[i-1]){e.preventDefault();a[i-1].focus();a[i-1].setSelectionRange(1e9,1e9)}else if(e.key==='ArrowDown'&&t.selectionStart===t.value.length&&a[i+1]){e.preventDefault();a[i+1].focus();a[i+1].setSelectionRange(0,0)}}
@@ -1800,7 +1802,7 @@ function sideIn(){const el=$('#side .sidein'),r=T();if(!el)return;el.style.setPr
  if(k==='plot')el.innerHTML=plotHTML(r);
  else if(k==='people'){const ids=[...new Set([...(s?s.people:[]),...r.cast])].filter(id=>P(id)&&(!extra(P(id))||P(id).only===r.id));el.innerHTML=(ids.map(id=>{const p=P(id),e=eff(r,p),o=r.over[id]||{};return `<div class="who" data-a="extra" data-id="${id}"><div class="btw"><h3>${esc(nameOf(e))}</h3><button class="ic" data-a="extra" data-id="${id}" aria-label="${esc(nameOf(e))} 고치기">${I.more}</button></div>${(e.line||'').trim()?`<p class="wl ${(o.line||'').trim()?'ov':''}">${esc(e.line)}</p>`:''}<dl>${PF.filter(([f])=>f!=='keys'&&f!=='line'&&(e[f]||'').trim()).map(([f,n])=>`<dt>${n}</dt><dd class="${(o[f]||'').trim()?'ov':''}">${esc(e[f])}</dd>`).join('')}</dl></div>`}).join('')||'<p class="empty">나오는 인물을 골라 두면 쓰면서 말투와 관계를 볼 수 있습니다.</p>')+`<button class="a" data-a="cast">인물 고르기</button>${exForm()}`}
  else if(k==='set'){el.innerHTML=setHTML(r,s);setKey=hitKey(r,s)}
- else if(k==='memo')el.innerHTML=notesHTML(r)
+ else if(k==='memo')el.innerHTML=notesHTML(r,1)
  else el.innerHTML=`<div class="seg sheetseg">${BK.slice(0,2).map(([a,n])=>`<button data-a="sbk" data-k="${a}" data-keep class="${sbk===a?'on':''}">${n}</button>`).join('')}</div>`+(sbk==='frag'?fragHTML(r):db.words.length?`<p class="t">누르면 커서 자리에 들어갑니다.</p>${db.words.map(w=>`<button class="note" data-a="useWord" data-id="${w.id}" data-keep><span class="s" style="font-size:17px">${esc(w.w)}</span>${w.mean?`<span class="t">${esc(w.mean)}</span>`:''}</button>`).join('')}`:'<p class="empty">수첩에 담은 어휘를 여기서 꺼내 쓸 수 있습니다.</p>');
  const f=V.mode==='write'&&V.fix&&fixOf(V.fix);
  if(wide()&&f&&!f.done)el.insertAdjacentHTML('afterbegin',`<div class="activeFeedback"><div class="btw"><small>반영 중 · ${esc(STG[f.stage]?.n||'피드백')}</small>${f.quote?'<button class="a" data-a="fixMore" data-keep>위치 보기</button>':''}</div><p>${esc(f.note||f.quote)}</p></div>`);
@@ -2013,7 +2015,20 @@ function plotHTML(r){const c=CH(),i=r.chapters.indexOf(c),pv=i>0?chText(r.chapte
 
 
 function newSet(d){setTidy();const r=T(),n=mkNote('set','','',{cat:d.k,kc:1});r.notes.push(n);Store.touch();setOpen({id:n.id},null,true)}
-function notesHTML(r){const row=n=>`<button class="note ${n.done?'done':''}" data-a="note" data-id="${n.id}">${esc(n.x)}${n.tags?.length?`<span class="t">${esc(n.tags.join(' · '))}</span>`:''}</button>`,L=noteTags(nk);if(V.nt&&!L.some(x=>x[0]===V.nt))V.nt='';
+/* 메모와 복선도 창을 띄우지 않고 그 자리에서 고친다(사용자 요청). Enter나 바깥 누르기로 끝나고, 옮기기 같은 나머지는 ‘더 보기’에 있다 */
+let noteEd=null;
+const noteBox=()=>$(`${$('#sheet.on #notesBox[data-k=memo]')?'#sheet':'#side'} .ntEd`);
+const noteEdit=n=>`<div class="memoEd ntEd"><div class="scHead">${ta(`data-nj="${n.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="${NK[n.k]} 고치기"`,n.x)}<button class="ic scX" data-a="noteDel" data-id="${n.id}" aria-label="${NK[n.k]} 삭제" title="${NK[n.k]} 삭제">${I.x}</button></div><div class="xtN">${chipX(n.tags||[],'noteX',n.id)}</div><div class="ntFoot"><form class="ntTag" data-tg="1"><input placeholder="태그" aria-label="태그 붙이기" autocomplete="off" enterkeyhint="done"></form>${n.k==='thread'?`<button class="a" data-a="noteDone" data-id="${n.id}">${n.done?'남은 복선으로':'거둔 복선으로'}</button>`:''}<button class="a" data-a="noteMore" data-id="${n.id}">더 보기</button></div></div>`;
+function drawNotes(){const S=['#side .sidein','#sheet .in'].map(q=>[q,$(q)?.scrollTop||0]),b=$('#notesBox[data-k=memo]');if(b){b.innerHTML=notesHTML(T());$$('textarea',b).forEach(grow)}if($('#side #noteIn'))sideIn();S.forEach(([q,y])=>{const e=$(q);if(e)e.scrollTop=y})}
+function noteTidy(){const e=noteBox(),n=noteEd&&T()&&memos().find(n=>n.id===noteEd),i=e&&$('.ntTag input',e),g=i?cleanTags(i.value):[];if(n&&g.length)setTags(n,[...(n.tags||[]),...g]);noteEd=null}
+function noteOpen(d){if(noteEd===d.id)return;noteTidy();noteEd=d.id;drawNotes();const e=noteBox(),x=e&&$('textarea',e);if(!x)return;x.focus({preventScroll:true});x.setSelectionRange(x.value.length,x.value.length);e.scrollIntoView({block:'nearest'});revealField()}
+function noteClose(){const x=noteBox()&&$('textarea',noteBox()),no=x&&!x.value.trim();noteTidy();drawNotes();if(no)toast('빈 글은 저장하지 않았습니다. 없애려면 삭제를 눌러 주세요')}
+function noteDel(d,b){if(!sure(b))return;const r=T(),n=memos().find(n=>n.id===d.id);if(!n)return;noteEd=null;const e={id:uid(),kind:'note',at:now(),name:n.x.slice(0,40),data:{...n},story:db.notes.includes(n)?null:r.id};db.trash.unshift(e);r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);Store.touch();drawNotes();toast('휴지통으로 옮겼습니다','되돌리기',()=>{restore(e);redoNotes()})}
+function noteX(d){const n=memos().find(n=>n.id===d.id);if(!n)return;setTags(n,(n.tags||[]).filter(x=>x!==d.t));$$('.xtN').forEach(e=>e.innerHTML=chipX(n.tags,'noteX',n.id))}
+function noteDone(d){const n=memos().find(n=>n.id===d.id);if(!n)return;noteTidy();n.done=!n.done;Store.touch();drawNotes()}
+function noteMore(d){noteTidy();drawNotes();noteSheet(d.id)}
+document.addEventListener('click',e=>{const id=noteEd;if(!id||e.composedPath().some(n=>n.matches?.('.ntEd,#toast,[data-a=noteOpen]')))return;setTimeout(()=>{if(noteEd===id&&V.story)noteClose()},0)});
+function notesHTML(r,side){const ed=!side||!$('#sheet.on #notesBox[data-k=memo]'),row=n=>ed&&n.id===noteEd?noteEdit(n):`<button class="note ${n.done?'done':''}" data-a="noteOpen" data-id="${n.id}">${esc(n.x)}${n.tags?.length?`<span class="t">${esc(n.tags.join(' · '))}</span>`:''}</button>`,L=noteTags(nk);if(V.nt&&!L.some(x=>x[0]===V.nt))V.nt='';
  return `<div class="seg sheetseg">${['memo','thread'].map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div>${ta('id="noteIn" enterkeyhint="enter" class="add"',ls.get(ND)||'',({memo:'잊지 않을 것',thread:'나중에 거둘 것'}[nk])+(touch()?' 한 줄':'을 적고 Enter'))}<div class="row end tk" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${barHTML(L,V.nt,'ftn')}${olist(nk,noteList(nk).filter(n=>!V.nt||n.tags?.includes(V.nt)).map(n=>[n.id,row(n)]))}`}
 function redoNotes(){const b=$('#notesBox');if(b){b.innerHTML=b.dataset.k==='set'?setHTML(T(),null):notesHTML(T());$$('textarea',b).forEach(grow)}if(V.mode==='weave')vWeave();if($('#side'))sideIn()}
 function notesSheet(k){const set=k==='set';sheet(`<h2>${set?'설정':'메모와 복선'}</h2><div id="notesBox" data-k="${set?'set':'memo'}">${set?setHTML(T(),null):notesHTML(T())}</div>`,()=>{if($('#side'))sideIn()})}
@@ -2373,7 +2388,7 @@ const A={sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,mem
  scMenu:d=>scMenu(d.id),side(){if(wide())return;V.side?closeSide():side(V.lastSide||'plot')},sideX:closeSide,sideTab(d){V.lastSide=d.k;side(d.k)},q:d=>put(d.v),brk(){const t=lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`);if(t)cut(t.dataset.b,t.selectionStart,false)},
  snap(){const c=CH();if(!c.scenes.some(id=>db.scenes[id].body.trim())){toast('아직 쓴 글이 없습니다');return}const s=takeSnap(c);if($('#sheet').classList.contains('on'))shut();toast('지금 원고를 보관했습니다','비교',()=>nav({mode:'cmp',snap:s.id}))},cmp(d){shut();nav({mode:'cmp',snap:d.id})},snapBack:d=>snapBack(snaps.find(s=>s.id===d.id)),snapDel(d){const s=snaps.find(s=>s.id===d.id);ask('보관한 원고를 지울까요','지금 쓰고 있는 글은 그대로입니다. 이 보관본은 되돌릴 수 없습니다.','지우기',()=>{dropSnap(s);nav({mode:'read',snap:null},'back')})},
  chGo(d){const r=T(),c=r.chapters[r.chapters.indexOf(CH())+ +d.d];if(c)nav({ch:c.id,sc:null},+d.d>0?'fwd':'back')},toCh(d){const c=T().chapters.find(c=>c.id===d.id);nav({ch:d.id,sc:null})},
- cast:castSheet,extra(d,b){const g=getSelection();if(b.tagName!=='BUTTON'&&!g.isCollapsed&&b.contains(g.anchorNode)&&String(g).trim())return;extraSheet(d.id)},toPerson(d){nav({story:null,tab:'people',person:d.id,ptab:V.story})},nk(d){nk=d.k;redoNotes()},newSet,setCat(d){setCat=d.k;redoNotes()},insFrag:d=>insFrag(d.id),addFrag(){const e=$('#fragIn'),v=e.value.trim();if(!v)return e.focus();putScene(mkScene({jot:v,for:V.story,tags:V.capT.slice()}));V.capT=V.ft?[V.ft]:[];ls.del(FD);const f=document.activeElement===e;sideIn();if(f)$('#fragIn').focus({preventScroll:true});toast('담았습니다')},addNote(){const e=$('#sheet.on #noteIn')||$('#side #noteIn'),v=e.value.trim();if(!v)return e.focus();T().notes.unshift(mkNote(nk,'',v,{tags:V.nt?[V.nt]:[]}));ls.del(ND);Store.touch();const f=document.activeElement===e;redoNotes();if(f)($('#sheet.on #noteIn')||$('#side #noteIn'))?.focus({preventScroll:true});toast('남겼습니다')},note:d=>noteSheet(d.id),useWord(d){put(db.words.find(w=>w.id===d.id).w)},
+ cast:castSheet,extra(d,b){const g=getSelection();if(b.tagName!=='BUTTON'&&!g.isCollapsed&&b.contains(g.anchorNode)&&String(g).trim())return;extraSheet(d.id)},toPerson(d){nav({story:null,tab:'people',person:d.id,ptab:V.story})},nk(d){nk=d.k;redoNotes()},noteOpen,noteDel,noteX,noteDone,noteMore,newSet,setCat(d){setCat=d.k;redoNotes()},insFrag:d=>insFrag(d.id),addFrag(){const e=$('#fragIn'),v=e.value.trim();if(!v)return e.focus();putScene(mkScene({jot:v,for:V.story,tags:V.capT.slice()}));V.capT=V.ft?[V.ft]:[];ls.del(FD);const f=document.activeElement===e;sideIn();if(f)$('#fragIn').focus({preventScroll:true});toast('담았습니다')},addNote(){const e=$('#sheet.on #noteIn')||$('#side #noteIn'),v=e.value.trim();if(!v)return e.focus();T().notes.unshift(mkNote(nk,'',v,{tags:V.nt?[V.nt]:[]}));ls.del(ND);Store.touch();const f=document.activeElement===e;redoNotes();if(f)($('#sheet.on #noteIn')||$('#side #noteIn'))?.focus({preventScroll:true});toast('남겼습니다')},note:d=>noteSheet(d.id),useWord(d){put(db.words.find(w=>w.id===d.id).w)},
  rep:repSheet,
  newPerson:()=>newPerson(),person:d=>nav({person:d.id,ptab:''}),ptab(d){V.ptab=d.id;pPerson();$$('textarea',main).forEach(grow)},pf(d){const s=pfSt(d.id);d.k?s.s.add(d.k):s.all=true;const sh=$('#sheet').classList.contains('on'),q=()=>sh?$('#sheet .in'):$('.scroll',main),y=q()?.scrollTop||0;if(sh){sheetClose=null;extraSheet(d.id)}else{pPerson();$$('textarea',main).forEach(grow)}if(q())q().scrollTop=y;const t=d.k&&$(sh?`#sheet [data-xp=${d.k}]`:`#main [data-p=${d.k}],#main [data-o=${d.k}]`);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}},pMenu,reset(d,b){const t=$('textarea',b.closest('.f'));t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))},
  newWord:()=>wordSheet(null),word:d=>wordSheet(db.words.find(w=>w.id===d.id)),
