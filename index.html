@@ -618,6 +618,16 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .memoTags .chip.dots:first-child{margin-left:-7px}
 .frow .note{padding-bottom:12px}
 .plTop{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.plTop .seg{margin:0}.plPick{flex:none;font-size:14px;min-height:40px}#side .plotin{border-bottom:0;margin-top:8px}.sceneHead .sceneView:first-child{margin-left:0}
+/* 누르면 그 자리에서 고치므로, 보는 글과 고치는 글의 크기·줄 간격·여백·너비를 똑같이 맞춘다(사용자 요청: 누를 때 글자가 움직이지 않게) */
+.memoEd.frEd textarea,.memoEd.ntEd textarea,.memoEd.mmEd textarea{line-height:1.75}
+.frEd .scHead,.ntEd .scHead,.mmEd .scHead{gap:0}.frEd .edM,.ntEd .edM{margin:0;width:32px}.frEd .scX,.ntEd .scX,.mmEd .scX{margin:0;width:28px}
+.scHead .scX.sure{width:auto}
+.olist[data-ord=memo] .note,.olist[data-ord=thread] .note{font-size:16px}
+#side .olist[data-ord=frag] .note,#side .fragEtc .frow .note,.olist[data-ord=memo] .note,.olist[data-ord=thread] .note{padding-right:32px}
+#side .memoEd.frEd{padding:13.5px 0 12.5px}.memoEd.ntEd,.memoEd.mmEd{padding:11.5px 0 10.5px}.memoEd.stEd{padding-top:11.6px}.sceneWindow .memoEd.scEd{padding-top:9px}
+.page .memoEd.frEd{padding:17.5px 0 14px}.page .memoEd.frEd textarea{font-size:17px;letter-spacing:-.02em;margin-right:26px}.card .memoEd.scEd{padding-top:14px}
+.card .memoEd.scEd textarea[data-scj]{font-size:16.5px;line-height:1.7;letter-spacing:-.02em;margin-right:10px}
+.stEd [data-sk=t]{line-height:1.75}
 .a.del,.a.del.sure{color:var(--warn)}.pDel{margin-top:34px}
 @media(hover:hover){.pl:hover{color:var(--acc)}}
 .tagTop.nt.ed{position:sticky;top:calc(-1*var(--pt,0px));z-index:3;background:var(--side)}#sheet .tagTop.nt.ed{background:var(--paper);--pt:22px}
