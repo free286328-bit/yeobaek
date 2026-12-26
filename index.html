@@ -1278,7 +1278,7 @@ function closePop(){const p=$('#pop');if(!p)return;if(p.contains(document.active
 function placePop(){const p=$('#pop');if(!p)return;const a=app.getBoundingClientRect(),w=p.offsetWidth,H=p.offsetHeight,k=popAt;let y=k.b+6;if(y+H>a.height-8)y=k.t-H-6>=8?k.t-H-6:Math.max(8,a.height-H-8);p.style.left=Math.max(8,Math.min(k.x,a.width-w-8))+'px';p.style.top=y+'px'}
 function drawPop(ed){
  const p=$('#pop');if(!p)return;const L=fragTags(),on=toTags();
- p.innerHTML=`<div class="in">${ed?'<div id="tgL"></div>':`<div class="chips memoTags">${L.map(t=>`<button type="button" class="chip ${on.includes(t)?'got':''}" data-a="ftag" data-t="${esc(t)}" data-keep>${esc(t)}</button>`).join('')}</div>`}</div><form class="qadd" id="tgN"><input placeholder="새 태그" aria-label="새 태그" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form>${L.length?`<button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button>`:''}`;
+ p.innerHTML=`<div class="in">${ed?'<div id="tgL"></div>':`<div class="chips memoTags">${L.map(t=>`<button type="button" class="chip ${on.includes(t)?'got':''}" data-a="ftag" data-t="${esc(t)}" data-keep>${esc(t)}</button>`).join('')}</div>`}</div><form class="qadd" id="tgN"><input placeholder="새 태그를 적고 Enter" aria-label="새 태그" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form>${L.length?`<button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button>`:''}`;
  if(ed)drawTagEdit();const e=$('.popEd',p);if(e)e.onclick=()=>{if(p.contains(document.activeElement))document.activeElement.blur();drawPop(!ed)};
  $('#tgN').onsubmit=ev=>{ev.preventDefault();const i=$('#tgN input'),A=db.settings.ftags,N=cleanTags(i.value);if(!N.length)return;N.forEach(t=>A.includes(t)||A.push(t));Store.touch();/* 만들기만 하고 글에 붙이지 않는다(사용자 요청). 붙이는 것은 태그를 눌렀을 때만 */drawTags();drawPop(ed);$('#tgN input').focus({preventScroll:true})};
  placePop()
@@ -1552,6 +1552,18 @@ function quickAdd(cid,txt){const r=T(),c=r.chapters.find(k=>k.id===cid),L=txt.sp
 /* 짧게 적는 칸(메모·조각): PC에서는 Enter로 남기고 Ctrl+Enter로 줄을 바꾼다. 휴대폰에는 Ctrl이 없어 Enter가 줄바꿈이다 */
 const touch=()=>matchMedia('(pointer:coarse)').matches;
 const QUICK={memoIn:()=>addMemo(),noteIn:()=>A.addNote(),fragIn:()=>A.addFrag(),cap:()=>capture()};let nlOK=false;
+/* 한글을 조합하던 중의 Enter는 글자만 맺고 끝나는 일이 있다. 조합이 끝났는데 Enter가 따로 오지 않으면 대신 마무리한다.
+   Enter가 뒤따라 왔으면 칸이 비었거나 닫혔거나 초점이 옮겨 가 있어 두 번 처리되지 않는다. 원고처럼 Enter가 줄바꿈인 칸은 건드리지 않는다 */
+let enterIn=null;
+const enterTa=t=>t.id==='fbInput'||quickOf(t)&&(t.id==='memoIn'||t.dataset.memo||t.dataset.scj||t.dataset.sk||!touch());
+document.addEventListener('keydown',e=>{const t=e.target,en=e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter';enterIn=e.isComposing&&en&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'&&enterTa(t))?t:null},true);
+document.addEventListener('compositionend',e=>{
+ const t=enterIn;enterIn=null;if(!t||t!==e.target)return;const v=t.value;
+ setTimeout(()=>{
+  if(!t.isConnected||document.activeElement!==t||t.value!==v||!v.trim())return;
+  if(t.dataset.tn||t.dataset.cn)t.blur();else if(t.tagName==='TEXTAREA'&&t.id!=='fbInput')quickOf(t)?.();else if(t.form)t.form.requestSubmit();else t.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true,cancelable:true}))
+ },30)
+});
 /* 이미 적은 메모와 조각을 고칠 때도 Enter로 끝낸다 */
 const quickOf=t=>QUICK[t.id]||(t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:t.dataset?.sk&&t.dataset.sk!=='x'?setNext:null);
 document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||e.target.dataset.sk||!touch())){e.preventDefault();f()}});
@@ -1832,7 +1844,7 @@ function drawCats(){
 }
 function catPop(d,b){
  if($('#pop'))return closePop();const a=app.getBoundingClientRect(),k=b.getBoundingClientRect();popAt={x:k.left-a.left,t:k.top-a.top,b:k.bottom-a.top};
- app.insertAdjacentHTML('beforeend','<div id="pop" role="dialog" aria-label="설정의 종류"><div class="in"><div id="ctL"></div></div><form class="qadd" id="ctN"><input placeholder="새 종류" aria-label="새 종류" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form></div>');drawCats();placePop();
+ app.insertAdjacentHTML('beforeend','<div id="pop" role="dialog" aria-label="설정의 종류"><div class="in"><div id="ctL"></div></div><form class="qadd" id="ctN"><input placeholder="새 종류를 적고 Enter" aria-label="새 종류" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form></div>');drawCats();placePop();
  $('#ctN').onsubmit=e=>{e.preventDefault();const i=$('#ctN input'),n=i.value.trim(),r=T(),L=catsOf(r);if(!n)return;if(!L.includes(n)){L.splice(L.indexOf('기타'),0,n);r.cats=L;touchR(r);Store.touch()}i.value='';drawCats();placePop();i.focus({preventScroll:true})}
 }
 /* 메모(나를 위한 말, 거둘 복선)와 설정(쓰면서 찾아보는 자료)은 쓰임이 달라 칸을 나눈다 */
