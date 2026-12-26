@@ -2570,10 +2570,19 @@ const A={whoX,perX,sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,mem
  async undoRestore(){const p=await Store.get('before');if(p)ask('복원하기 전으로 되돌릴까요','지금 상태도 따로 남겨 둡니다.','되돌리기',()=>swap({db:repair(p.db),snaps:p.snaps}),'')}};
 function shift(id,d){const r=T(),c=chOf(r,id),v=cardIds(c),i=v.indexOf(id),k=r.chapters.indexOf(c);if(d<0){if(i>0)moveScene(id,c.id,c.scenes.indexOf(v[i-1]));else if(k)moveScene(id,r.chapters[k-1].id,r.chapters[k-1].scenes.length);else return toast('맨 처음입니다')}else{if(i<v.length-1)moveScene(id,c.id,c.scenes.indexOf(v[i+1])+1);else if(r.chapters[k+1])moveScene(id,r.chapters[k+1].id,0);else return toast('맨 끝입니다')}if(V.mode==='weave')vWeave();if($('#side'))sideIn();left();toast(d<0?'위로 옮겼습니다':'아래로 옮겼습니다')}
 document.addEventListener('click',e=>{const t=e.target.closest('#rail [data-t]');if(t){goTab(t.dataset.t);return}if(e.target.closest('[data-home]')){goHome();return}if(e.target.id==='veil'){shut();return}const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){if(b.dataset.a==='reset')e.preventDefault();A[b.dataset.a](b.dataset,b)}});
+/* 화면을 가르는 버튼은 누르는 동안 화면이 다시 그려지거나 밀려 click이 오지 않아도 눌린 것으로 친다. 여러 번 해도 같은 일만 넣을 것 */
+{const TAB=['plk','sideTab','nk','sbk'],q=b=>`[data-a="${b.dataset.a}"][data-k="${b.dataset.k}"]`;let p=null;
+ document.addEventListener('pointerdown',e=>{const b=!e.button&&e.target.closest?.('[data-a]');p=b&&TAB.includes(b.dataset.a)?{q:q(b),a:b.dataset.a,d:{...b.dataset},x:e.clientX,y:e.clientY,t:now()}:null},true);
+ document.addEventListener('pointercancel',()=>p=null,true);
+ document.addEventListener('click',e=>{if(p&&e.target.closest?.(p.q))p=null},true);
+ document.addEventListener('pointerup',e=>{const w=p;if(!w)return;if(Math.hypot(e.clientX-w.x,e.clientY-w.y)>14||now()-w.t>900){p=null;return}
+  setTimeout(()=>{if(p!==w)return;p=null;const b=$(w.q);if(b&&!$('#sheet').classList.contains('on')&&!b.classList.contains('on'))A[w.a](w.d,b)},90)},true)}
 for(const k of ['mousedown','pointerdown'])document.addEventListener(k,e=>{if(e.target.closest('[data-keep]')&&k==='mousedown')e.preventDefault()});
 
 /* --- 화면 크기 · 키보드 · 확대 막기 --- */
 let viewportFrame=0, settleTimer=0;
+/* 자판이 올라온 채로 화면을 직접 밀었으면, 다시 적거나 칸을 누를 때까지 적는 칸으로 끌어내리지 않는다(위의 ‘줄거리’를 누를 수 없던 원인) */
+let roam=false;for(const k of ['touchmove','wheel'])document.addEventListener(k,()=>roam=true,{passive:true,capture:true});for(const k of ['focusin','input'])document.addEventListener(k,()=>roam=false,true);
 function fit(){
  const v=window.visualViewport;
  if(!v)return;
@@ -2582,7 +2591,7 @@ function fit(){
  app.style.height=kb?v.height+'px':'100%';
  app.style.transform=kb&&v.offsetTop?'translateY('+v.offsetTop+'px)':'';
  if(scrollY)scrollTo(0,0);
- revealField();placePop();
+ if(!roam)revealField();placePop();
 }
 function revealField(){
  cancelAnimationFrame(viewportFrame);
