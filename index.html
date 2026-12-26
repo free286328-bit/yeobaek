@@ -590,7 +590,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .sceneWindow .ordr:has(>.here),.card.cur:not(.drag){background:var(--here);box-shadow:none;border-radius:8px;border-bottom-color:transparent;margin:0 -10px;padding:0 10px}
 /* 편집을 여는 …에는 테두리가 없다(사용자 요청) */
 .chip.dots,.memoTags .chip.dots{box-shadow:none;background:none;padding:0 7px;color:var(--acc);font-size:15px}
-.kinds .als{font-size:13px;min-height:27px;padding:0 6px;color:var(--mute)}.stEd .seen{font-size:13.5px;min-height:34px}.fresh{border-bottom:1px solid var(--hair);margin-bottom:6px}.scX.big{margin-right:-6px}.scX.big svg{width:16px;height:16px}
+.kinds .als{font-size:13px;min-height:27px;padding:0 6px;color:var(--mute)}.stEd .seen{font-size:13.5px;min-height:34px}.fresh{border-bottom:1px solid var(--hair);margin-bottom:6px}.stFoot{display:flex;align-items:flex-end;gap:10px}.stFoot .kinds{flex:1}.stFoot .big{margin:0 -4px 5px 0}.scHead .als{flex:none;font-size:13px;min-height:34px;color:var(--mute)}.stEd [data-sk=keys]{font-size:14.5px;color:var(--mute);border:0;min-height:0;margin:0}.scX.big svg{width:16px;height:16px}
 .newKinds>small{color:var(--mute);font-size:13.5px}.newKinds .memoTags{margin:6px 0 10px}
 .dt{width:18px;height:6px;fill:currentColor;stroke:none;display:block;flex:none}button:has(>.dt){display:inline-flex;align-items:center;justify-content:center}
 /* Enter로 추가되는 한 줄 칸은 PC에서 추가 버튼을 보이지 않는다(사용자 요청). 휴대폰에는 남긴다 */
@@ -1805,14 +1805,15 @@ function catsOf(r){const L=(r.cats||CATS.filter(k=>k!=='용어')).slice();setsOf
 let setEd=null,setNew=null,kindsOn=false,aliasOn=false;
 const popDots='<button type="button" class="chip dots" data-a="catPop" data-keep aria-label="종류 편집" aria-haspopup="dialog">'+DOTS+'</button>';
 /* 종류는 고른 것 하나만 보이고, 누르면 나머지가 펼쳐진다. 별명은 부를 때만 나온다(사용자 확정: 한꺼번에 많이 보이지 않게) */
-const kindRow=(r,n)=>{const k=kindOf(n),B=(x,a)=>`<button type="button" class="chip ${x===k?'on':''}" data-a="${a}" data-k="${esc(x)}" data-keep ${a==='kindsOpen'?'aria-expanded="false" title="종류 바꾸기"':`aria-pressed="${x===k}"`}>${esc(x)}</button>`;return `<div class="chips memoTags kinds" role="group" aria-label="종류">${kindsOn?catsOf(r).map(x=>B(x,'setKind')).join('')+popDots:B(k,'kindsOpen')+(n.keys.trim()||aliasOn?'':'<button type="button" class="a als" data-a="aliasOpen" data-keep>＋ 별명</button>')}</div>`};
+const kindRow=(r,n)=>{const k=kindOf(n),B=(x,a)=>`<button type="button" class="chip ${x===k?'on':''}" data-a="${a}" data-k="${esc(x)}" data-keep ${a==='kindsOpen'?'aria-expanded="false" title="종류 바꾸기"':`aria-pressed="${x===k}"`}>${esc(x)}</button>`;return `<div class="chips memoTags kinds" role="group" aria-label="종류">${kindsOn?catsOf(r).map(x=>B(x,'setKind')).join('')+popDots:B(k,'kindsOpen')}</div>`};
 const ICO_BIG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
 /* 설정도 그 자리에서 고친다. 내용은 길게 쓰는 일이 많아 Enter가 줄바꿈이고, 바깥을 누르면 끝난다. 아주 길면 오른쪽 위의 화살표로 넓게 펼친다 */
 function setEdit(r,n){
- const m=mentions(r,n).length;
- return `<div class="memoEd stEd" data-st="${n.id}"><div class="scHead">${ta('data-sk="t" enterkeyhint="next" aria-label="설정 이름"',n.t,CATN[kindOf(n)]?`이름 (예: ${CATN[kindOf(n)]})`:'이름')}<button class="ic scX big" data-a="note" data-id="${n.id}" aria-label="넓게 펼쳐 쓰기" title="넓게 펼쳐 쓰기">${ICO_BIG}</button><button class="ic scX" data-a="setDel" data-id="${n.id}" aria-label="설정 삭제" title="설정 삭제">${I.x}</button></div>
- ${ta('data-sk="x" aria-label="설정 내용"',n.x,CATQ[kindOf(n)]||'쓰면서 확인할 것')}${n.keys.trim()||aliasOn?`<label class="f"><small>별명</small>${ta('data-sk="keys" enterkeyhint="done"',n.keys,'원고에서 다르게 부르는 말. 예: 제국, 그 나라')}</label>`:''}
- ${kindRow(r,n)}${m?`<button class="a seen" data-a="setSeen" data-id="${n.id}">원고에 ${m}번 나옴</button>`:''}</div>`
+ const m=mentions(r,n).length,al=n.keys.trim()||aliasOn;
+ return `<div class="memoEd stEd" data-st="${n.id}"><div class="scHead">${ta('data-sk="t" enterkeyhint="next" aria-label="설정 이름"',n.t,CATN[kindOf(n)]?`이름 (예: ${CATN[kindOf(n)]})`:'이름')}${al?'':'<button type="button" class="a als" data-a="aliasOpen" data-keep>＋ 별명</button>'}<button class="ic scX" data-a="setDel" data-id="${n.id}" aria-label="설정 삭제" title="설정 삭제">${I.x}</button></div>
+ ${al?ta('data-sk="keys" enterkeyhint="next" aria-label="별명"',n.keys,'별명 (예: 제국, 그 나라)'):''}
+ ${ta('data-sk="x" aria-label="설정 내용"',n.x,CATQ[kindOf(n)]||'쓰면서 확인할 것')}
+ <div class="stFoot">${kindRow(r,n)}<button class="ic scX big" data-a="note" data-id="${n.id}" aria-label="넓게 펼쳐 쓰기" title="넓게 펼쳐 쓰기">${ICO_BIG}</button></div>${m?`<button class="a seen" data-a="setSeen" data-id="${n.id}">원고에 ${m}번 나옴</button>`:''}</div>`
 }
 function setHTML(r,s){
  const all=setsOf(r).filter(n=>n.id!==setNew),cats=catsOf(r).filter(k=>all.some(n=>kindOf(n)===k)),hit=setHits(r,s).filter(n=>n.id!==setNew);if(!cats.includes(setCat))setCat='';
@@ -1830,7 +1831,7 @@ function setTidy(){const r=T(),n=r&&setEd&&findSet(setEd);if(n&&![n.t,n.x,n.keys
 const setField=k=>$(`${$('#sheet.on #notesBox')?'#sheet':'#side'} .stEd [data-sk=${k}]`);
 function setOpen(d,b,fresh){if(setEd===d.id)return;setTidy();setEd=d.id;if(fresh)setNew=d.id;drawSets();const n=findSet(d.id),t=setField(n&&n.t.trim()?'x':'t');if(!t)return;t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);const e=t.closest('.stEd'),y=t.closest('.sidein,.in');e.scrollIntoView({block:'nearest'});const v=y.getBoundingClientRect().top+6-e.getBoundingClientRect().top;if(v>0)y.scrollTop-=v;revealField()}
 function setClose(){if(!setEd)return;setTidy();drawSets()}
-function setNext(){const k=document.activeElement?.dataset.sk,x=setField('x');if(k==='t'&&x&&!x.value.trim())x.focus();else setClose()}
+function setNext(){const k=document.activeElement?.dataset.sk,x=setField('x');if((k==='t'||k==='keys')&&x&&!x.value.trim())x.focus();else setClose()}
 const stBox=()=>setField('x')?.closest('.stEd');
 function setKind(d){const n=findSet(setEd),e=stBox();if(!n||!e)return;n.cat=d.k;kindsOn=false;Store.touch();$('.kinds',e).outerHTML=kindRow(T(),n);const x=$('[data-sk=x]',e);x.placeholder=CATQ[d.k]||'쓰면서 확인할 것';grow(x);$('[data-sk=t]',e).placeholder=CATN[d.k]?`이름 (예: ${CATN[d.k]})`:'이름'}
 function kindsOpen(){const n=findSet(setEd),e=stBox();if(!n||!e)return;kindsOn=true;$('.kinds',e).outerHTML=kindRow(T(),n)}
