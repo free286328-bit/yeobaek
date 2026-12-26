@@ -211,6 +211,7 @@ input[type=range]{height:44px;accent-color:var(--acc);-webkit-appearance:auto;ap
  #alarm{position:absolute;left:0;right:0;top:0;z-index:35;padding-top:10px}
  nav#rail{order:-1;flex-direction:column;width:196px;border:0;border-right:1px solid var(--hair);padding:34px 0 20px 30px;gap:2px}
  nav#rail b{display:block;font:400 25px/1 var(--serif);margin-bottom:34px;letter-spacing:.08em}
+ nav#rail b{cursor:pointer;align-self:flex-start}
  nav#rail button{flex:none;text-align:left;min-height:44px;font-size:15px}
  nav#rail button.on::before{left:-30px;top:13px;width:1.5px;height:18px;margin:0}
  nav#rail .pc{display:block;margin-top:auto}
@@ -596,13 +597,18 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 @media(max-width:899px){.picked{padding-inline:14px}.picked .btn{padding-inline:14px}.picked .btw .a{padding-inline:4px;font-size:14px}.kb .picked q,.kb .picked .chips{display:none}}
 
 
+/* 이야기 제목은 어디서나 금빛(사용자 요청). 화 제목과 인물 이름은 글자색 그대로 둔다 */
+.hero h2,.it [data-a=open] .h,.ttl[data-r=title],.rd h2{color:var(--acc)}
+.ttl[data-r=title]::placeholder{color:var(--mute)}
+@media(hover:hover){.it button[data-a=open]:hover .h,.hero [data-a=open]:hover h2{color:var(--acc);opacity:.75}}
+
 /* 홈 화면 앱의 상태 표시줄 글자는 늘 흰색이라, 밝은 화면에서는 그 자리에 짙은 띠를 깐다 */
 .home[data-mode=light] body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--st);background:#1b211f;z-index:50}
 </style>
 </head>
 <body spellcheck="false">
 <div id="app"><div id="alarm" role="alert"></div><main id="main"></main>
-<nav id="rail" aria-label="주 메뉴"><b>여백</b><button data-t="story">이야기</button><button data-t="people">인물</button><button data-t="book">수첩</button><button data-t="keep" class="last">보관</button></nav>
+<nav id="rail" aria-label="주 메뉴"><b role="button" tabindex="0" data-home aria-label="여백, 첫 화면으로" title="첫 화면으로">여백</b><button data-t="story">이야기</button><button data-t="people">인물</button><button data-t="book">수첩</button><button data-t="keep" class="last">보관</button></nav>
 <div id="veil"></div><div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div><div id="toast" role="status"></div></div>
 <script>
 'use strict';
@@ -1049,11 +1055,44 @@ const ta=(a,v,ph='',o='')=>`<textarea rows="1" writingsuggestions="false" ${a} p
 
 /* --- 이동 --- */
 function nav(o,dir='fwd',push=true){
+ stash();
  const same=!!V.story===!!('story' in o?o.story:V.story);if('story' in o&&o.story!==V.story||'ch' in o&&o.ch!==V.ch)V.fix=null;
  leaveEditor();Object.assign(V,o);if(push)history.pushState(pick(),'');render(dir,same);
 }
+/* 이야기·인물·수첩·보관은 저마다 보던 자리를 기억한다. 첫 화면으로는 왼쪽 위 ‘여백’이나 새로고침으로 돌아간다(이 기억은 저장하지 않는다) */
+let held=null;const spots={},spotKey=()=>V.story||V.tab==='new'?'story':V.tab;
+document.addEventListener('pointerdown',()=>held=document.activeElement,true);
+const SCR=['.scroll','#left','#side .sidein'].map(q=>'#main '+q),LOOSE=['[data-qa] input','[data-ex] input','[data-ls] input','#capP .tagf input'];
+const looseId=e=>(e.closest('[data-qa]')?.dataset.qa||'')+(e.closest('#side')?'s':'');
+function stash(){
+ if(!main.firstElementChild)return;
+ const t=lastTA?.isConnected&&lastTA,b=$('.picked'),sp=b&&$$('.rd.pk span[data-o]'),s=t&&t.closest('.scroll'),y=t&&t.getBoundingClientRect().top+caretY(t),v=s&&s.getBoundingClientRect();
+ spots[spotKey()]={v:{tab:V.tab,story:V.story,mode:V.mode,ch:V.ch,sc:V.sc,person:V.person,ptab:V.ptab,snap:V.snap,fix:V.fix,rep:V.rep,talk:V.talk},
+  y:SCR.map(q=>$(q)?.scrollTop||0),
+  caret:t&&{id:t.dataset.b,a:t.selectionStart,b:t.selectionEnd,foc:!touch()&&(held===t||document.activeElement===t)&&y>v.top&&y<v.bottom},
+  loose:LOOSE.map(q=>$$(q,main).filter(e=>e.value).map(e=>[looseId(e),e.value])),
+  sel:b&&[sp.indexOf(b.anchor),sp.indexOf(b.last),b.saved?null:$('#mkN').value]};
+}
+function settle(m){
+ if(m.sel){const sp=$$('.rd.pk span[data-o]'),[a,z,n]=m.sel;if(sp[a]&&sp[z]){sp[a].click();if(z!==a)sp[z].click();if(n!=null&&$('#mkN'))$('#mkN').value=n}}
+ m.loose.forEach((L,i)=>L.forEach(([id,x])=>{const e=$$(LOOSE[i],main).find(e=>looseId(e)===id);if(e)e.value=x}));
+ const c=m.caret,t=c&&$(`textarea[data-b="${c.id}"]`);
+ if(t){lastTA=t;t.setSelectionRange(c.a,c.b);if(c.foc)t.focus({preventScroll:true})}
+ SCR.forEach((q,i)=>{const e=$(q);if(e)e.scrollTop=m.y[i]});
+}
+function goTab(k){
+ if(k===spotKey()){if(!touch()&&held&&held===lastTA&&held.isConnected)held.focus({preventScroll:true});return}
+ const m=spots[k],v=m&&{...m.v};
+ if(!v||v.story&&(!R(v.story)||isLocked(R(v.story)))||v.person&&!P(v.person)){nav({tab:k,story:null,person:null,sc:null});return}
+ nav(v);settle(m)
+}
+function goHome(){
+ nav({tab:'story',story:null,person:null,ptab:'',sc:null,ch:null,snap:null},'back');
+ for(const k in spots)delete spots[k];
+ Object.assign(V,{bk:'frag',ft:'',nt:'',rep:'',talk:false});V.sel.clear();wq='';expandedChapter=null
+}
 const pick=()=>({tab:V.tab,story:V.story,mode:V.mode,ch:V.ch,sc:V.sc,person:V.person,ptab:V.ptab});
-addEventListener('popstate',e=>{if($('#sheet').classList.contains('on')){shut();history.pushState(pick(),'');return}const s=e.state||{tab:'story',story:null,person:null};if(s.story&&!R(s.story))s.story=null;if(s.person&&!P(s.person))s.person=null;nav(s,'back',false)});
+addEventListener('popstate',e=>{if($('#sheet').classList.contains('on')){shut();history.pushState(pick(),'');return}const s=e.state||{tab:'story',story:null,person:null};if(s.story&&!R(s.story))s.story=null;if(s.person&&!P(s.person))s.person=null;const from=spotKey(),k=s.story||s.tab==='new'?'story':s.tab,m=spots[k];if(k!==from&&m&&['tab','story','mode','ch','person'].every(x=>(m.v[x]||null)===(s[x]||null))){nav({...m.v},'back',false);settle(m)}else nav(s,'back',false)});
 function up(){if(V.mode==='cmp'&&V.story)nav({mode:'read',snap:null},'back');else if(V.story)nav({story:null,tab:'story',sc:null},'back');else if(V.person)nav({person:null},'back');else nav({tab:'story'},'back')}
 function leaveEditor(){if(lastTA){lastTA=null}Store.flush()}
 function render(dir,soft){
@@ -1483,6 +1522,7 @@ document.addEventListener('keydown',e=>{const t=e.target;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();Store.flush().then(ok=>ok&&toast('저장했습니다'));return}
  if(QUICK[t.id]&&(e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter')&&(e.ctrlKey||e.metaKey)){e.preventDefault();const go=()=>{nlOK=true;t.focus({preventScroll:true});document.execCommand('insertText',false,'\n');nlOK=false};if(e.isComposing){t.blur();setTimeout(go,0)}else go();return}
  if(QUICK[t.id]&&e.key==='Enter')nlOK=e.shiftKey;
+ if(e.key==='Enter'&&t.dataset?.home!=null){e.preventDefault();goHome();return}
  if(e.key==='Escape'){if($('#sheet').classList.contains('on'))shut();else if($('.picked'))unsel();return}
  if(e.key==='Tab'&&$('#sheet').classList.contains('on')){const f=$$('#sheet button,#sheet input,#sheet textarea').filter(x=>x.offsetParent);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&(t===a||t.id==='sheet')){e.preventDefault();z.focus()}else if(!e.shiftKey&&t===z){e.preventDefault();a.focus()}else if(!$('#sheet').contains(t)){e.preventDefault();a.focus()}}return}
  if(e.key==='Enter'&&!e.isComposing&&t.classList?.contains('ttl')){e.preventDefault();$('textarea.b',main)?.focus();return}
@@ -2031,7 +2071,7 @@ const A={previewScene,toRough,roughBack,addMemo,memoTag,memoOpen,memoClose,memoD
  pinCh:()=>pin('지금 비밀번호','먼저 지금 비밀번호를 적어 주세요.',async v=>{if(!await chk(v))return '비밀번호가 다릅니다.';setPin(()=>toast('바꿨습니다'))}),relock(){V.open.clear();render();toast('다시 잠갔습니다')},
  async undoRestore(){const p=await Store.get('before');if(p)ask('복원하기 전으로 되돌릴까요','지금 상태도 따로 남겨 둡니다.','되돌리기',()=>swap({db:repair(p.db),snaps:p.snaps}),'')}};
 function shift(id,d){const r=T(),c=chOf(r,id),v=cardIds(c),i=v.indexOf(id),k=r.chapters.indexOf(c);if(d<0){if(i>0)moveScene(id,c.id,c.scenes.indexOf(v[i-1]));else if(k)moveScene(id,r.chapters[k-1].id,r.chapters[k-1].scenes.length);else return toast('맨 처음입니다')}else{if(i<v.length-1)moveScene(id,c.id,c.scenes.indexOf(v[i+1])+1);else if(r.chapters[k+1])moveScene(id,r.chapters[k+1].id,0);else return toast('맨 끝입니다')}if(V.mode==='weave')vWeave();if($('#side'))sideIn();left();toast(d<0?'위로 옮겼습니다':'아래로 옮겼습니다')}
-document.addEventListener('click',e=>{const t=e.target.closest('#rail [data-t]');if(t){nav({tab:t.dataset.t,story:null,person:null,sc:null});return}if(e.target.id==='veil'){shut();return}const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){if(b.dataset.a==='reset')e.preventDefault();A[b.dataset.a](b.dataset,b)}});
+document.addEventListener('click',e=>{const t=e.target.closest('#rail [data-t]');if(t){goTab(t.dataset.t);return}if(e.target.closest('[data-home]')){goHome();return}if(e.target.id==='veil'){shut();return}const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){if(b.dataset.a==='reset')e.preventDefault();A[b.dataset.a](b.dataset,b)}});
 for(const k of ['mousedown','pointerdown'])document.addEventListener(k,e=>{if(e.target.closest('[data-keep]')&&k==='mousedown')e.preventDefault()});
 
 /* --- 화면 크기 · 키보드 · 확대 막기 --- */
