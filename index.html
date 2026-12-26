@@ -531,7 +531,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .sceneWindow .ordr .grip{width:31px;margin-right:-6px}
 .sceneMore{display:grid;place-items:center;color:var(--mute);position:relative;flex:none;width:32px;min-height:46px}
 .sceneMore svg{width:19px;height:19px}
-.sceneMore i{position:absolute;top:11px;right:4px;width:4px;height:4px;background:var(--acc);border-radius:50%}
+
 
 .craft small{display:block;font-size:13px;margin-bottom:3px;color:var(--ink)}
 
@@ -700,6 +700,8 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .olist.sorting>.ordr:not(.drag){transition:transform .16s var(--ease),opacity .06s}.under{opacity:0!important}
 .ordr.drag,.card.drag{background:none;box-shadow:none;border-color:transparent}.ordr.drag::before,.card.drag::before{content:"";position:absolute;inset:-1px -12px;z-index:-1;background:var(--paper);border-radius:8px;box-shadow:0 0 0 1px var(--acc),0 14px 30px -18px rgba(0,0,0,.7)}
 .ordr.drag::after,.card.drag::after{content:"";position:absolute;inset:-25px -12px;z-index:-2;pointer-events:none;--k:var(--bg);background:linear-gradient(transparent,var(--k) 24px,var(--k) calc(100% - 24px),transparent)}#side .ordr.drag::after{--k:var(--side)}#sheet .ordr.drag::after{--k:var(--paper)}
+/* 메모가 있는 장면은 글 아래에 개수를 보인다. 지금 쓰는 장면은 바로 아래에 메모가 펼쳐져 있어 뺀다(사용자 요청) */
+.sceneMemo{display:block;margin-top:2px;font-size:12.5px;line-height:1.6;color:var(--mute)}
 </style>
 </head>
 <body spellcheck="false">
@@ -2054,9 +2056,8 @@ const plotBox=(r,ph='어떤 이야기인지, 어디로 향하는지 떠오르는
 let expandedChapter=null;
 /* `…`은 아직 고르지 않은 장면에만 둔다. 거기서는 글을 누르면 골라지므로, 고르지 않고 고치거나 지우는 길이 이것뿐이다. 지금 쓰는 장면과 다 쓴 장면은 글을 누르면 고친다 */
 /* 목록에서 장면을 누르면 바로 그 장면이 지금 쓰는 장면이 된다. 화면은 옮기지 않는다. 한 번 더 누르면 고친다 */
-let sceneWin=null;
 function sceneSel({id}){
- const r=T(),c=CH(),p=curOf(c),s=db.scenes[id];if(!s||p===s)return;
+ const r=T(),c=CH(),p=curOf(c),s=db.scenes[id];if(!s||p===s)return;holdScenes();
  if(p&&c.wrote===p.id&&chText(c))p.done=true;delete c.wrote;s.done=false;c.cur=id;sceneEd=null;memoTidy();
  r.parts.forEach(y=>{if(y.ch===c.id&&y.kind!=='part')y.done=true});V.bi=0;touchR(r);Store.touch();
  const e=$('#side .sidein'),y=e?.scrollTop||0,q=$('[data-qa] textarea',e)?.value;if(e){sideIn();e.scrollTop=y;const i=$('[data-qa] textarea',e);if(i&&q){i.value=q;grow(i)}}
@@ -2075,23 +2076,41 @@ function sceneView(){
  $('.sceneView',box)?.focus({preventScroll:true})
 }
 const pickName=c=>curOf(c)?'다음 장면 고르기':'쓸 장면 고르기';
+/* 넷 이상이면 세 개만 보인다. 아직 쓰지 않은 장면을 앞에서부터 보이고, 셋이 안 되면 가까운 다 쓴 장면으로 채운다(사용자 확정). 지금 쓰는 장면과 고치는 장면은 늘 들어간다 */
+function scenePick(list,q){
+ const U=list.filter(x=>!x.done||x===q),p=q?U.indexOf(q):0,a=p<3?0:Math.min(p-1,U.length-3),R=new Set(U.slice(a,a+3));
+ const ed=list.find(x=>x.id===sceneEd);if(ed&&!R.has(ed)){if(R.size>2)R.delete([...R].filter(x=>x!==q).at(-1));R.add(ed)}
+ let i=R.size?list.indexOf([...R][0]):list.length;for(let k=i-1;k>=0&&R.size<3;k--)R.add(list[k]);for(let k=i;k<list.length&&R.size<3;k++)R.add(list[k]);
+ return list.filter(x=>R.has(x))
+}
+/* 완료 표시를 하거나 다른 장면을 고른 직후에는 보이던 셋을 잠깐 그대로 둔다. 누르려던 장면이 움직이지 않게 하려는 것이다. 그 뒤 부드럽게 올라간다 */
+let sceneHold=null,holdT=0;
+function holdScenes(){const L=$$('#side .nearScenes>.olist>.ordr').map(x=>x.dataset.oid);if(L.length<3||cardIds(CH()).length<4)return;sceneHold={c:CH().id,ids:L};clearTimeout(holdT);holdT=setTimeout(moveScenes,1100)}
+function moveScenes(){
+ clearTimeout(holdT);if(!sceneHold)return;const w=$('#side .sceneWindow');
+ if(w&&T()&&CH().id===sceneHold.c&&(sceneEd||$('.olist.sorting',w)||Sync.down)){holdT=setTimeout(moveScenes,500);return}
+ sceneHold=null;if(!w||!T())return;const rows=()=>$$('.ordr',w),rest=()=>{const L=[];for(let e=w.nextElementSibling;e;e=e.nextElementSibling)L.push(e);return L},top=e=>e.getBoundingClientRect().top;
+ const next=new Set(scenePick(cardIds(CH()).map(id=>db.scenes[id]),curOf(CH())).map(x=>x.id));if(expandedChapter===CH()||rows().every(x=>next.has(x.dataset.oid)))return;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return drawScenes();
+ const gone=rows().filter(x=>!next.has(x.dataset.oid));gone.forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}));
+ holdT=setTimeout(()=>{if(!w.isConnected||sceneHold)return;if(sceneEd)return;const at=new Map(rows().map(x=>[x.dataset.oid,top(x)])),R=rest(),r0=R.map(top);drawScenes();const o={duration:240,easing:'cubic-bezier(.2,.7,.2,1)'};
+  rows().forEach(x=>{const a=at.get(x.dataset.oid);if(a==null)x.animate([{opacity:0},{opacity:1}],{duration:300});else if(Math.abs(a-top(x))>1)x.animate([{transform:`translateY(${a-top(x)}px)`},{transform:'none'}],o)});
+  const d=R.map((x,i)=>r0[i]-top(x));R.forEach((x,i)=>Math.abs(d[i])>1&&x.animate([{transform:`translateY(${d[i]}px)`},{transform:'none'}],o))},150)
+}
 function sceneRows(c){
  const list=cardIds(c).map(id=>db.scenes[id]),q=curOf(c),n=list.length;
- const pos=q?list.indexOf(q):list.findIndex(x=>!x.done);
- const all=expandedChapter===c&&n>3;
- /* 보이는 세 장면 안에서 고르면 목록이 움직이지 않는다 */
- const keep=sceneWin?.c===c.id&&pos>=sceneWin.at&&pos<sceneWin.at+3&&sceneWin.at<=Math.max(0,n-3);
- const start=all?0:keep?sceneWin.at:Math.max(0,Math.min(n-3,pos<0?n-3:pos-(q?1:0)));if(!all)sceneWin={c:c.id,at:start};
- const rows=all?list:list.slice(start,start+3);
+ const all=expandedChapter===c&&n>3,H=sceneHold?.c===c.id&&sceneHold.ids.every(id=>list.some(x=>x.id===id))?new Set(sceneHold.ids):null;
+ if(H&&q&&!H.has(q.id))H.clear();
+ const rows=all||n<4?list:H?.size?list.filter(x=>H.has(x.id)):scenePick(list,q);
  const view=n>3?`<button class="sceneView" data-a="sceneView" aria-expanded="${all}">${all?'접기':'전체 '+n+'개'}</button>`:'';
  const header=view?`<div class="sceneHead">${view}</div>`:'',pk=$('#side .plPick');if(pk)pk.textContent=pickName(c);
- const items=rows.map((x,i)=>{
-  const number=start+i+1,cur=x===q;if(x.id===sceneEd)return [x.id,sceneEdit(x)];
+ const items=rows.map(x=>{
+  const number=list.indexOf(x)+1,cur=x===q;if(x.id===sceneEd)return [x.id,sceneEdit(x)];
   return [x.id,`<div class="pr ckr${cur?' here':''}">
   <button class="sceneCheck" data-a="planDone" data-id="${x.id}" data-keep aria-pressed="${x.done}" aria-label="${number}번째 장면 완료 표시"><span class="ck ${x.done?'on':''}"></span></button>
   <button class="sceneText" data-a="${cur||x.done?'card':'sceneSel'}" data-id="${x.id}" data-keep ${cur?'aria-current="step"':''}>
-  <span class="sceneLine${x.done?' dn':''}"><small>${number}</small>${esc(x.jot)}</span></button>
-  ${cur?'<button class="a toRough" data-a="toRough" aria-label="장면 메모 쓰기">메모</button>':''}${cur||x.done?'':`<button class="sceneMore" data-a="card" data-id="${x.id}" aria-label="${number}번째 장면 고치기" title="장면 고치기">${I.more}${x.note.trim()?'<i></i>':''}</button>`}</div>`]
+  <span class="sceneLine${x.done?' dn':''}"><small>${number}</small>${esc(x.jot)}</span>${!cur&&memosOf(x).length?`<span class="sceneMemo">메모 ${memosOf(x).length}</span>`:''}</button>
+  ${cur?'<button class="a toRough" data-a="toRough" aria-label="장면 메모 쓰기">메모</button>':''}${cur||x.done?'':`<button class="sceneMore" data-a="card" data-id="${x.id}" aria-label="${number}번째 장면 고치기" title="장면 고치기">${I.more}</button>`}</div>`]
  });
  return header+`<div class="${all?'allScenes':'nearScenes'}">${olist('scene',items)}</div>`
 }
@@ -2599,7 +2618,7 @@ const A={whoX,perX,sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,mem
  tag(d,b){const f=b.closest('form'),l=tagSel(f);putTags(f,l.includes(d.t)?l.filter(x=>x!==d.t):[...l,d.t])},tagPop,ntag(d){putNote(flip(toNote(),d.t))},fragX,fragOpen,fragClose,fragDel,fragMore,forOpen,fragFor,fragPut,fragGo,fragAll,noteAll,noteMove,ftag(d){putFrag(flip(toTags(),d.t))},barAll(){barOpen=!barOpen;drawFrags()},ft(d){V.ft=V.ft===d.t?'':d.t;V.story?sideIn():pFrag()},pickTag(){frags().filter(inTag).forEach(s=>V.sel.add(s.id));pFrag()},kin(d){const c=sheetClose,m=!!$('#sheet').dataset.nt;if(c)c();m?noteSheet(d.id):fragSheet(d.id)},ftn(d){V.nt=V.nt===d.t?'':d.t;redoNotes()},
  open(d){const r=R(d.id);nav({story:d.id,mode:'write',ch:db.settings.last?.story===d.id?db.settings.last.ch:r.chapters[r.chapters.length-1].id,sc:db.settings.last?.story===d.id?db.settings.last.sc:null})},unlock:d=>unlock(R(d.id)),
  mode(d){if(V.mode!==d.k){const o=['weave','write','read'];nav({mode:d.k,rep:'',talk:false},o.indexOf(d.k)>o.indexOf(V.mode)?'fwd':'back')}},more:moreMenu,
- card:sceneOpen,sceneClose,planDone(d){const s=db.scenes[d.id];s.done=!s.done;touchR(T());Store.touch();if($('#sheet').classList.contains('on'))shut();if(V.mode==='weave')vWeave();if($('#side')){const e=$('.sidein'),y=e.scrollTop,box=$('.sceneWindow',e);if(box)box.innerHTML=sceneRows(CH());else sideIn();e.scrollTop=y}},
+ card:sceneOpen,sceneClose,planDone(d){const s=db.scenes[d.id];holdScenes();s.done=!s.done;touchR(T());Store.touch();if($('#sheet').classList.contains('on'))shut();if(V.mode==='weave')vWeave();if($('#side')){const e=$('.sidein'),y=e.scrollTop,box=$('.sceneWindow',e);if(box)box.innerHTML=sceneRows(CH());else sideIn();e.scrollTop=y}},
  addCh(){const r=T(),c={id:uid(),title:'',todo:'',scenes:[]},s=putScene(mkScene({st:r.id}));c.scenes.push(s.id);r.chapters.push(c);touchR(r);nav({mode:'write',ch:c.id,sc:s.id});focusScene(s.id)},
  fromFrag(d){V.into=d.id;const r=T(),f=frags(),own=f.filter(s=>s.for===r.id),etc=f.filter(s=>s.for!==r.id),row=(s,from)=>`<button class="note s" data-a="bring" data-id="${s.id}">${esc(headOf(s)||'아직 쓰지 않은 조각')}${from?`<span class="t">${esc(fragFrom(s))}</span>`:''}</button>`;sheet(`<h2>조각에서 가져오기</h2>${own.map(s=>row(s)).join('')||'<p class="empty">이 이야기의 조각이 없습니다.</p>'}${etcBox(r,etc.length,etc.map(s=>row(s,1)).join(''))}`)},
  bring(d){const r=T(),s=db.scenes[d.id],c=r.chapters.find(k=>k.id===V.into)||r.chapters.at(-1);s.st=r.id;s.for='';if(!s.jot.trim()){s.jot=s.body;s.body='';Store.touch(s.id)}c.scenes.push(s.id);s.people.forEach(p=>{if(P(p)&&(!extra(P(p))||P(p).only===r.id)&&!r.cast.includes(p))r.cast.push(p)});touchR(r);Store.touch();decouple();shut();vWeave();left();toast('목록에 넣었습니다')},
