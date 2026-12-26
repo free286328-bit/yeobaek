@@ -2072,11 +2072,10 @@ function sceneView(){
  $('.sceneView',box)?.focus({preventScroll:true})
 }
 const pickName=c=>curOf(c)?'다음 장면 고르기':'쓸 장면 고르기';
-/* 넷 이상이면 세 개만 보인다. 아직 쓰지 않은 장면을 앞에서부터 보이고, 셋이 안 되면 가까운 다 쓴 장면으로 채운다(사용자 확정). 지금 쓰는 장면과 고치는 장면은 늘 들어간다 */
+/* 넷 이상이면 세 개만 보인다. 아직 쓰지 않은 장면 가운데 지금 쓰는 장면과 그 위아래 하나씩을 보이고(맨 앞이나 맨 끝이면 그쪽으로 붙인다), 고른 장면이 없으면 앞에서부터 셋이다. 셋이 안 되면 가까운 다 쓴 장면으로 채운다(사용자 확정). 고치는 장면이 그 셋에 없으면 한 줄 더 보인다 */
 function scenePick(list,q){
- const U=list.filter(x=>!x.done||x===q),p=q?U.indexOf(q):0,a=p<3?0:Math.min(p-1,U.length-3),R=new Set(U.slice(a,a+3));
- const ed=list.find(x=>x.id===sceneEd);if(ed&&!R.has(ed)){if(R.size>2)R.delete([...R].filter(x=>x!==q).at(-1));R.add(ed)}
- let i=R.size?list.indexOf([...R][0]):list.length;for(let k=i-1;k>=0&&R.size<3;k--)R.add(list[k]);for(let k=i;k<list.length&&R.size<3;k++)R.add(list[k]);
+ const U=list.filter(x=>!x.done||x===q),a=q?Math.max(0,Math.min(U.indexOf(q)-1,U.length-3)):0,R=new Set(U.slice(a,a+3)),ed=list.find(x=>x.id===sceneEd);if(ed)R.add(ed);
+ let i=R.size?Math.min(...[...R].map(x=>list.indexOf(x))):list.length;for(let k=i-1;k>=0&&R.size<3;k--)R.add(list[k]);for(let k=i;k<list.length&&R.size<3;k++)R.add(list[k]);
  return list.filter(x=>R.has(x))
 }
 /* 완료 표시를 하거나 다른 장면을 고른 직후에는 보이던 셋을 잠깐 그대로 둔다. 누르려던 장면이 움직이지 않게 하려는 것이다. 그 뒤 부드럽게 올라간다 */
@@ -2098,7 +2097,7 @@ function sceneRows(c){
  const all=expandedChapter===c&&n>3,H=sceneHold?.c===c.id&&sceneHold.ids.every(id=>list.some(x=>x.id===id))?new Set(sceneHold.ids):null;
  if(H&&q&&!H.has(q.id))H.clear();
  const rows=all||n<4?list:H?.size?list.filter(x=>H.has(x.id)):scenePick(list,q);
- const view=n>3?`<button class="sceneView" data-a="sceneView" aria-expanded="${all}">${all?'접기':'전체 '+n+'개'}</button>`:'';
+ const view=n>3&&(rows.length<n||all&&scenePick(list,q).length<n)?`<button class="sceneView" data-a="sceneView" aria-expanded="${all}">${all?'접기':'전체 '+n+'개'}</button>`:'';
  const header=view?`<div class="sceneHead">${view}</div>`:'',pk=$('#side .plPick');if(pk)pk.textContent=pickName(c);
  const items=rows.map(x=>{
   const number=list.indexOf(x)+1,cur=x===q;if(x.id===sceneEd)return [x.id,sceneEdit(x)];
