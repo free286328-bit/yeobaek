@@ -684,12 +684,13 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 /* 태그와 종류의 작은 창 */
 @media(max-width:899px){#app:has(#pop) #toast,body:has(#pop) #toast{top:calc(14px + env(safe-area-inset-top));bottom:auto}}
 #pop.tg{width:312px;padding:8px 18px 8px}.popH{display:flex;align-items:center;justify-content:space-between;min-height:38px}.popH>span{font-size:13.5px;color:var(--mute)}#pop .popH .popEd{min-height:38px;margin:0 -4px 0 0;padding:0 4px}
-#pop.tg .memoTags{gap:12px 0;margin:6px 0 12px}.tgk{position:relative;display:inline-flex;align-items:center;max-width:100%}.tgd{flex:none;width:19px;margin-right:11px;height:27px;display:grid;place-items:center;color:var(--mute);position:relative;opacity:0;pointer-events:none;transition:opacity .18s;padding:0}.tgd svg{width:13px;height:13px}.tgd::after{content:"";position:absolute;inset:-6px -7px -6px 0}
+#pop.tg .memoTags{gap:12px 0;margin:6px 0 12px}.tgk{position:relative;display:inline-flex;align-items:center;max-width:100%}.tgd{flex:none;width:19px;margin-right:7px;left:-8px;height:27px;display:grid;place-items:center;color:var(--mute);position:relative;opacity:0;pointer-events:none;transition:opacity .18s;padding:0}.tgd svg{width:13px;height:13px}.tgd::after{content:"";position:absolute;inset:-6px -8px -6px -2px}
+#pop.tg .tgk .chip{transition:padding .18s,margin .18s,background .16s}#pop.ed .tgk:has(button.tgd) .chip{padding-right:28px;margin-right:-17px}
 #pop.ed button.tgd{opacity:.75;pointer-events:auto}#pop.ed .chip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pop.ed .chip.got{background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--tagl)}
 #pop.ed .tgk.arm .chip{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}#pop.ed .tgk.arm .tgd{color:var(--warn);opacity:1}
-.tgk.mvg{z-index:5;pointer-events:none}.tgk.mvg .chip{background:var(--paper);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc),0 8px 18px -8px rgba(0,0,0,.55)}.tgk.mvg .tgd{opacity:0!important}
-.tgk.rn .chip{color:transparent!important;white-space:pre;min-width:34px;box-shadow:inset 0 0 0 1px var(--acc)!important}.tgk input{position:absolute;left:11px;top:0;height:27px;min-height:0;width:calc(100% - 39px);padding:0;border:0;background:none;font-size:13px;letter-spacing:.02em;color:var(--ink)}
-@media(hover:hover){#pop.ed button.tgd:hover{opacity:1;color:var(--ink)}}@media(pointer:coarse){.tgd{width:21px}.tgk input{width:calc(100% - 41px)}.tgk.rn .chip,.tgk input{font-size:16px}}
+.tgk.mvg{z-index:5;pointer-events:none}.tgk.mvg .chip{background:var(--paper);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc),0 8px 18px -8px rgba(0,0,0,.55)}.tgk.mvg .tgd{color:var(--acc)}
+.tgk.rn .chip{color:transparent!important;white-space:pre;min-width:34px;box-shadow:inset 0 0 0 1px var(--acc)!important}.tgk input{position:absolute;left:11px;top:0;height:27px;min-height:0;width:calc(100% - 46px);padding:0;border:0;background:none;font-size:13px;letter-spacing:.02em;color:var(--ink)}
+@media(hover:hover){#pop.ed button.tgd:hover{opacity:1;color:var(--ink)}}@media(pointer:coarse){.tgd{width:21px}.tgk input{width:calc(100% - 48px)}.tgk.rn .chip,.tgk input{font-size:16px}}
 </style>
 </head>
 <body spellcheck="false">
@@ -1310,7 +1311,7 @@ function drawTags(){
 }
 function fragX(d){const s=d.id&&db.scenes[d.id];if(s){setTags(s,tagsOf(s).filter(x=>x!==d.t));if($('#sheet.on .xtS'))kin(s)}else V.capT=V.capT.filter(x=>x!==d.t);drawTags()}
 /* 조각을 누르면 그 자리에서 고친다. 이야기 정하기 같은 나머지는 `…`에 있다. 완료 버튼은 두지 않는다(사용자 요청): Enter나 바깥 누르기로 끝난다 */
-const fragEdit=s=>`<div class="memoEd frEd"><div class="scHead">${ta(`data-fj="${s.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="조각 고치기"`,s.jot,s.body?'한 줄 설명':'어떤 장면인가요')}<button class="ic edM" data-a="fragMore" data-id="${s.id}" aria-label="더 보기" aria-haspopup="dialog" title="더 보기">${DOTS}</button><button class="ic scX" data-a="fragDel" data-id="${s.id}" aria-label="조각 삭제" title="삭제">${I.x}</button></div><div class="edFoot"><div class="xtE">${chipX(tagsOf(s),'fragX',s.id)}</div></div></div>`;
+const fragEdit=s=>`<div class="memoEd frEd"><div class="scHead">${ta(`data-fj="${s.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="조각 고치기"`,s.jot,s.body?'한 줄 설명':'어떤 장면인가요')}<button class="ic edM" data-a="fragMore" data-id="${s.id}" aria-label="더 보기" aria-haspopup="dialog" title="더 보기">${DOTS}</button><button class="ic scX" data-a="fragDel" data-id="${s.id}" aria-label="조각 삭제">${I.x}</button></div><div class="edFoot"><div class="xtE">${chipX(tagsOf(s),'fragX',s.id)}</div></div></div>`;
 function drawFrags(){drawn++;const e=$('.fragL');if(!e)return;const y=e.closest('.sidein,.scroll'),t=y?.scrollTop;e.innerHTML=V.story?fragList(T()):pFragList();$$('textarea',e).forEach(grow);if(y)y.scrollTop=t;$$('.tagTop.fr').forEach(x=>x.classList.toggle('ed',!!$('.memoEd',e)));drawTags()}
 function fragOpen(d,b){fragEd=d.id;drawFrags();const t=$(`[data-fj="${d.id}"]`);if(t){t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);clearTop(t);revealField()}}
 function fragClose(){fragEd=null;drawFrags()}
@@ -1348,14 +1349,14 @@ function placePop(){const p=$('#pop');if(!p)return;const a=app.getBoundingClient
 function drawPop(ed,keep){
  const p=$('#pop');if(!p)return;const S=TS[popK],W=popK==='cat'?'종류':'태그',L=S.shown(),on=S.sel(),v=keep?$('#tgN input',p)?.value||'':'',y=$('.in',p)?.scrollTop||0;if(!L.length)ed=false;if(ed)p.dataset.ed=1;
  p.classList.toggle('ed',!!ed);
- p.innerHTML=`${L.length?`<div class="popH"><span>${W}</span><button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button></div>`:''}<div class="in"><div class="chips memoTags">${L.map(t=>`<span class="tgk" data-t="${esc(t)}"><button type="button" class="chip ${on.includes(t)?'got':''}" data-a="${S.act}" data-t="${esc(t)}" data-keep>${esc(t)}</button>${S.fixed?.(t)?'<i class="tgd"></i>':`<button type="button" class="tgd" data-keep aria-label="‘${esc(t)}’ ${W} 삭제" title="삭제">${I.x}</button>`}</span>`).join('')}</div></div><form class="qadd" id="tgN"><input placeholder="새 ${W}를 적고 Enter" aria-label="새 ${W}" autocomplete="off" enterkeyhint="done"></form>`;
+ p.innerHTML=`${L.length?`<div class="popH"><span>${W}</span><button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button></div>`:''}<div class="in"><div class="chips memoTags">${L.map(t=>`<span class="tgk" data-t="${esc(t)}"><button type="button" class="chip ${on.includes(t)?'got':''}" data-a="${S.act}" data-t="${esc(t)}" data-keep>${esc(t)}</button>${S.fixed?.(t)?'<i class="tgd"></i>':`<button type="button" class="tgd" data-keep aria-label="‘${esc(t)}’ ${W} 삭제">${I.x}</button>`}</span>`).join('')}</div></div><form class="qadd" id="tgN"><input placeholder="새 ${W}를 적고 Enter" aria-label="새 ${W}" autocomplete="off" enterkeyhint="done"></form>`;
  $('#tgN input').value=v;popMode(ed);const e=$('.popEd',p);if(e)e.onclick=()=>{if(p.contains(document.activeElement))document.activeElement.blur();const on=!p.classList.contains('ed');if(on)p.dataset.ed=1;p.classList.toggle('ed',on);$('.popEd',p).textContent=on?'완료':'편집';popMode(on)};
  $('#tgN').onsubmit=ev=>{ev.preventDefault();const i=$('#tgN input'),A=S.list(),N=popK==='cat'?[i.value.trim()].filter(Boolean):cleanTags(i.value);if(!N.length)return;
   if(popK==='cat'){N.forEach(t=>A.includes(t)||A.splice(A.includes('기타')?A.indexOf('기타'):A.length,0,t));S.put(A);p.dataset.ed=1}else N.forEach(t=>A.includes(t)||A.push(t));
   Store.touch();/* 만들기만 하고 글에 붙이지 않는다(사용자 요청). 붙이는 것은 태그를 눌렀을 때만 */if(popK==='note')drawNoteTags();else if(popK==='frag')drawTags();drawPop(p.classList.contains('ed'));$('#tgN input').focus({preventScroll:true})};
  $('.in',p).scrollTop=y;placePop()
 }
-function popMode(ed){$$('#pop .tgk').forEach(k=>{const b=$('.chip',k),x=$('button.tgd',k);b.title=ed?'끌어서 자리 바꾸기, 눌러서 이름 바꾸기':'';if(x)x.tabIndex=ed?0:-1})}
+function popMode(ed){$$('#pop .tgk').forEach(k=>{const x=$('button.tgd',k);if(x)x.tabIndex=ed?0:-1})}
 function popDel(k){const S=TS[popK],t=k.dataset.t,cat=popK==='cat';
  if(!k.classList.contains('arm')){$$('#pop .arm').forEach(x=>x.classList.remove('arm'));k.classList.add('arm');setTimeout(()=>k.classList.remove('arm'),4000);toast(`한 번 더 누르면 ‘${t}’${josaEul(t)} 지웁니다`);return}
  if(cat){const n=setsOf(T()).filter(x=>kindOf(x)===t).length;S.swap(t,'');drawPop(true,true);toast(n?`설정 ${n}개는 ‘기타’로 옮겼습니다`:'종류를 지웠습니다');return}
@@ -1739,7 +1740,7 @@ let sceneEd=null;
 function sure(b,w='삭제'){if(b.classList.contains('sure'))return true;const x=b.innerHTML;b.classList.add('sure');b.textContent=w;setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=x}},4000);return false}
 function sceneEdit(s){
  const w=V.mode==='weave',cur=curOf(CH())===s,id=s.id;
- return `<div class="memoEd scEd${cur?' here':''}" data-scf="${id}"><div class="scHead">${ta('data-s="jot" data-scj="1" enterkeyhint="done" aria-label="장면 고치기"',s.jot)}<button class="ic scX" data-a="delSc" data-id="${id}" aria-label="장면 삭제" title="장면 삭제">${I.x}</button></div>${s.place.trim()?`<label class="f"><small>언제, 어디서</small>${ta('data-s="place"',s.place)}</label>`:''}
+ return `<div class="memoEd scEd${cur?' here':''}" data-scf="${id}"><div class="scHead">${ta('data-s="jot" data-scj="1" enterkeyhint="done" aria-label="장면 고치기"',s.jot)}<button class="ic scX" data-a="delSc" data-id="${id}" aria-label="장면 삭제">${I.x}</button></div>${s.place.trim()?`<label class="f"><small>언제, 어디서</small>${ta('data-s="place"',s.place)}</label>`:''}
  ${cur&&!w?'':`<p class="memoLab">장면 메모</p>${memoBox(s)}`}
  ${cur&&!w?'':`<div class="edR">${w?`<button class="a" data-a="planDone" data-id="${id}">${s.done?'남은 장면으로':'다 쓴 장면으로'}</button>`:''}<button class="a" data-a="askSc" data-id="${id}">${cur?'원고로':'이 장면 쓰기'}</button></div>`}</div>`
 }
@@ -1993,7 +1994,7 @@ const ICO_BIG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* 설정도 그 자리에서 고친다. 내용은 길게 쓰는 일이 많아 Enter가 줄바꿈이고, 바깥을 누르면 끝난다. 아주 길면 오른쪽 위의 화살표로 넓게 펼친다 */
 function setEdit(r,n){
  const m=mentions(r,n).length,al=n.keys.trim()||aliasOn;
- return `<div class="memoEd stEd" data-st="${n.id}"><div class="scHead">${ta('data-sk="t" enterkeyhint="next" aria-label="설정 이름"',n.t,CATN[kindOf(n)]?`이름 (예: ${CATN[kindOf(n)]})`:'이름')}${al?'':'<button type="button" class="a als" data-a="aliasOpen" data-keep>＋ 별명</button>'}<button class="ic scX" data-a="setDel" data-id="${n.id}" aria-label="설정 삭제" title="설정 삭제">${I.x}</button></div>
+ return `<div class="memoEd stEd" data-st="${n.id}"><div class="scHead">${ta('data-sk="t" enterkeyhint="next" aria-label="설정 이름"',n.t,CATN[kindOf(n)]?`이름 (예: ${CATN[kindOf(n)]})`:'이름')}${al?'':'<button type="button" class="a als" data-a="aliasOpen" data-keep>＋ 별명</button>'}<button class="ic scX" data-a="setDel" data-id="${n.id}" aria-label="설정 삭제">${I.x}</button></div>
  ${al?ta('data-sk="keys" enterkeyhint="next" aria-label="별명"',n.keys,'별명 (예: 제국, 그 나라)'):''}
  ${ta('data-sk="x" aria-label="설정 내용"',n.x,CATQ[kindOf(n)]||'쓰면서 확인할 것')}
  <div class="stFoot">${kindRow(r,n)}<button class="ic scX big" data-a="note" data-id="${n.id}" aria-label="넓게 펼쳐 쓰기" title="넓게 펼쳐 쓰기">${ICO_BIG}</button></div>${m?`<button class="a seen" data-a="setSeen" data-id="${n.id}">원고에 ${m}번 나옴</button>`:''}</div>`
@@ -2104,7 +2105,7 @@ let memoEd=null;
 const chipX=(tags,act,id)=>`<div class="tagX" ${tags.length?'':'hidden'}>${tags.map(t=>`<span>${esc(t)}<button type="button" data-a="${act}" data-t="${esc(t)}" data-id="${id}" data-keep aria-label="${esc(t)} 태그 떼기">×</button></span>`).join('')}</div>`;
 const memoTop=s=>{const m=memosOf(s).find(m=>m.id===memoEd),sel=m?m.tags:draftOf(s.id).tags;return `<div class="chips memoTags" role="group" aria-label="메모 태그">${MEMOT.map(([k])=>`<button class="chip ${sel.includes(k)?'got':''}" data-a="memoTag" data-t="${k}" data-keep aria-pressed="${sel.includes(k)}">${k}</button>`).join('')}</div>`};
 function memoRow(m){
- if(memoEd===m.id)return `<div class="memoEd mmEd"><div class="scHead">${ta(`data-memo="${m.id}" enterkeyhint="done" aria-label="장면 메모 고치기"`,m.x.startsWith('\n')?'\n'+m.x:m.x)}<button class="ic scX" data-a="memoDel" data-id="${m.id}" aria-label="메모 삭제" title="삭제">${I.x}</button></div>${chipX(m.tags,'memoX',m.id)}</div>`;
+ if(memoEd===m.id)return `<div class="memoEd mmEd"><div class="scHead">${ta(`data-memo="${m.id}" enterkeyhint="done" aria-label="장면 메모 고치기"`,m.x.startsWith('\n')?'\n'+m.x:m.x)}<button class="ic scX" data-a="memoDel" data-id="${m.id}" aria-label="메모 삭제">${I.x}</button></div>${chipX(m.tags,'memoX',m.id)}</div>`;
  return `<button class="note" data-a="memoOpen" data-id="${m.id}">${esc(m.x)}${m.tags.length?`<span class="t">${esc(m.tags.join(' · '))}</span>`:''}</button>`
 }
 const memoTip=k=>{const h=MEMOT.find(x=>x[0]===k);return h?`${esc(h[1])}<p>${esc(h[2])}</p>`:''};
@@ -2176,7 +2177,7 @@ function newSet(d){setTidy();const r=T(),n=mkNote('set','','',{cat:d.k,kc:1});r.
 /* 메모와 복선도 창을 띄우지 않고 그 자리에서 고친다(사용자 요청). Enter나 바깥 누르기로 끝나고, 옮기기 같은 나머지는 ‘더 보기’에 있다 */
 let noteEd=null;
 const noteBox=()=>$(`${$('#sheet.on #notesBox[data-k=memo]')?'#sheet':'#side'} .ntEd`);
-const noteEdit=n=>`<div class="memoEd ntEd"><div class="scHead">${ta(`data-nj="${n.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="${NK[n.k]} 고치기"`,n.x)}<button class="ic edM" data-a="noteMore" data-id="${n.id}" aria-label="더 보기" aria-haspopup="dialog" title="더 보기">${DOTS}</button><button class="ic scX" data-a="noteDel" data-id="${n.id}" aria-label="${NK[n.k]} 삭제" title="삭제">${I.x}</button></div><div class="edFoot"><div class="xtN">${chipX(n.tags||[],'noteX',n.id)}</div>${n.k==='thread'?`<button class="a" data-a="noteDone" data-id="${n.id}">${n.done?'남은 복선으로':'거둔 복선으로'}</button>`:''}</div></div>`;
+const noteEdit=n=>`<div class="memoEd ntEd"><div class="scHead">${ta(`data-nj="${n.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="${NK[n.k]} 고치기"`,n.x)}<button class="ic edM" data-a="noteMore" data-id="${n.id}" aria-label="더 보기" aria-haspopup="dialog" title="더 보기">${DOTS}</button><button class="ic scX" data-a="noteDel" data-id="${n.id}" aria-label="${NK[n.k]} 삭제">${I.x}</button></div><div class="edFoot"><div class="xtN">${chipX(n.tags||[],'noteX',n.id)}</div>${n.k==='thread'?`<button class="a" data-a="noteDone" data-id="${n.id}">${n.done?'남은 복선으로':'거둔 복선으로'}</button>`:''}</div></div>`;
 /* 메모와 복선의 태그도 조각처럼 위의 줄에서 눌러 붙인다. 목록과 차례는 이야기마다 `story.ntags`. 조각의 태그와 섞지 않는다 */
 const noteTagL=()=>[...new Set([...(T().ntags||[]),...noteTags().map(x=>x[0])])];
 function capN(){if(V.capNs!==V.story){V.capNs=V.story;V.capN=[]}return V.capN}
