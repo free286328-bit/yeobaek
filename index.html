@@ -572,10 +572,14 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .roughExample{margin:0 0 12px}
 .roughExample p{margin:6px 0;color:var(--ink)}
 .fragEtc{margin-top:22px}.fragEtc summary{color:var(--mute);cursor:pointer;font-size:14px;padding:10px 0}
-.tagEd{font-size:14px;min-height:36px;padding:0 6px}
+.tagEd{font-size:13px;min-height:27px;padding:0 6px}
 .tagbar.plain{gap:2px 14px}.tagbar.plain .chip,.tagbar.plain .chip.on{box-shadow:none;background:none;padding:0;min-width:24px;justify-content:center}.tagbar.plain .chip.on{color:var(--ink)}
 .tgr{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.tgr input{flex:1;min-width:0;border:0;min-height:46px;font-size:16px}.tgr small{color:var(--mute);font-size:13px;flex:none}.tgr .a{flex:none;font-size:14px}
-.memoTags{gap:6px;margin:8px 0}.memoTags .chip{min-height:36px;padding:0 12px}
+.memoTags{gap:7px 6px;margin:8px 0}
+/* 태그는 작고 둥글게(사용자 요청). 휴대폰에서는 보이는 크기보다 조금 넓게 눌린다 */
+.memoTags .chip,.tagf .chip,#ffor .chip{min-height:27px;padding:0 11px;font-size:13px;line-height:1;border-radius:14px;position:relative}
+.memoTags .chip::after,.tagf .chip::after,#ffor .chip::after{content:"";position:absolute;inset:-5px -2px}
+.tagf .chips,#ffor{gap:7px 6px}
 .memoL .ordr{align-items:flex-start}.memoL .note{overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px;text-align:left}
 .memoEd{flex:1;min-width:0;padding:10px 0}.memoEd textarea{width:100%;font-size:16px;line-height:1.85}.memoLab{margin-top:22px;font-size:16px}
 .prevEnd{margin-top:14px}.prevEnd summary{cursor:pointer;line-height:40px}.prevEnd p{line-height:1.9;white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
@@ -1137,15 +1141,18 @@ const barHTML=(L,on,act)=>L.length?`<div class="chips tagbar" role="group" aria-
 /* 조각의 태그는 장면 메모처럼 적기 전에 골라 둔다. 목록과 차례는 settings.ftags에 두고 `편집`에서 고친다. 많으면 뒤의 것은 `…`에 접힌다 */
 const TAGN=6,tagOpen={row:false,bar:false};
 function fragTags(){
- const L=db.settings.ftags??=MEMOT.map(x=>x[0]),used=allTags().map(x=>x[0]);used.forEach(t=>L.includes(t)||L.push(t));
+ const L=db.settings.ftags??=[],used=allTags().map(x=>x[0]);
+ /* 잠깐 미리 넣어 두었던 태그 가운데 쓰지 않은 것은 한 번만 걷어낸다(사용자 요청: 미리 만들어 두지 않는다) */
+ if(!db.settings.ft1){db.settings.ft1=1;const on=new Set(looseFrags().flatMap(tagsOf));for(const [t] of MEMOT)if(!on.has(t)&&L.includes(t))L.splice(L.indexOf(t),1);Store.touch()}
+ used.forEach(t=>L.includes(t)||L.push(t));
  if(!V.story)return L.slice();
  /* 다른 이야기에서만 쓴 태그는 뒤로 보낸다 */
- const far=t=>{const u=frags().filter(s=>tagsOf(s).includes(t));return u.length>0&&!MEMOT.some(x=>x[0]===t)&&u.every(s=>R(s.for)&&s.for!==V.story)};
+ const far=t=>{const u=frags().filter(s=>tagsOf(s).includes(t));return u.length>0&&u.every(s=>R(s.for)&&s.for!==V.story)};
  return [...L.filter(t=>!far(t)),...L.filter(far)]
 }
 function tagRow(sel){
  const L=fragTags(),show=tagOpen.row?L:L.filter((t,i)=>i<TAGN||sel.includes(t)),n=L.length-show.length;
- return `<div class="chips memoTags" role="group" aria-label="조각의 태그">${show.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-a="ftag" data-t="${esc(t)}" data-keep aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}${n?`<button type="button" class="chip" data-a="tagAll" data-keep aria-label="태그 ${n}개 더 보기">…</button>`:tagOpen.row&&L.length>TAGN?'<button type="button" class="chip" data-a="tagAll" data-keep>접기</button>':''}<button type="button" class="a tagEd" data-a="tagEdit">편집</button></div>`
+ return `<div class="chips memoTags" role="group" aria-label="조각의 태그">${show.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-a="ftag" data-t="${esc(t)}" data-keep aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}${n?`<button type="button" class="chip" data-a="tagAll" data-keep aria-label="태그 ${n}개 더 보기">…</button>`:tagOpen.row&&L.length>TAGN?'<button type="button" class="chip" data-a="tagAll" data-keep>접기</button>':''}<button type="button" class="a tagEd" data-a="tagEdit">${L.length?'편집':'태그 만들기'}</button></div>`
 }
 const rowSel=b=>b.closest('#sheet')?tagsOf(tagObj()):V.capT;
 const drawRow=(b,sel)=>{const e=b.closest('.frTags');e.innerHTML=tagRow(sel)};
