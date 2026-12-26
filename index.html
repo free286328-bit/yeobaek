@@ -674,6 +674,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 
 /* 홈 화면 앱의 상태 표시줄 글자는 늘 흰색이라, 밝은 화면에서는 그 자리에 짙은 띠를 깐다 */
 .home[data-mode=light] body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--st);background:#1b211f;z-index:50}
+.syR>span{flex:1;min-width:0;overflow-wrap:anywhere}.syR small{display:block;margin-top:4px;text-align:left}.syF{padding:2px 0 20px}.syF input{width:100%;font-size:16px;min-height:38px}.syF .t{margin:14px 0 18px}.syF .row{gap:8px 20px}.syC{padding:14px 0}.syC summary{cursor:pointer;color:var(--acc);min-height:32px}.syI{padding:14px 0;border-bottom:1px solid var(--line)}.syI small{color:var(--mute);font-size:13px}.syI p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;line-height:1.8}
 </style>
 </head>
 <body spellcheck="false">
@@ -988,7 +989,7 @@ function toV3(raw){
  return {db:n,snaps,report:{stories:n.stories.length,chapters:from.length,chars,ideas:Object.values(n.scenes).filter(s=>!s.st).length,people:n.people.length}};
 }
 /* ===== 저장소: IndexedDB + 마지막 문장 기록(localStorage) ===== */
-const WAL='yeobaek3-wal',MW='yeobaek3-last',CAP='yeobaek3-cap',OLDK='yeobaek-v2',OLDK1='yeobaek-v1';
+const WAL='yeobaek3-wal',MW='yeobaek3-last',CAP='yeobaek3-cap',SYK='yeobaek3-sync',OLDK='yeobaek-v2',OLDK1='yeobaek-v1';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let db=null,snaps=[];
 const Store={
@@ -1016,7 +1017,7 @@ const Store={
  strip(d){const scenes={};for(const [k,{body,...s}] of Object.entries(d.scenes))scenes[k]=s;return {...d,scenes}},
  /* 통째로 새로 쓰기(이전·복원). 한 트랜잭션이라 중간 상태가 남지 않는다 */
  replace(d,sn,extra={}){return new Promise((ok,no)=>{const t=this.h.transaction(['kv','text','snap'],'readwrite'),x=t.objectStore('text'),p=t.objectStore('snap'),k=t.objectStore('kv');x.clear();p.clear();for(const s of Object.values(d.scenes))x.put(s.body,s.id);for(const s of sn)p.put(s,s.id);k.put(this.strip(d),'db');for(const [a,b] of Object.entries(extra))k.put(b,a);t.oncomplete=()=>{ls.del(MW);ok()};t.onerror=t.onabort=()=>no(t.error||Error('저장 공간이 부족합니다'))})},
- touch(id){if(this.closed)return;Hist.touch();this.meta=true;if(id)this.text.add(id);this.seq++;this.onstate('…');clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),350)},
+ touch(id){if(this.closed)return;Hist.touch();Sync.soon();this.meta=true;if(id)this.text.add(id);this.seq++;this.onstate('…');clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),350)},
  async flush(){
   clearTimeout(this.timer);
   if(this.busy){await this.busy;if(!this.meta)return !this.failed}
@@ -1046,7 +1047,7 @@ const Hist={
  shot(){const {settings,...d}=db;return {d:this.cl(d),tags:(settings.ftags||[]).slice(),sn:snaps.map(s=>({...s}))}},
  /* 화면을 그리며 저절로 바뀌는 값은 빼고 견준다 */
  sig(s){const sc=s.d.scenes,on=id=>{const x=sc[id];return x&&(x.jot||x.body||x.note||x.place)},d={...s.d,scenes:Object.fromEntries(Object.entries(sc).filter(([id])=>on(id)))};
-  return JSON.stringify([d,s.tags],(k,v)=>['updated','sv','log','wrote','settings','pos','p'].includes(k)||v===''||v===false||Array.isArray(v)&&!v.length?undefined:k==='scenes'&&Array.isArray(v)?v.filter(x=>typeof x!=='string'||on(x)):v)},
+  return JSON.stringify([d,s.tags],(k,v)=>['updated','sv','log','wrote','settings','pos','p','pl'].includes(k)||v===''||v===false||Array.isArray(v)&&!v.length?undefined:k==='scenes'&&Array.isArray(v)?v.filter(x=>typeof x!=='string'||on(x)):v)},
  reset(){clearTimeout(this.timer);this.undo=[];this.redo=[];this.g=null;this.base=this.shot()},
  touch(){
   if(!this.base||this.mute)return;const el=this.src;
@@ -2515,24 +2516,26 @@ function searchSheet(){sheet(`<input id="sq" placeholder="이야기, 조각, 인
 /* --- 보관 --- */
 function pKeep(){const s=db.settings,sg=(k,l)=>`<div class="seg">${l.map(([v,n])=>`<button class="${s[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
  page(`<div class="top"><h1>보관</h1></div>
- <button class="btn" data-a="backup">백업 파일 저장</button><p class="t" style="margin-top:12px">${s.lastBackup?`마지막 백업 ${ago(s.lastBackup)}. `:'아직 백업한 적이 없습니다. '}글은 이 기기에만 저장됩니다. 가끔 파일로 남겨 두세요.</p>
+ <button class="btn" data-a="backup">백업 파일 저장</button><p class="t" style="margin-top:12px">${s.lastBackup?`마지막 백업 ${ago(s.lastBackup)}. `:'아직 백업한 적이 없습니다. '}${Sync.on()?'글은 이 기기와 맞추기 서버에 저장됩니다.':'글은 이 기기에만 저장됩니다.'} 가끔 파일로 남겨 두세요.</p>
  <div style="margin-top:14px"><label class="li" style="cursor:pointer"><span>백업 파일에서 복원</span><input type="file" id="rf" accept=".json,.txt,application/json,text/plain" hidden></label>
  ${V.before?`<button class="li" data-a="undoRestore"><span>복원하기 전으로 되돌리기</span></button>`:''}${V.v4?'<button class="li" data-a="origin"><span>새로 고치기 전 원본 받기</span></button>':''}<button class="li" data-a="trash"><span>휴지통</span><small>${db.trash.length?db.trash.length+'개':'비어 있음'}</small></button>${s.lock?`<button class="li" data-a="pinCh"><span>잠금 비밀번호 바꾸기</span></button>${V.open.size?'<button class="li" data-a="relock"><span>연 이야기 다시 잠그기</span></button>':''}`:''}</div>
+ ${Sync.html()}
  <div class="lab"><span>화면</span></div><div class="li"><span>밝기</span>${sg('mode',[['auto','기기'],['light','밝게'],['dark','어둡게']])}</div><div class="li"><span>본문 글꼴</span>${sg('font',[['serif','바탕'],['sans','고딕']])}</div>
  <div class="li"><span>글자 크기</span><input type="range" min="16" max="24" step="1" value="${s.fs}" data-rg="fs" aria-label="글자 크기"></div><div class="li"><span>줄 간격</span><input type="range" min="1.6" max="2.6" step="0.1" value="${s.lh}" data-rg="lh" aria-label="줄 간격"></div>
  <p id="pv" style="font:400 var(--fs)/var(--lh) var(--body);padding:18px 0">창밖이 조금씩 밝아 왔다. 그는 아직 아무 말도 하지 않았다.</p>`);
- $('#rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFile(await f.text())};
+ Sync.bind();$('#rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)restoreFile(await f.text())};
  $$('[data-rg]').forEach(i=>i.oninput=()=>{s[i.dataset.rg]=+i.value;document.documentElement.style.setProperty('--'+i.dataset.rg,i.dataset.rg==='fs'?i.value+'px':i.value);Store.touch()})}
 async function restoreFile(txt){let b;try{b=readBackup(txt)}catch(e){ask('복원하지 못했습니다',e.message,'확인',()=>{},'q');return}
  const d=b.db,n=d.stories.reduce((a,r)=>a+r.chapters.flatMap(c=>c.scenes).reduce((x,id)=>x+cnt(d.scenes[id].body),0),0);
- ask('이 백업으로 바꿀까요',`이야기 ${d.stories.length}편, ${num(n)}자, 조각 ${Object.values(d.scenes).filter(s=>!s.st).length}개가 들어 있습니다. 지금 이 기기의 글은 백업 내용으로 바뀌고, 바꾸기 전 상태는 따로 남겨 둡니다.`,'복원',()=>swap(b),'')}
-async function swap(b){clearTimeout(walT);if(Store.closed||!await Store.flush()||Store.meta||Store.busy){toast('현재 글을 저장한 뒤 다시 복원해 주세요');return}const prev={db:structuredClone(db),snaps:structuredClone(snaps),at:now()};try{await Store.replace(b.db,b.snaps,{before:prev})}catch(e){toast('복원하지 못했습니다. 지금 글은 그대로입니다');return}db=b.db;snaps=b.snaps;db.stories.forEach(mergeParts);V.before=true;V.open.clear();cc.clear();autoDone.clear();ls.del(WAL);Object.assign(V,{story:null,person:null,sc:null,ch:null});applyMode();render();Hist.reset();toast('복원했습니다')}
+ ask('이 백업으로 바꿀까요',`이야기 ${d.stories.length}편, ${num(n)}자, 조각 ${Object.values(d.scenes).filter(s=>!s.st).length}개가 들어 있습니다. 지금 이 기기의 글은 백업 내용으로 바뀌고, 바꾸기 전 상태는 따로 남겨 둡니다.${Sync.on()?' 함께 맞추는 다른 기기의 글도 똑같이 바뀝니다.':''}`,'복원',()=>swap(b),'')}
+async function swap(b){clearTimeout(walT);if(Store.closed||!await Store.flush()||Store.meta||Store.busy){toast('현재 글을 저장한 뒤 다시 복원해 주세요');return}const prev={db:structuredClone(db),snaps:structuredClone(snaps),at:now()};try{await Store.replace(b.db,b.snaps,{before:prev})}catch(e){toast('복원하지 못했습니다. 지금 글은 그대로입니다');return}db=b.db;snaps=b.snaps;db.stories.forEach(mergeParts);V.before=true;V.open.clear();cc.clear();autoDone.clear();ls.del(WAL);Object.assign(V,{story:null,person:null,sc:null,ch:null});applyMode();render();Hist.reset();Sync.soon(300);toast('복원했습니다')}
 function trashSheet(){const K={scene:'장면',story:'이야기',person:'인물',word:'어휘',note:'메모',lesson:'배운 점'};sheet(`<h2>휴지통</h2>${db.trash.map((t,i)=>`<div class="it" style="align-items:center"><button data-tr="${i}"><span class="s" style="font-size:16px">${esc(t.kind==='story'&&t.data.story.locked?'잠긴 이야기':t.name||'무제')}</span><span class="t">${K[t.kind]} · ${ago(t.at)}</span></button><button class="a" data-tr="${i}" style="padding:0 8px">되돌리기</button><button class="a" data-td="${i}" style="color:var(--warn)">지우기</button></div>`).join('')||'<p class="empty">비어 있습니다.</p>'}`,render);
  $$('#sheet [data-tr]').forEach(b=>b.onclick=()=>{restore(db.trash[b.dataset.tr]);trashSheet();toast('되돌렸습니다')});$$('#sheet [data-td]').forEach(b=>b.onclick=()=>{const t=db.trash[b.dataset.td];ask('완전히 지울까요',`‘${t.name||'무제'}’은 되돌릴 수 없습니다. 따로 받아 둔 백업 파일에는 남아 있습니다.`,'완전히 지우기',()=>{db.trash=db.trash.filter(x=>x!==t);Store.touch();trashSheet()})})}
 async function backup(){await Store.flush();const ok=await give(`여백 백업 ${stamp()}.json`,new Blob([JSON.stringify(backupObj())],{type:'application/json'}));if(ok){db.settings.lastBackup=now();Store.touch();toast('백업 파일을 저장했습니다')}if(V.tab==='keep'&&!V.story)pKeep()}
 
 /* --- 누르기 --- */
 const A={whoX,perX,sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,memoDel,sceneView,linkMode,join,joinSet,between,shut,up,only,panL(){pan(!db.settings.hideL,!!db.settings.hideR)},panR(){pan(!!db.settings.hideL,!db.settings.hideR)},search:searchSheet,capture,bk(d){V.bk=d.k;render()},sbk(d){sbk=d.k;sideIn()},plk(d){plk=d.k;sceneEd=null;memoTidy();sideIn()},lesson:d=>lessonSheet(d.id),unpick(){V.sel.clear();pFrag()},weave:weaveSel,newStory:()=>nav({tab:'new',story:null}),blankStory:()=>beginDraft(false),mkStory:()=>beginDraft(true),
+ syOpen(){V.syF=true;pKeep();$('#syF input')?.focus()},syNow(){Sync.say('맞추는 중입니다');Sync.fails=0;Sync.idx=null;Sync.listen();Sync.run()},syOut(d,b){if(!sure(b))return;Sync.out();pKeep();toast('로그아웃했습니다. 글은 이 기기에 그대로 있습니다')},async syCopy(d){const x=db.clash.find(x=>x.id===d.id);if(x)toast(await copy(x.x)?'복사했습니다':'복사하지 못했습니다')},syDrop(d,b){if(!sure(b))return;db.clash=db.clash.filter(x=>x.id!==d.id);Store.touch();pKeep();const e=$('.syC');if(e)e.open=true},
  resume(){const {r,ch,sc}=lastPlace();nav({story:r.id,mode:ch.rev?'read':'write',ch:ch.id,sc});if(V.mode==='write')focusScene(V.sc)},
  askPart:pickPart,nextPart:pickPart,askSc(d){const field=$('#sheet.on [data-s=jot]');if(field&&!field.value.trim()){toast('장면을 한 줄 적어 주세요');field.focus();return}if(!db.scenes[d.id]?.jot.trim())return;sheetClose=null;sheetFrom=null;shut();setCur(d.id)},beat(){V.bi++;strip()},foldStuck(){T().parts.filter(p=>p.ch===CH().id&&p.kind==='stuck').forEach(p=>p.done=true);V.bi=0;Store.touch();if($('#side'))sideIn();strip()},part:d=>partSheet(d.id),
  toggleFeedback(){V.expandFix=!V.expandFix;strip()},editFeedback,draftEnd,toDraft,stageUp,stage(d){const c=CH();if(!revising(c)||!STG[d.k]||c.rev.stage===+d.k)return;c.rev.stage=+d.k;Store.touch();vRead()},talk(){V.talk=!V.talk;vRead()},later:()=>gapList(),feed:()=>feedSheet('done'),goFix:d=>goFix(d.id),fixDone:fixSheet,fixMore(){const f=fixesOf(CH()).find(x=>x.m.id===V.fix);if(f?.m.ranges){const t=rangeStart(CH(),f.m);if(t)focusScene(t.sid,t.pos,t.pos);else toast("표시한 문장이 바뀌어 위치를 찾지 못했습니다")}else if(f?.sid){const i=markPos(f.m,db.scenes[f.sid].body);if(i>=0)focusScene(f.sid,i,i+f.m.quote.length);else toast('표시한 문장이 바뀌어 위치를 찾지 못했습니다')}},again(){const c=CH(),s=takeSnap(c,'다시 고치기 전');c.rev={stage:0,at:now(),draft:snaps.some(x=>x.id===c.rev?.draft)?c.rev.draft:s.id};T().done=false;Store.touch();vRead()},cmpDraft(){const id=CH().rev.draft;if(!snaps.some(s=>s.id===id))return toast('보관한 초고가 지워져 비교할 수 없습니다');nav({mode:'cmp',snap:id})},async origin(){const p=await Store.get('before-v4');if(p&&await give(`여백 원본 ${stamp()}.json`,new Blob([JSON.stringify({app:'yeobaek',v:3,at:new Date(p.at).toISOString(),db:p.db,snaps:p.snaps})],{type:'application/json'})))toast('원본을 저장했습니다')},
@@ -2609,6 +2612,143 @@ addEventListener('load',()=>setTimeout(applyMode,300));
 function applyMode(){const m=db?.settings.mode||ls.get('yeobaek3-mode')||'auto',d=m==='dark'||(m==='auto'&&mq.matches);document.documentElement.dataset.mode=d?'dark':'light';bar(d?'#101513':'#f7f6f2');if(db)ls.set('yeobaek3-mode',m)}
 mq.addEventListener('change',applyMode);
 
+/*SYNC*//* ===== 기기 맞추기 =====
+   글을 장면·이야기·인물처럼 작은 묶음(key)으로 나누어 Firebase 실시간 데이터베이스에 둔다.
+   u/<계정>/i/<key> = 몇 번째 고침인지, u/<계정>/e/<key> = {r:그 번호, j:내용, x:지웠는지}. 지워도 내용은 서버에 남긴다.
+   이 기기의 IndexedDB kv 'sync'에는 마지막으로 맞춘 모습(base)을 둔다. base·이 기기·서버 셋을 견주어 합친다.
+   지킬 것: ① base는 글이 이 기기에 저장된 뒤에만 고친다(거꾸로 하면 옛 글이 새 글을 덮는다) ② 고친 것이 지운 것을 이긴다
+   ③ 같은 글을 서로 다르게 고쳤으면 진 쪽을 db.clash에 남긴다 ④ 쓰는 중에는 화면의 글을 바꾸지 않는다 */
+const CLOUD={key:'AIzaSyC41332l21NUNsFIfX5XZxTJZpj9Wd3obM',db:'https://yeobaek-4348d-default-rtdb.asia-southeast1.firebasedatabase.app',id:'https://identitytoolkit.googleapis.com/v1/accounts:',tok:'https://securetoken.googleapis.com/v1/token'};
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+/* 순서가 있는 목록 합치기. W: 앞세울 쪽, O: 다른 쪽, B: 맞췄던 모습. kept: 한쪽이 지웠어도 남길 것 */
+function mixOrder(B,W,O,kept){const b=new Set(B),o=new Set(O),w=new Set(W),out=W.filter(x=>o.has(x)||!b.has(x)||kept(x));
+ O.forEach((x,i)=>{if(w.has(x)||b.has(x)&&!kept(x))return;let at=0;for(let j=i-1;j>=0;j--){const k=out.indexOf(O[j]);if(k>=0){at=k+1;break}}out.splice(at,0,x)});return out}
+function mix(b,l,r,mine,lose,key=''){
+ const L=stable(l),R=stable(r),B=stable(b);if(L===R||B===R)return l;if(B===L)return r;
+ if(l==null)return r;if(r==null)return l;
+ if(isO(l)&&isO(r)){const o={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=mix(isO(b)?b[k]:undefined,l[k],r[k],mine,lose,k);if(v!==undefined)o[k]=v}return o}
+ if(Array.isArray(l)&&Array.isArray(r)){const all=[...l,...r],B0=Array.isArray(b)?b:[];
+  if(all.every(x=>typeof x==='string'))return mixOrder(B0,mine?l:r,mine?r:l,()=>false);
+  if(all.every(x=>x&&x.id)){const m=a=>new Map(a.map(x=>[x.id,x])),mb=m(B0.filter(x=>x&&x.id)),ml=m(l),mr=m(r),ed=i=>{const x=ml.get(i)||mr.get(i);return stable(x)!==stable(mb.get(i))};
+   return mixOrder([...mb.keys()],[...(mine?ml:mr).keys()],[...(mine?mr:ml).keys()],ed).map(i=>mix(mb.get(i),ml.get(i),mr.get(i),mine,lose,key)).filter(x=>x!=null)}}
+ lose(mine?r:l,mine?l:r,key);return mine?l:r
+}
+/* 글이 아닌 값은 진 쪽을 남겨 두지 않는다 */
+const NOTEXT=new Set(['id','st','for','ch','cur','wrote','draft','k','kind','quote','base','cat','only','story','a','b','v','updated','lock','rest','salt','hash']);
+const Sync={
+ s:null,tk:'',exp:0,base:{},idx:null,es:null,live:false,busy:null,timer:0,state:'',at:0,typed:0,comp:false,down:false,fails:0,hid:0,
+ on(){return !!this.s},
+ say(t,bad){this.state=t;this.bad=!!bad;const e=$('#syS');if(e){e.textContent=this.line();e.style.color=bad?'var(--warn)':''}},
+ line(){return this.state||(this.at?`${ago(this.at)}에 맞췄습니다`.replace('방금에','방금'):'맞추는 중입니다')},
+ async post(url,body,form){let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?new URLSearchParams(body):JSON.stringify(body)})}catch(e){throw Error('offline')}const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error?.message||'서버 '+r.status);return j},
+ async token(){if(this.tk&&now()<this.exp-9e4)return this.tk;const u=this.s.uid;let j;try{j=await this.post(`${CLOUD.tok}?key=${CLOUD.key}`,{grant_type:'refresh_token',refresh_token:this.s.rt},true)}catch(e){if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH/.test(e.message))throw Error('login');throw e}
+  if(this.s?.uid!==u)throw Error('off');this.tk=j.id_token;this.exp=now()+j.expires_in*1000;if(j.refresh_token!==this.s.rt){this.s.rt=j.refresh_token;ls.set(SYK,JSON.stringify(this.s))}return this.tk},
+ async req(path,body){const t=await this.token();let r;try{r=await fetch(`${CLOUD.db}/u/${this.s.uid}${path}.json?auth=${t}`,body?{method:'PATCH',body:JSON.stringify(body)}:{cache:'no-store'})}catch(e){throw Error('offline')}
+  if(r.ok)return r.json();const m=(await r.json().catch(()=>({}))).error||'';if(/expired|parse auth/i.test(m)){this.tk='';throw Error('retry')}if(r.status===401||r.status===403)throw Error('denied');throw Error(m||'서버 '+r.status)},
+ key:k=>k.replace(/[%.$#[\]/]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()),
+ async login(mode,email,password){
+  const j=await this.post(`${CLOUD.id}${mode==='new'?'signUp':'signInWithPassword'}?key=${CLOUD.key}`,{email,password,returnSecureToken:true});
+  /* 처음 이을 때, 합치기 전의 모습을 이 기기에 남긴다 */
+  if(!await Store.get('before-sync'))await Store.put('before-sync',{db:structuredClone(db),snaps:structuredClone(snaps),at:now()});
+  this.s={uid:j.localId,email:j.email,rt:j.refreshToken};this.tk=j.idToken;this.exp=now()+j.expiresIn*1000;ls.set(SYK,JSON.stringify(this.s));await this.open()},
+ reset(email){return this.post(`${CLOUD.id}sendOobCode?key=${CLOUD.key}`,{requestType:'PASSWORD_RESET',email})},
+ async open(){const k=await Store.get('sync');this.base=k&&k.uid===this.s.uid?k.base:{};this.at=k&&k.uid===this.s.uid?k.at||0:0;this.idx=null;this.state='';this.listen();await this.run()},
+ async init(){try{this.s=JSON.parse(ls.get(SYK)||'null')}catch(e){}if(this.s)await this.open()},
+ out(){this.es?.close();this.es=null;this.live=false;clearTimeout(this.timer);clearTimeout(this.lt);this.s=null;this.tk='';this.idx=null;this.state='';this.at=0;ls.del(SYK)},
+ save(){this.at=now();return Store.put('sync',{uid:this.s.uid,at:this.at,base:this.base})},
+ /* 다른 기기가 고치면 바로 알게 된다 */
+ async listen(){
+  this.es?.close();this.es=null;this.live=false;clearTimeout(this.lt);if(!this.s||Store.closed||document.hidden)return;let t;try{t=await this.token()}catch(e){this.lt=setTimeout(()=>this.listen(),3e4);return}
+  if(!this.s||this.es)return;const es=this.es=new EventSource(`${CLOUD.db}/u/${this.s.uid}/i.json?auth=${t}`),got=(e,put)=>{if(this.es!==es)return;const {path,data}=JSON.parse(e.data);if(path==='/'){if(put)this.idx=data||{};else Object.assign(this.idx??={},data)}else if(this.idx)this.idx[path.slice(1)]=data;this.live=true;this.lf=0;this.soon(60)};
+  es.addEventListener('put',e=>got(e,true));es.addEventListener('patch',e=>got(e,false));
+  const again=()=>{if(this.es!==es)return;es.close();this.es=null;this.live=false;this.lf=Math.min(6,(this.lf||0)+1);this.lt=setTimeout(()=>this.listen(),1000*2**this.lf)};
+  es.addEventListener('auth_revoked',()=>{this.tk='';again()});es.addEventListener('cancel',again);es.onerror=again},
+ soon(ms=3500){if(!this.s||Store.closed)return;if(this.timer&&this.due<=now()+ms)return;clearTimeout(this.timer);this.due=now()+ms;this.timer=setTimeout(()=>{this.timer=0;this.run()},ms)},
+ run(){if(!this.s||Store.closed)return Promise.resolve();if(this.busy){this.more=true;return this.busy}
+  clearTimeout(this.timer);this.timer=0;
+  return this.busy=this.loop().then(()=>{this.fails=0},e=>{const m=e.message;if(m==='off')return;this.fails++;
+   if(m==='login')this.say('다시 로그인해 주세요',true);else{this.say(m==='offline'?'인터넷에 이어지면 맞춥니다':`아직 맞추지 못했습니다. 글은 이 기기에 저장되어 있습니다`,m!=='offline');this.why=m;this.soon(Math.min(3e5,4000*2**Math.min(6,this.fails)))}
+  }).finally(()=>{this.busy=null;if(this.more){this.more=false;this.soon(400)}})},
+ /* 글을 쓰거나 창을 연 동안에는 화면을 바꾸지 않는다 */
+ calm(){const a=document.activeElement,t=/^(TEXTAREA|INPUT)$/.test(a?.tagName||'')&&!a.disabled;return document.hidden&&!this.comp||!this.comp&&!this.down&&!$('#sheet').classList.contains('on')&&!$('#pop')&&!$('#block')&&!(sceneEd||memoEd||fragEd||setEd||setNew||noteEd)&&now()-this.typed>(t&&!a.dataset.b?9000:2500)},
+ parts(){const M=new Map(),{scenes,settings,sv,created,v,...x}=db,order={},rest={};
+  for(const i in scenes)M.set('s:'+i,stable(scenes[i]));
+  for(const k in x){const a=x[k];if(Array.isArray(a)&&a.every(y=>y&&y.id)){order[k]=a.map(y=>y.id);a.forEach(y=>M.set(k+':'+y.id,stable(y)))}else rest[k]=a}
+  snaps.forEach(s=>M.set('snap:'+s.id,stable(s)));M.set('meta',stable({order,rest,ftags:settings.ftags||[],lock:settings.lock||null}));return M},
+ build(M){const m=JSON.parse(M.get('meta')||'{}'),d={...blank(),...m.rest,v:db.v,created:db.created,sv:db.sv,settings:db.settings,scenes:{}},sn=[],L={};
+  for(const k of Object.keys(m.order||{}))d[k]=[];
+  for(const [k,j] of M){if(k==='meta')continue;const i=k.indexOf(':'),t=k.slice(0,i),v=JSON.parse(j);if(t==='s')d.scenes[v.id]=v;else if(t==='snap')sn.push(v);else(L[t]??=[]).push(v)}
+  for(const k in L){const o=new Map((m.order?.[k]||[]).map((x,i)=>[x,i]));d[k]=L[k].sort((a,b)=>(o.get(a.id)??-1)-(o.get(b.id)??-1))}
+  d.settings.ftags=m.ftags||[];d.settings.lock=m.lock||null;return {d,sn}},
+ async loop(){
+  for(let n=0,gap=0;n<8;n++){
+   if(!this.s||Store.closed)return;const uid=this.s.uid;
+   let I;try{if(!this.idx)this.idx=await this.req('/i')||{};I=this.idx}catch(e){if(e.message==='retry')continue;throw e}
+   const need=Object.keys(I).filter(k=>I[k]!==(this.base[k]?.r||0)),got={};
+   if(need.length){this.say(need.length>20?'다른 기기의 글을 받는 중입니다':'');
+    try{if(need.length>30){const all=await this.req('/e')||{};need.forEach(k=>got[k]=all[k])}else await Promise.all(need.map(async k=>got[k]=await this.req('/e/'+encodeURIComponent(k))))}catch(e){if(e.message==='retry')continue;throw e}
+    if(this.s?.uid!==uid)return;if(need.some(k=>got[k]?.r!==I[k])){this.idx=null;continue}
+    if(!this.calm()){this.say('');this.soon(1500);return}
+    /* 여기부터 저장 전까지는 끊기지 않고 한 번에 한다 */
+    const cur=this.parts(),out=new Map(cur),lost=[];let ch=false;
+    for(const rk of need){const g=got[rk],k=g.k||rk,l=cur.get(k),r=g.x?undefined:g.j,b=this.base[rk]?.j;if(l===r)continue;const v=l===b||l==null&&b==null?r:r===b?l:this.join(k,b,l,r,lost);if(v===l)continue;ch=true;v==null?out.delete(k):out.set(k,v)}
+    /* 이야기는 왔는데 그 안의 장면이 아직이면 다시 받는다 */
+    if(gap<3&&need.some(k=>!got[k].x&&k.startsWith('stories:')&&JSON.parse(got[k].j).chapters.some(c=>c.scenes.some(i=>!out.has('s:'+i)&&!I[this.key('s:'+i)])))){gap++;this.idx=null;await new Promise(r=>setTimeout(r,500));continue}
+    if(ch||lost.length){this.take(out,lost);if(!await Store.flush()||Store.failed)throw Error('store')}
+    for(const k of need)this.base[k]={r:got[k].r,j:got[k].x?null:got[k].j};await this.save()
+   }
+   const cur=this.parts(),up=[];const has=new Set;
+   for(const [k,j] of cur){const q=this.key(k);has.add(q);if(this.base[q]?.j!==j)up.push([q,{j,...(q!==k?{k}:{})}])}
+   for(const q in this.base)if(this.base[q].j!=null&&!has.has(q))up.push([q,{x:true,j:this.base[q].j}]);
+   if(!up.length){if(need.length)continue;this.say('');this.at=now();this.say('');return}
+   /* 장면을 먼저, 이야기와 차례를 나중에 올린다. 한 묶음은 모두 올라가거나 하나도 올라가지 않는다 */
+   const w=k=>k==='meta'?2:k.startsWith('s:')?0:1;up.sort((a,b)=>w(a[0])-w(b[0]));if(up.length>20)this.say('이 기기의 글을 올리는 중입니다');
+   let denied=false;
+   while(up.length&&!denied){const P={},sent=[];let size=0;while(up.length&&(!sent.length||size+up[0][1].j.length*3<9e6)){const [q,v]=up.shift(),r=(this.base[q]?.r||0)+1;size+=v.j.length*3;P['i/'+q]=r;P['e/'+q]={...v,r};sent.push([q,r,v.x?null:v.j])}
+    try{await this.req('',P)}catch(e){if(e.message==='denied'||e.message==='retry'){denied=true;this.idx=null;break}throw e}
+    if(this.s?.uid!==uid)return;for(const [q,r,j] of sent){this.base[q]={r,j};if(this.idx&&(this.idx[q]||0)<r)this.idx[q]=r}await this.save()}
+   if(!denied&&!need.length&&this.live){this.say('');return}
+   if(denied&&n>2)await new Promise(r=>setTimeout(r,300*n+Math.random()*500))
+  }
+  throw Error('busy')},
+ /* 두 기기에서 함께 고친 묶음 하나를 합친다 */
+ join(k,b,l,r,lost){if(l==null)return r;if(r==null)return l;const B=b?JSON.parse(b):undefined,L=JSON.parse(l),R=JSON.parse(r),mine=document.activeElement?.dataset?.b===L.id&&!!L.id||(L.updated||0)>=(R.updated||0);
+  const where=k==='meta'?'':k.startsWith('s:')?(L.jot||L.body||R.body||'').trim().split('\n')[0].slice(0,24):(L.title||L.name||L.t||'').slice(0,24);
+  const lose=(x,win,key)=>{const w=stable(win)||'',go=(v,k)=>{if(NOTEXT.has(k))return;if(typeof v==='string'){if(v.trim()&&!w.includes(JSON.stringify(v).slice(1,-1)))lost.push({where,x:v})}else if(v&&typeof v==='object')for(const [q,y] of Object.entries(v))go(y,Array.isArray(v)?k:q)};if(!(key==='note'&&(L.memos||R.memos)))go(x,key)};
+  const o=mix(B,L,R,mine,lose);
+  if(k.startsWith('s:')){if(o.memos)o.note=joinMemos(o.memos);for(const m of o.marks||[])if(!m.done&&m.quote&&!Number.isInteger(m.hole)&&!o.body.startsWith(m.quote,m.pos)){const i=o.body.indexOf(m.quote);m.pos=i===o.body.lastIndexOf(m.quote)?i:-1}}
+  return stable(o)},
+ take(M,lost){
+  Hist.settle();clearTimeout(walT);sceneEd=memoEd=fragEd=setEd=setNew=noteEd=null;stash();const m=spots[spotKey()],was=db.scenes,{d,sn}=this.build(M);Hist.mute=true;
+  if(lost.length)d.clash=[...lost.map(x=>({id:uid(),at:now(),...x})),...(d.clash||[])];
+  repair(d);const inn=new Set(d.stories.flatMap(r=>r.chapters.flatMap(c=>c.scenes)));
+  for(const s of Object.values(d.scenes))if(s.st&&!inn.has(s.id)&&(s.body.trim()||s.jot.trim())){s.for=d.stories.some(r=>r.id===s.st)?s.st:'';s.st=''}
+  for(const i in d.scenes){if(!was[i]||was[i].body!==d.scenes[i].body)Store.text.add(i);Store.gone.delete(i)}for(const i in was)if(!d.scenes[i])Store.gone.add(i);
+  const old=new Map(snaps.map(s=>[s.id,stable(s)]));for(const s of sn){if(old.get(s.id)!==stable(s))Store.snapPut.add(s);Store.snapDel.delete(s.id);old.delete(s.id)}for(const i of old.keys()){for(const s of Store.snapPut)if(s.id===i)Store.snapPut.delete(s);Store.snapDel.add(i)}snaps=sn;
+  for(const k in db)delete db[k];Object.assign(db,d);ls.del(WAL);cc.clear();lastTA=null;
+  if(V.person&&!P(V.person))V.person=null;V.sel=new Set([...V.sel].filter(i=>db.scenes[i]));if(V.story&&T()&&V.sc&&!db.scenes[V.sc])V.sc=null;if(V.fix&&!(V.story&&T()&&fixOf(V.fix)))V.fix=null;
+  Store.touch();render();if(m)settle(m);Hist.mute=false;
+  /* 화면을 그리며 따라온 작은 값뿐이면 되돌리기를 지우지 않는다 */
+  const nx=Hist.shot(),sg=x=>stable(JSON.parse(Hist.sig(x)));if(!Hist.base||sg(Hist.base)!==sg(nx))Hist.reset();else Hist.base=nx;
+  if(lost.length)toast('두 기기에서 다르게 고친 글을 보관에 남겼습니다')},
+ /* 보관 화면의 한 칸 */
+ html(){const c=db.clash||[];return `<div class="lab"><span>기기 맞추기</span></div>${this.s?`<div class="li syR"><span>${esc(this.s.email)}<small id="syS" ${this.bad?'style="color:var(--warn)"':''}>${this.line()}</small></span><button class="a" data-a="syNow">지금 맞추기</button><button class="a" data-a="syOut">로그아웃</button></div>`
+  :V.syF?`<form id="syF" class="syF"><label class="f"><small>이메일</small><input name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label class="f"><small>비밀번호</small><input name="pw" type="password" autocomplete="current-password" minlength="6" required></label><p class="t" id="syE" aria-live="polite">같은 계정으로 로그인한 기기끼리 글이 저절로 같아집니다. 이 기기의 글은 지워지지 않고 합쳐집니다.</p><div class="row"><button class="btn">로그인</button><button class="a" type="button" data-sy="new">처음이라면 계정 만들기</button><button class="a" type="button" data-sy="pw">비밀번호를 잊었을 때</button></div></form>`
+  :'<button class="li" data-a="syOpen"><span>PC와 휴대폰의 글 맞추기</span></button>'}${c.length?`<details class="syC"><summary>두 기기에서 다르게 고친 글 ${c.length}</summary><p class="t">나중에 고친 쪽을 원고에 두고, 다른 쪽을 여기 남겼습니다.</p>${c.map(x=>`<div class="syI"><small>${esc(x.where||'무제')} · ${ago(x.at)}</small><p>${esc(x.x)}</p><div class="row"><button class="a" data-a="syCopy" data-id="${x.id}">복사</button><button class="a" data-a="syDrop" data-id="${x.id}">지우기</button></div></div>`).join('')}</details>`:''}`},
+ bind(){const f=$('#syF');if(!f)return;const say=(t,bad)=>{const e=$('#syE');if(e){e.textContent=t;e.style.color=bad?'var(--warn)':''}};
+  const E=m=>/EMAIL_EXISTS/.test(m)?'이미 있는 계정입니다. 로그인을 눌러 주세요':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'이메일이나 비밀번호가 맞지 않습니다':/WEAK_PASSWORD/.test(m)?'비밀번호는 여섯 글자 이상으로 정해 주세요':/INVALID_EMAIL|MISSING_EMAIL/.test(m)?'이메일을 끝까지 적어 주세요':/ADMIN_ONLY|OPERATION_NOT/.test(m)?'새 계정은 만들 수 없게 닫아 두었습니다':/TOO_MANY/.test(m)?'잠시 뒤에 다시 해 주세요':m==='offline'?'인터넷에 이어져 있는지 확인해 주세요':'로그인하지 못했습니다';
+  const go=async mode=>{if(!f.reportValidity()||f.dataset.on)return;f.dataset.on=1;say('잠시만 기다려 주세요');try{const p=this.login(mode,f.email.value.trim(),f.pw.value);await p;V.syF=false;if(V.tab==='keep'&&!V.story)pKeep();if(!this.fails)toast('글을 맞췄습니다')}catch(e){say(E(e.message),true)}finally{delete f.dataset.on}};
+  f.onsubmit=e=>{e.preventDefault();go('in')};$('[data-sy=new]',f).onclick=()=>go('new');
+  $('[data-sy=pw]',f).onclick=async()=>{if(!f.email.reportValidity())return;try{await this.reset(f.email.value.trim());say('비밀번호를 다시 정하는 메일을 보냈습니다. 메일함을 확인해 주세요')}catch(e){say(E(e.message),true)}}}
+};
+addEventListener('input',()=>Sync.typed=now(),true);addEventListener('keydown',()=>Sync.typed=Math.max(Sync.typed,now()-1500),true);
+addEventListener('compositionstart',()=>Sync.comp=true,true);addEventListener('compositionend',()=>{Sync.comp=false;Sync.typed=now()},true);
+addEventListener('pointerdown',()=>Sync.down=true,true);for(const k of ['pointerup','pointercancel'])addEventListener(k,()=>setTimeout(()=>Sync.down=false,400),true);
+addEventListener('online',()=>{if(Sync.s&&db){Sync.fails=0;Sync.idx=null;Sync.listen();Sync.run()}});
+document.addEventListener('visibilitychange',()=>{if(!Sync.s||!db)return;if(document.hidden){Sync.hid=now();Sync.run()}else{Sync.down=Sync.comp=false;if(now()-Sync.hid>15e3||!Sync.live){Sync.idx=null;Sync.listen()}Sync.run()}});
+
+/*END*/
 /* --- 시작 --- */
 const chan='BroadcastChannel' in self?new BroadcastChannel('yeobaek3'):null;let release=null;
 function block(t,x,btn){$('#block')?.remove();app.insertAdjacentHTML('beforeend',`<div id="block"><div><h2>${esc(t)}</h2><p class="t" style="margin-bottom:22px">${esc(x)}</p><div class="row">${btn.map((b,i)=>`<button class="btn ${i?'q':''}" data-i="${i}">${esc(b[0])}</button>`).join('')}</div></div></div>`);$$('#block [data-i]').forEach(b=>b.onclick=btn[b.dataset.i][1])}
@@ -2643,9 +2783,9 @@ async function start(){
  let moved=null,l;
  try{l=await Store.load()}catch(e){block('글을 여는 중에 멈췄습니다',`원본을 지키려고 아무것도 고치지 않았습니다. (${e.message})`,[['다시 열기',()=>location.reload()],['저장된 내용 받기',()=>{const t=Store.h.transaction(['kv','text','snap']),o={},g=(s,k)=>{const a=t.objectStore(s).getAllKeys(),b=t.objectStore(s).getAll();b.onsuccess=()=>o[s]=a.result.map((x,i)=>[x,b.result[i]])};['kv','text','snap'].forEach(g);t.oncomplete=()=>saveOut('여백 응급 저장.json',JSON.stringify(o))}]]);return}
  if(l){db=l.db;snaps=l.snaps}
- else if(raw){try{const c=toV3(raw);await Store.replace(c.db,c.snaps,{'legacy-raw':{raw,at:now()}});const chkd=await Store.load();if(JSON.stringify(chkd.db.stories)!==JSON.stringify(c.db.stories)||Object.values(c.db.scenes).some(s=>chkd.db.scenes[s.id]?.body!==s.body)||chkd.snaps.length!==c.snaps.length)throw Error('저장한 글 대조 실패');db=chkd.db;snaps=chkd.snaps;moved=c.report}
+ else if(raw){try{const c=toV3(raw);await Store.replace(c.db,c.snaps,{'legacy-raw':{raw,at:now()},sync:null});const chkd=await Store.load();if(JSON.stringify(chkd.db.stories)!==JSON.stringify(c.db.stories)||Object.values(c.db.scenes).some(s=>chkd.db.scenes[s.id]?.body!==s.body)||chkd.snaps.length!==c.snaps.length)throw Error('저장한 글 대조 실패');db=chkd.db;snaps=chkd.snaps;moved=c.report}
   catch(e){try{await Store.put('db',undefined)}catch(_){}block('글을 옮기지 못했습니다',`원본은 그대로 있습니다. 이전 판에서 계속 쓸 수 있습니다. (${e.message})`,[['이전 판 열기',()=>location.href='old/'],['원본 글 받기',()=>saveOut('여백 원본.json',raw)]]);return}}
- else{db=blank();db.settings.simple=1;snaps=[];await Store.replace(db,snaps)}
+ else{db=blank();db.settings.simple=1;snaps=[];await Store.replace(db,snaps,{sync:null})}
  /* 마지막 저장 뒤에 갑자기 닫혔다면 남은 문장을 되살린다 */
  if(Store.back)Store.touch();
  try{const w=JSON.parse(ls.get(WAL)||'null');if(w&&typeof w.body==='string'&&(!Store.back||w.at>Store.backAt)){const s=db.scenes[w.id];if(s&&s.body!==w.body){s.body=w.body;Store.touch(s.id)}else if(!s&&w.body.trim())putScene(mkScene({body:w.body}));else ls.del(WAL)}}catch(e){}
@@ -2657,7 +2797,7 @@ async function start(){
  /* 저장이 끊겨 어느 화에도 속하지 못한 글은 조각으로 되살린다 */
  {const inn=new Set(db.stories.flatMap(flat));let n=0;for(const s of Object.values(db.scenes))if(s.st&&!inn.has(s.id)&&(s.body.trim()||s.jot.trim())){s.for=R(s.st)?s.st:'';s.st='';n++;Store.touch(s.id)}if(n)setTimeout(()=>toast(`자리를 잃은 글 ${n}개를 수첩의 조각에 넣어 두었습니다`),600)}
  V.v4=!!await Store.get('before-v4');
- applyMode();wasWide=wide();history.replaceState(pick(),'');render();Hist.reset();navigator.storage?.persist?.();
+ applyMode();wasWide=wide();history.replaceState(pick(),'');render();Hist.reset();navigator.storage?.persist?.();Sync.init().catch(()=>{});
  if(db.stories.length&&!moved&&!db.settings.v4Seen)sheet(`<h2>여백을 새로 엮었습니다</h2><p class="t" style="font-size:14.5px;line-height:1.95">구상에서 장면을 고르면 바로 쓰기 시작합니다. 다 쓴 뒤에는 ‘고치기’를 누르세요.<br><br>쓰시던 글은 모두 옮겼고, 원본도 이 기기에 남겨 두었습니다.</p><div class="row end"><button class="btn" data-a="shut">시작하기</button></div>`);if(!db.settings.v4Seen){db.settings.v4Seen=1;Store.touch();Store.flush()}
  if(moved)sheet(`<h2>글을 모두 옮겼습니다</h2><p class="t">이야기 ${moved.stories}편, 본문 ${num(moved.chars)}자, 조각 ${moved.ideas}개, 인물 ${moved.people}명을 옮기고 원본과 하나씩 맞춰 봤습니다.<br><br>옮기기 전 원본도 이 기기에 그대로 남겨 뒀습니다.</p><div class="row end"><button class="btn" data-a="shut">시작하기</button></div>`);
 }
