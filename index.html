@@ -689,6 +689,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 #pop.ed button.tgd{opacity:.75;pointer-events:auto}#pop.ed .chip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pop.ed .chip.got{background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--tagl)}
 #pop.ed .tgk.arm .chip{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}#pop.ed .tgk.arm .tgd{color:var(--warn);opacity:1}
 .tgk.mvg{z-index:5;pointer-events:none}.tgk.mvg .chip{background:var(--paper);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc),0 8px 18px -8px rgba(0,0,0,.55)}.tgk.mvg .tgd{color:var(--acc)}
+#pop.ed .tgk:not(:has(button.tgd)) .chip{cursor:default;touch-action:auto}
 .tgk.rn .chip{color:transparent!important;white-space:pre;min-width:34px;box-shadow:inset 0 0 0 1px var(--acc)!important}.tgk input{position:absolute;left:11px;top:0;height:27px;min-height:0;width:calc(100% - 46px);padding:0;border:0;background:none;font-size:13px;letter-spacing:.02em;color:var(--ink)}
 @media(hover:hover){#pop.ed button.tgd:hover{opacity:1;color:var(--ink)}}@media(pointer:coarse){.tgd{width:21px}.tgk input{width:calc(100% - 48px)}.tgk.rn .chip,.tgk input{font-size:16px}}
 </style>
@@ -1371,14 +1372,14 @@ function popName(k){const S=TS[popK],t=k.dataset.t;if(S.fixed?.(t))return;const 
 document.addEventListener('click',e=>{const p=e.target.closest?.('#pop.ed');if(!p)return;const k=e.target.closest('.tgk');if(!k)return;e.stopPropagation();if(e.target.closest('button.tgd'))popDel(k);else if(e.target.closest('.chip')&&!k.dataset.moved&&!k.classList.contains('rn'))popName(k)},true);
 /* 끌어서 자리 바꾸기: 옮기는 동안 다른 태그가 비켜 준다 */
 document.addEventListener('pointerdown',e=>{
- const p=e.target.closest?.('#pop.ed'),k=p&&e.target.closest('.chip')?.closest('.tgk');if(!k||e.button||k.classList.contains('rn'))return;
- const box=k.parentNode,sc=$('.in',p),was=[...box.children].map(x=>x.dataset.t).join('\n');let on=false,cx=e.clientX,cy=e.clientY,gx=0,gy=0,raf=0;delete k.dataset.moved;
+ const p=e.target.closest?.('#pop.ed'),k=p&&e.target.closest('.chip')?.closest('.tgk');if(!k||e.button||k.classList.contains('rn')||TS[popK].fixed?.(k.dataset.t))return;
+ const box=k.parentNode,fix=x=>TS[popK].fixed?.(x.dataset.t),sc=$('.in',p),was=[...box.children].map(x=>x.dataset.t).join('\n');let on=false,cx=e.clientX,cy=e.clientY,gx=0,gy=0,raf=0;delete k.dataset.moved;
  const home=()=>{k.style.transform='';const r=k.getBoundingClientRect();return r},put=()=>{const r=home();k.style.transform=`translate(${cx-gx-r.left}px,${cy-gy-r.top}px)`};
  const mv=v=>{if(v.pointerId!==e.pointerId)return;cx=v.clientX;cy=v.clientY;if(!on){if(Math.hypot(cx-e.clientX,cy-e.clientY)<5)return;on=true;const r=k.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;k.classList.add('mvg');k.dataset.moved=1;raf=requestAnimationFrame(tick)}
   step()};
  const step=()=>{const o=[...box.children].filter(x=>x!==k).find(x=>{const r=x.getBoundingClientRect();return cx>=r.left&&cx<=r.right&&cy>=r.top-6&&cy<=r.bottom+6});
-  if(o){const L=[...box.children],r=o.getBoundingClientRect(),later=L.indexOf(o)>L.indexOf(k);if(later?cx>r.left+r.width*.4:cx<r.left+r.width*.6)later?o.after(k):o.before(k)}
-  else{const z=box.lastElementChild,r=z.getBoundingClientRect();if(z!==k&&(cy>r.bottom+6||cy>=r.top-6&&cx>r.right))box.append(k)}
+  if(o){const L=[...box.children],r=o.getBoundingClientRect(),later=L.indexOf(o)>L.indexOf(k);if(later?cx>r.left+r.width*.4:cx<r.left+r.width*.6)later&&!fix(o)?o.after(k):o.before(k)}
+  else{const z=[...box.children].filter(x=>!fix(x)).at(-1),r=z.getBoundingClientRect();if(z!==k&&(cy>r.bottom+6||cy>=r.top-6&&cx>r.right))z.after(k)}
   put()};
  const tick=()=>{const b=sc.getBoundingClientRect(),d=sc.scrollHeight>sc.clientHeight?cy<b.top+18?-5:cy>b.bottom-18?5:0:0;if(d){sc.scrollTop+=d;step()}raf=requestAnimationFrame(tick)};
  const fin=v=>{if(v.pointerId!==e.pointerId)return;cancelAnimationFrame(raf);for(const [n,f] of [['pointermove',mv],['pointerup',fin],['pointercancel',fin]])document.removeEventListener(n,f);if(!on)return;k.classList.remove('mvg');k.style.transform='';setTimeout(()=>delete k.dataset.moved,60);
@@ -1985,7 +1986,8 @@ const setHits=(r,s)=>s?setsOf(r).filter(n=>[n.t,...n.keys.split(',')].map(x=>x.t
 const hitKey=(r,s)=>setHits(r,s).map(n=>n.id).join();
 /* 설정의 종류는 이야기마다 따로 둔다(story.cats). 손대지 않았으면 기본 종류를 쓴다. ‘기타’는 늘 있다 */
 const kindOf=n=>n.cat||'기타';
-function catsOf(r){const L=(r.cats||CATS.filter(k=>k!=='용어')).slice();setsOf(r).forEach(n=>L.includes(kindOf(n))||L.splice(L.indexOf('기타')<0?L.length:L.indexOf('기타'),0,kindOf(n)));if(!L.includes('기타'))L.push('기타');return L}
+/* ‘기타’는 언제나 맨 끝에 둔다(사용자 확정) */
+function catsOf(r){const L=(r.cats||CATS.filter(k=>k!=='용어')).filter(k=>k!=='기타');setsOf(r).forEach(n=>{const k=kindOf(n);k==='기타'||L.includes(k)||L.push(k)});return [...L,'기타']}
 let setEd=null,setNew=null,kindsOn=false,aliasOn=false;
 const popDots='<button type="button" class="chip dots" data-a="catPop" data-keep aria-label="종류 편집" aria-haspopup="dialog">'+DOTS+'</button>';
 /* 종류는 고른 것 하나만 보이고, 누르면 나머지가 펼쳐진다. 별명은 부를 때만 나온다(사용자 확정: 한꺼번에 많이 보이지 않게) */
