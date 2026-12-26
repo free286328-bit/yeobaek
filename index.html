@@ -588,6 +588,10 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .edR{display:flex;gap:18px}
 /* 지금 쓰는 장면은 글이나 선 대신 바탕색으로 알아본다(사용자 요청) */
 .sceneWindow .ordr:has(>.here),.card.cur:not(.drag){background:var(--here);box-shadow:none;border-radius:8px;border-bottom-color:transparent;margin:0 -10px;padding:0 10px}
+.stX{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--mute);margin-top:2px;white-space:pre-line}
+.stEd [data-sk=t]{font-size:17px}.stEd [data-sk=x]{min-height:4.2em;max-height:none;margin-top:4px;border-bottom:1px solid var(--line)}.stEd .f{margin-top:12px}.ordr:has(>.stEd)>.grip{display:none}
+/* 세계관처럼 긴 설정은 넓게 펼쳐 쓴다 */
+#sheet .long{min-height:min(38vh,340px);font-size:17px;line-height:1.95}@media(min-width:900px){#sheet:has(.bigSet){width:min(760px,92%)}}
 .scEd .memoLab{margin-top:14px;font-size:14px;color:var(--mute)}.scEd .edR{justify-content:flex-end;margin-top:4px}.scHead{display:flex;align-items:flex-start;gap:8px}.scHead textarea{flex:1}.scX{flex:none;width:32px;min-width:0;height:34px;margin:0 -4px 0 0;color:var(--mute)}.scX.sure{width:auto;color:var(--warn);font-size:14px;padding:0 4px}.scX svg{width:17px;height:17px}.ordr:has(>.scEd)>.grip{display:none}.card .scEd{padding:12px 0 8px}.weave .memos.ed .tagTop{background:var(--bg);--pt:0px}
 #pop{position:absolute;z-index:40;width:264px;max-width:calc(100% - 16px);background:var(--paper);box-shadow:0 0 0 1px var(--line),0 14px 40px -16px rgba(0,0,0,.6);border-radius:10px;padding:8px 14px 6px}
 #pop .in{max-height:min(236px,42vh);overflow-y:auto;overscroll-behavior:contain}#pop .qadd{margin:2px 0 0}#pop .qadd input{min-height:42px;font-size:16px}#pop .popEd{font-size:13.5px;min-height:38px}
@@ -890,7 +894,7 @@ function convertWork(r,parts,codex,names){
  (codex||[]).forEach(x=>st.notes.push(cxNote(x)));
  return {st,scenes,snaps};
 }
-const CATS=['장소','단체','물건','사건','규칙','용어','기타'],catOf=k=>CATS.includes(k)?k:k==='세계관'?'규칙':'기타';
+const CATS=['세계관','장소','단체','물건','사건','규칙','용어','기타'],catOf=k=>CATS.includes(k)?k:'기타';
 /* 메모와 복선은 제목 대신 태그를 쓴다. 예전 제목은 짧으면 태그로, 길거나 제목뿐이면 내용 첫 줄로 옮긴다 */
 const foldNote=n=>{if(n.k!=='memo'&&n.k!=='thread')return n;if(!Array.isArray(n.tags))n.tags=[];const t=(n.t||'').trim();if(t){if(t.length<=12&&(n.x||'').trim()&&!/[,，#\n]/.test(t)){if(!n.tags.includes(t))n.tags.push(t)}else n.x=[t,n.x].filter(Boolean).join('\n')}n.t='';return n};
 const foldNotes=d=>[...d.notes,...d.stories.flatMap(r=>r.notes||[])].forEach(foldNote);
@@ -1021,7 +1025,7 @@ const Hist={
   if(back)g.post=cur;to.push(g);this.at=now()
  },
  apply(s){
-  this.mute=true;clearTimeout(walT);sceneEd=memoEd=fragEd=null;stash();const m=spots[spotKey()],d=this.cl(s.d),old=db.scenes;
+  this.mute=true;clearTimeout(walT);sceneEd=memoEd=fragEd=setEd=null;stash();const m=spots[spotKey()],d=this.cl(s.d),old=db.scenes;
   for(const id in d.scenes){if(!old[id]||old[id].body!==d.scenes[id].body)Store.text.add(id);Store.gone.delete(id)}for(const id in old)if(!d.scenes[id])Store.gone.add(id);
   const keep={settings:db.settings,sv:db.sv,log:db.log};for(const k in db)delete db[k];Object.assign(db,d,keep);db.settings.ftags=s.tags.slice();
   for(const x of s.sn){const n=snaps.find(y=>y.id===x.id);if(!n){const c={...x};Store.snapDel.delete(c.id);snaps.push(c);Store.snapPut.add(c)}else if(n.ch!==x.ch){n.ch=x.ch;Store.snapPut.add(n)}}
@@ -1136,7 +1140,7 @@ const ta=(a,v,ph='',o='')=>`<textarea rows="1" writingsuggestions="false" ${a} p
 
 /* --- 이동 --- */
 function nav(o,dir='fwd',push=true){
- closePop();stash();sceneEd=null;
+ closePop();if(setEd)setTidy();stash();sceneEd=null;
  const same=!!V.story===!!('story' in o?o.story:V.story);if('story' in o&&o.story!==V.story||'ch' in o&&o.ch!==V.ch)V.fix=null;
  leaveEditor();Object.assign(V,o);if(push)history.pushState(pick(),'');render(dir,same);
 }
@@ -1263,7 +1267,7 @@ function drawTagEdit(){
 }
 /* `…`에서 작게 펼쳐지는 창: 모든 태그를 눌러 붙이고, 새로 만들고, `편집`에서 고친다 */
 let popAt=null;
-function closePop(){const p=$('#pop');if(!p)return;if(p.contains(document.activeElement))document.activeElement.blur();const ed=!!$('#tgL',p);p.remove();popAt=null;if(ed)drawFrags();drawTags()}
+function closePop(){const p=$('#pop');if(!p)return;if(p.contains(document.activeElement))document.activeElement.blur();const ed=!!$('#tgL',p),ct=!!$('#ctL',p);p.remove();popAt=null;if(ct&&T()){drawSets();return}if(ed)drawFrags();drawTags()}
 function placePop(){const p=$('#pop');if(!p)return;const a=app.getBoundingClientRect(),w=p.offsetWidth,H=p.offsetHeight,k=popAt;let y=k.b+6;if(y+H>a.height-8)y=k.t-H-6>=8?k.t-H-6:Math.max(8,a.height-H-8);p.style.left=Math.max(8,Math.min(k.x,a.width-w-8))+'px';p.style.top=y+'px'}
 function drawPop(ed){
  const p=$('#pop');if(!p)return;const L=fragTags(),on=toTags();
@@ -1276,7 +1280,7 @@ function tagPop(d,b){
  if($('#pop'))return closePop();const a=app.getBoundingClientRect(),k=b.getBoundingClientRect();popAt={x:k.left-a.left,t:k.top-a.top,b:k.bottom-a.top};
  app.insertAdjacentHTML('beforeend','<div id="pop" role="dialog" aria-label="태그"></div>');drawPop(false);if(!db.settings.ftags.length&&!touch())$('#tgN input').focus({preventScroll:true})
 }
-document.addEventListener('pointerdown',e=>{if($('#pop')&&!e.target.closest('#pop,[data-a=tagPop],#toast'))closePop()},true);
+document.addEventListener('pointerdown',e=>{if($('#pop')&&!e.target.closest('#pop,[data-a=tagPop],[data-a=catPop],#toast'))closePop()},true);
 addEventListener('resize',placePop);
 const inTag=s=>!V.ft||tagsOf(s).includes(V.ft);
 const tagSel=f=>f.closest('#sheet')?(o=>o.k?o.tags||[]:tagsOf(o))(tagObj()):V.capT;
@@ -1542,8 +1546,8 @@ function quickAdd(cid,txt){const r=T(),c=r.chapters.find(k=>k.id===cid),L=txt.sp
 const touch=()=>matchMedia('(pointer:coarse)').matches;
 const QUICK={memoIn:()=>addMemo(),noteIn:()=>A.addNote(),fragIn:()=>A.addFrag(),cap:()=>capture()};let nlOK=false;
 /* 이미 적은 메모와 조각을 고칠 때도 Enter로 끝낸다 */
-const quickOf=t=>QUICK[t.id]||(t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:null);
-document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||!touch())){e.preventDefault();f()}});
+const quickOf=t=>QUICK[t.id]||(t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:t.dataset?.sk&&t.dataset.sk!=='x'?setNext:null);
+document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||e.target.dataset.sk||!touch())){e.preventDefault();f()}});
 /* 질문 칸에서는 Enter가 다음 질문. 한글 조합이 끝난 뒤에만 온다 */
 document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if(xf){e.preventDefault();const i=$('input',xf),v=i.value.trim();if(!v)return i.focus();addExtra(v);sideIn();const f=$('[data-ex] input');f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'});return}const tg=e.target.closest('[data-tg]');if(tg){e.preventDefault();addTags(tg);return}const l=e.target.closest('[data-ls]');if(l){e.preventDefault();const i=$('input',l);if(!i.value.trim())return;addLesson(i.value,null);pLesson();$('[data-ls] input').focus({preventScroll:true});return}const f=e.target.closest('[data-qa]');if(!f)return;e.preventDefault();quickAdd(f.dataset.qa,$('input',f).value)});
 document.addEventListener('paste',e=>{const f=e.target.closest?.('[data-qa]'),t=e.clipboardData?.getData('text/plain')||'';if(!f||!/\n\s*\S/.test(t.trim()))return;e.preventDefault();quickAdd(f.dataset.qa,$('input',f).value+t)});
@@ -1561,11 +1565,12 @@ const noteList=k=>[...T().notes,...db.notes].filter(n=>n.k===k).sort((a,b)=>a.do
 function reorder(kind,ids){
  if(kind==='scene'){const c=CH(),set=new Set(ids),q=ids.slice();c.scenes=c.scenes.map(id=>set.has(id)?q.shift():id);touchR(T())}
  else if(kind==='smemo'){const s=Object.values(db.scenes).find(s=>s.memos?.some(m=>m.id===ids[0]));if(s)setMemos(s,ids.map(i=>s.memos.find(m=>m.id===i)))}
+ else if(kind==='scat'){const r=T(),L=catsOf(r);r.cats=ids.map(x=>L[+x.slice(2)]);touchR(r)}
  else if(kind==='ftag'){const L=db.settings.ftags;db.settings.ftags=ids.map(x=>L[+x.slice(2)])}
  else{const all=kind==='frag'?frags():noteList(kind),m=new Map(all.map(x=>[x.id,x])),set=new Set(ids),q=ids.slice();all.map(x=>set.has(x.id)?m.get(q.shift()):x).forEach((x,i)=>x.ord=i)}
  Store.touch();
 }
-function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='ftag')drawTagEdit();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
+function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='ftag')drawTagEdit();else if(kind==='scat')drawCats();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
 document.addEventListener('pointerdown',e=>{
  const g=e.target.closest?.('[data-og]');if(!g||e.button)return;e.preventDefault();
  const row=g.closest('.ordr'),box=row.parentNode,sc=box.closest('.sidein,.in,.scroll'),kind=box.dataset.ord,rows=[...box.children],from=rows.indexOf(row),y0=e.clientY,s0=sc.scrollTop,b0=box.getBoundingClientRect().top,R0=rows.map(x=>{const b=x.getBoundingClientRect();return {top:b.top-b0,bot:b.bottom-b0,mid:(b.top+b.bottom)/2-b0}});
@@ -1596,6 +1601,8 @@ const CRAFT=`<details class="sample craft"><summary>첫 문장이 막힐 때</su
  <p><small>초고 예시</small>반가워서 손을 들었다. 맞은편에 앉은 낯선 얼굴을 보고는 그 손으로 머리를 쓸어 넘겼다.</p></details>`;
 /* 장면도 창을 띄우지 않고 그 자리에서 고친다(사용자 요청). Enter로 끝난다. 지금 쓰는 장면의 메모는 옆 칸 아래에 따로 있어 여기에는 넣지 않는다 */
 let sceneEd=null;
+/* ×는 한 번 누르면 ‘삭제’로 바뀌고, 한 번 더 눌러야 지운다(사용자 요청) */
+function sure(b){if(b.classList.contains('sure'))return true;const x=b.innerHTML;b.classList.add('sure');b.textContent='삭제';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=x}},4000);return false}
 function sceneEdit(s){
  const w=V.mode==='weave',cur=curOf(CH())===s,id=s.id;
  return `<div class="memoEd scEd${cur?' here':''}" data-scf="${id}"><div class="scHead">${ta('data-s="jot" data-scj="1" enterkeyhint="done" aria-label="장면 고치기"',s.jot)}<button class="ic scX" data-a="delSc" data-id="${id}" aria-label="장면 삭제" title="장면 삭제">${I.x}</button></div>${s.place.trim()?`<label class="f"><small>언제, 어디서</small>${ta('data-s="place"',s.place)}</label>`:''}
@@ -1617,6 +1624,7 @@ function sceneClose(){const t=$('[data-scj]'),no=t&&!t.value.trim();const id=sce
 
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='memoIn'){const id=t.closest('[data-memos]').dataset.memos;setDraft(id,{...draftOf(id),x:t.value});grow(t);return}
+ if(t.dataset.sk){const n=findSet(t.closest('[data-st]').dataset.st);if(!n||Store.closed)return;n[t.dataset.sk]=t.value;grow(t);touchR(T());Store.touch();return}
  if(t.dataset.fj){const s=db.scenes[t.dataset.fj];if(!s||Store.closed)return;s.jot=t.value;s.updated=now();Store.touch();grow(t);return}
  if(t.dataset.memo){const s=db.scenes[t.closest('[data-memos]').dataset.memos],m=s&&memosOf(s).find(m=>m.id===t.dataset.memo);if(!m||Store.closed)return;m.x=t.value;setMemos(s,s.memos);grow(t);return}
  if(t.dataset.s&&t.closest('[data-scf]')){const s=db.scenes[t.closest('[data-scf]').dataset.scf];if(!s)return;if(t.dataset.s==='jot'&&!t.value.trim()){grow(t);return}s[t.dataset.s]=t.value;s.updated=now();touchR(R(s.st));grow(t);Store.touch();const x=$(`.card[data-s="${s.id}"] .x`);if(x&&t.dataset.s==='jot')x.textContent=headOf(s)}
@@ -1699,7 +1707,7 @@ document.addEventListener('keydown',e=>{const t=e.target;
  if(quickOf(t)&&(e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter')&&(e.ctrlKey||e.metaKey)){e.preventDefault();const go=()=>{nlOK=true;t.focus({preventScroll:true});document.execCommand('insertText',false,'\n');nlOK=false};if(e.isComposing){t.blur();setTimeout(go,0)}else go();return}
  if(quickOf(t)&&e.key==='Enter')nlOK=e.shiftKey;
  if(e.key==='Enter'&&t.dataset?.home!=null){e.preventDefault();goHome();return}
- if(e.key==='Escape'){if($('#pop'))closePop();else if($('#sheet').classList.contains('on'))shut();else if($('.picked'))unsel();return}
+ if(e.key==='Escape'){if($('#pop'))closePop();else if(setEd&&t.closest?.('.stEd'))setClose();else if($('#sheet').classList.contains('on'))shut();else if($('.picked'))unsel();return}
  if(e.key==='Tab'&&$('#sheet').classList.contains('on')){const f=$$('#sheet button,#sheet input,#sheet textarea').filter(x=>x.offsetParent);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&(t===a||t.id==='sheet')){e.preventDefault();z.focus()}else if(!e.shiftKey&&t===z){e.preventDefault();a.focus()}else if(!$('#sheet').contains(t)){e.preventDefault();a.focus()}}return}
  if(e.key==='Enter'&&!e.isComposing&&t.classList?.contains('ttl')){e.preventDefault();$('textarea.b',main)?.focus();return}
  if(t.dataset?.b&&!e.isComposing&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&t.selectionStart===t.selectionEnd){const a=$$('textarea.b',main),i=a.indexOf(t);if(e.key==='ArrowUp'&&t.selectionStart===0&&a[i-1]){e.preventDefault();a[i-1].focus();a[i-1].setSelectionRange(1e9,1e9)}else if(e.key==='ArrowDown'&&t.selectionStart===t.value.length&&a[i+1]){e.preventDefault();a[i+1].focus();a[i+1].setSelectionRange(0,0)}}
@@ -1769,13 +1777,51 @@ let nk='memo',setCat='',setKey='';
 const setsOf=r=>[...r.notes,...db.notes].filter(n=>n.k==='set');
 const setHits=(r,s)=>s?setsOf(r).filter(n=>[n.t,...n.keys.split(',')].map(x=>x.trim()).some(x=>x.length>1&&(s.body.includes(x)||s.jot.includes(x)))):[];
 const hitKey=(r,s)=>setHits(r,s).map(n=>n.id).join();
-function setHTML(r,s){const all=setsOf(r),cats=CATS.filter(k=>all.some(n=>catOf(n.cat)===k));if(!cats.includes(setCat))setCat='';
- const hit=setHits(r,s);
- return `${hit.length?`<div class="lab" style="margin:0">이 대목에 나온 설정</div>${hit.map(setRow).join('')}<div style="height:18px"></div>`:''}<button class="a" data-a="newSet">${I.plus}새 설정</button>${cats.length>1?`<div class="chips" style="margin:10px 0 4px">${['',...cats].map(k=>`<button class="chip ${setCat===k?'on':''}" data-a="setCat" data-k="${k}" data-keep aria-pressed="${setCat===k}">${k||'전체'}</button>`).join('')}</div>`:''}
- ${cats.filter(k=>!setCat||k===setCat).map(k=>`<div class="lab" style="margin-top:14px">${k}</div>${olist('set',noteList('set').filter(n=>catOf(n.cat)===k).map(n=>[n.id,setRow(n)]))}`).join('')}
- ${all.length?'':'<p class="empty">장소, 단체, 물건, 이 세계의 규칙을 적어 두세요. 원고에 이름이 나오면 맨 위에 보여 줍니다.</p>'}`}
+/* 설정의 종류는 이야기마다 따로 둔다(story.cats). 손대지 않았으면 기본 종류를 쓴다. ‘기타’는 늘 있다 */
+const kindOf=n=>n.cat||'기타';
+function catsOf(r){const L=(r.cats||CATS.filter(k=>k!=='용어')).slice();setsOf(r).forEach(n=>L.includes(kindOf(n))||L.splice(L.indexOf('기타')<0?L.length:L.indexOf('기타'),0,kindOf(n)));if(!L.includes('기타'))L.push('기타');return L}
+let setEd=null;
+const kindChips=(r,on,act,all)=>`<div class="chips memoTags" role="group" aria-label="종류">${all?`<button type="button" class="chip ${on?'':'on'}" data-a="${act}" data-k="" data-keep aria-pressed="${!on}">전체</button>`:''}${(all||catsOf(r)).map(k=>`<button type="button" class="chip ${on===k?'on':''}" data-a="${act}" data-k="${esc(k)}" data-keep aria-pressed="${on===k}">${esc(k)}</button>`).join('')}<button type="button" class="chip" data-a="catPop" data-keep aria-label="종류 편집" aria-haspopup="dialog">…</button></div>`;
+/* 설정도 그 자리에서 고친다. 내용은 길게 쓰는 일이 많아 Enter가 줄바꿈이고, 바깥을 누르면 끝난다. 아주 길면 ‘크게 쓰기’ */
+function setEdit(r,n){
+ const m=mentions(r,n).length;
+ return `<div class="memoEd stEd" data-st="${n.id}"><div class="scHead">${ta('data-sk="t" enterkeyhint="next" aria-label="설정 이름"',n.t,'원고에 쓰는 이름 그대로')}<button class="ic scX" data-a="setDel" data-id="${n.id}" aria-label="설정 삭제" title="설정 삭제">${I.x}</button></div>${kindChips(r,kindOf(n),'setKind')}
+ ${ta('data-sk="x" aria-label="설정 내용"',n.x,CATQ[kindOf(n)]||'쓰면서 확인할 것')}
+ <label class="f"><small>원고에서 다르게 부르는 말</small>${ta('data-sk="keys" enterkeyhint="done"',n.keys,'쉼표로 나눠 적습니다')}</label>
+ <div class="btw"><span>${m?`<button class="a" data-a="setSeen" data-id="${n.id}">원고에 ${m}번 나옴</button>`:''}</span><button class="a" data-a="note" data-id="${n.id}">크게 쓰기</button></div></div>`
+}
+function setHTML(r,s){
+ const all=setsOf(r),order=catsOf(r),cats=order.filter(k=>all.some(n=>kindOf(n)===k)),hit=setHits(r,s);if(!cats.includes(setCat))setCat='';
+ let ed=!s||!$('#sheet.on #notesBox[data-k=set]');const row=n=>{if(ed&&n.id===setEd){ed=false;return setEdit(r,n)}return setRow(n)};
+ return `${hit.length?`<div class="lab" style="margin:0">이 대목에 나온 설정</div>${hit.map(row).join('')}<div style="height:18px"></div>`:''}<button class="a" data-a="newSet">${I.plus}새 설정</button>${cats.length?kindChips(r,setCat,'setCat',cats):''}
+ ${cats.filter(k=>!setCat||k===setCat).map(k=>`<div class="lab" style="margin-top:14px">${esc(k)}</div>${olist('set',noteList('set').filter(n=>kindOf(n)===k).map(n=>[n.id,row(n)]))}`).join('')}${all.length?'':'<p class="empty">이야기를 쓰며 찾아볼 세계관, 장소, 물건을 적어 두세요. 이름이 원고에 나오면 맨 위에 먼저 보입니다.</p>'}`
+}
+const findSet=id=>setsOf(T()).find(n=>n.id===id);
+function drawSets(){const S=['#side .sidein','#sheet .in'].map(q=>[q,$(q)?.scrollTop||0]),b=$('#notesBox[data-k=set]');if(b){b.innerHTML=setHTML(T(),null);$$('textarea',b).forEach(grow)}if(V.cur==='set'&&$('#side'))sideIn();S.forEach(([q,y])=>{const e=$(q);if(e)e.scrollTop=y})}
+/* 아무것도 적지 않은 설정은 남기지 않는다 */
+function setTidy(){const r=T(),n=r&&setEd&&findSet(setEd);if(n&&![n.t,n.x,n.keys].some(x=>x.trim())){r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);Store.touch()}setEd=null}
+const setField=k=>$(`${$('#sheet.on #notesBox')?'#sheet':'#side'} .stEd [data-sk=${k}]`);
+function setOpen(d){if(setEd===d.id)return;setTidy();setEd=d.id;drawSets();const n=findSet(d.id),t=setField(n&&n.t.trim()?'x':'t');if(!t)return;t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);const e=t.closest('.stEd'),y=t.closest('.sidein,.in');e.scrollIntoView({block:'nearest'});const v=y.getBoundingClientRect().top+6-e.getBoundingClientRect().top;if(v>0)y.scrollTop-=v;revealField()}
+function setClose(){if(!setEd)return;setTidy();drawSets()}
+function setNext(){const k=document.activeElement?.dataset.sk,x=setField('x');if(k==='t'&&x&&!x.value.trim())x.focus();else setClose()}
+function setKind(d){const n=findSet(setEd);if(!n)return;n.cat=d.k;Store.touch();const e=setField('x')?.closest('.stEd');if(!e)return;$('.memoTags',e).outerHTML=kindChips(T(),d.k,'setKind');const x=$('[data-sk=x]',e);x.placeholder=CATQ[d.k]||'쓰면서 확인할 것';grow(x)}
+function setDel(d,b){if(!sure(b))return;const r=T(),n=findSet(d.id);if(!n)return;setEd=null;const e={id:uid(),kind:'note',at:now(),name:(n.t||n.x).slice(0,40),data:{...n},story:db.notes.includes(n)?null:r.id};db.trash.unshift(e);r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);Store.touch();drawSets();toast('휴지통으로 옮겼습니다','되돌리기',()=>{restore(e);drawSets()})}
+document.addEventListener('click',e=>{const id=setEd;if(!id||e.composedPath().some(n=>n.matches?.('.stEd,#toast,#pop,[data-a=setOpen],[data-a=newSet]')))return;setTimeout(()=>{if(setEd===id&&V.story&&!$('#pop'))setClose()},0)});
+/* 종류 편집: `…`에서 작게 펼쳐진다 */
+function drawCats(){
+ const e=$('#ctL');if(!e)return;const r=T(),L=catsOf(r),num=k=>setsOf(r).filter(n=>kindOf(n)===k).length;
+ e.innerHTML=olist('scat',L.map((k,i)=>['ct'+i,`<div class="tgr">${k==='기타'?'<input value="기타" readonly aria-label="종류 이름">':`<input value="${esc(k)}" data-cn="${i}" aria-label="종류 이름" autocomplete="off">`}<small>${num(k)?`${num(k)}개`:''}</small>${k==='기타'?'':`<button type="button" class="a" data-cd="${i}" style="color:var(--warn)">삭제</button>`}</div>`]));
+ const swap=(k,n)=>{r.cats=[...new Set(L.map(x=>x===k?n:x).filter(Boolean))];setsOf(r).forEach(x=>{if(kindOf(x)===k)x.cat=n||'기타'});if(setCat===k)setCat=n;touchR(r);Store.touch();drawCats();placePop()};
+ $$('[data-cn]',e).forEach(x=>{const k=L[x.dataset.cn];x.onkeydown=v=>{if(v.key==='Enter'&&!v.isComposing){v.preventDefault();x.blur()}};x.onchange=()=>{const n=x.value.trim();if(!n||n===k){x.value=k;return}const had=L.includes(n);swap(k,n);toast(had?`‘${n}’에 합쳤습니다`:'이름을 바꿨습니다')}});
+ $$('[data-cd]',e).forEach(b=>b.onclick=()=>{const k=L[b.dataset.cd],c=num(k);swap(k,'');toast(c?`설정 ${c}개는 ‘기타’로 옮겼습니다`:'종류를 지웠습니다')})
+}
+function catPop(d,b){
+ if($('#pop'))return closePop();const a=app.getBoundingClientRect(),k=b.getBoundingClientRect();popAt={x:k.left-a.left,t:k.top-a.top,b:k.bottom-a.top};
+ app.insertAdjacentHTML('beforeend','<div id="pop" role="dialog" aria-label="설정의 종류"><div class="in"><div id="ctL"></div></div><form class="qadd" id="ctN"><input placeholder="새 종류" aria-label="새 종류" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form></div>');drawCats();placePop();
+ $('#ctN').onsubmit=e=>{e.preventDefault();const i=$('#ctN input'),n=i.value.trim(),r=T(),L=catsOf(r);if(!n)return;if(!L.includes(n)){L.splice(L.indexOf('기타'),0,n);r.cats=L;touchR(r);Store.touch()}const s=setEd&&findSet(setEd);if(s){s.cat=n;Store.touch()}i.value='';drawCats();placePop();i.focus({preventScroll:true})}
+}
 /* 메모(나를 위한 말, 거둘 복선)와 설정(쓰면서 찾아보는 자료)은 쓰임이 달라 칸을 나눈다 */
-const setRow=n=>`<button class="note" data-a="note" data-id="${n.id}"><span class="s" style="font-size:17px">${esc(n.t||'이름 없음')}</span>${n.x.trim()?`\n${esc(n.x)}`:''}</button>`;
+const setRow=n=>`<button class="note" data-a="setOpen" data-id="${n.id}"><span class="s" style="font-size:17px">${esc(n.t||'이름 없음')}</span>${n.x.trim()?`<span class="stX">${esc(n.x.trim())}</span>`:''}</button>`;
 const plotBox=(r,ph='어떤 이야기인지, 어디로 향하는지 떠오르는 만큼만')=>ta('data-r="plot" class="s plotin" aria-label="줄거리"',r.plot,ph);
 /* 쓰면서 보는 줄거리: 이번 화에 쓸 것, 아직 쓰지 않은 카드, 전체 줄거리, 바로 앞의 글 */
 let expandedChapter=null;
@@ -1912,13 +1958,13 @@ function plotHTML(r){const c=CH(),i=r.chapters.indexOf(c),pv=i>0?chText(r.chapte
  ${s&&filled(s).length?`<div class="lab"><span>막혔을 때 적은 답</span><button class="a" data-a="foldStuck" data-keep>접기</button></div>${partHTML(s)}<p class="les"><small>다음에 혼자 풀 때</small>${esc(STUCK[s.t].tip)}</p>`:''}${lessonHTML()}`}
 
 
-function newSet(){const n=mkNote('set','','',{cat:setCat||'장소',kc:1});T().notes.push(n);Store.touch();noteSheet(n.id)}
+function newSet(){setTidy();const r=T(),n=mkNote('set','','',{cat:setCat||catsOf(r)[0],kc:1});r.notes.push(n);Store.touch();setOpen({id:n.id})}
 function notesHTML(r){const row=n=>`<button class="note ${n.done?'done':''}" data-a="note" data-id="${n.id}">${esc(n.x)}${n.tags?.length?`<span class="t">${esc(n.tags.join(' · '))}</span>`:''}</button>`,L=noteTags(nk);if(V.nt&&!L.some(x=>x[0]===V.nt))V.nt='';
  return `<div class="seg sheetseg">${['memo','thread'].map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div>${ta('id="noteIn" enterkeyhint="enter" class="add"',ls.get(ND)||'',({memo:'잊지 않을 것',thread:'나중에 거둘 것'}[nk])+(touch()?' 한 줄':'을 적고 Enter'))}<div class="row end tk" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${barHTML(L,V.nt,'ftn')}${olist(nk,noteList(nk).filter(n=>!V.nt||n.tags?.includes(V.nt)).map(n=>[n.id,row(n)]))}`}
 function redoNotes(){const b=$('#notesBox');if(b){b.innerHTML=b.dataset.k==='set'?setHTML(T(),null):notesHTML(T());$$('textarea',b).forEach(grow)}if(V.mode==='weave')vWeave();if($('#side'))sideIn()}
 function notesSheet(k){const set=k==='set';sheet(`<h2>${set?'설정':'메모와 복선'}</h2><div id="notesBox" data-k="${set?'set':'memo'}">${set?setHTML(T(),null):notesHTML(T())}</div>`,()=>{if($('#side'))sideIn()})}
 /* 종류마다 떠올려 볼 것. 빈칸을 늘리지 않고 내용 칸의 안내로만 둔다 */
-const CATQ={'장소':'무엇이 보이고 들리는지, 누가 드나드는지, 여기서 무슨 일이 일어나는지','단체':'무엇을 하는 곳인지, 누가 이끄는지, 누구와 부딪치는지','물건':'누가 가지고 있는지, 왜 중요한지, 어떻게 생겼는지','사건':'언제 무슨 일이 있었는지, 누가 아는지, 지금까지 남은 영향','규칙':'무엇이 되고 안 되는지, 어기면 어떻게 되는지','용어':'무슨 뜻인지, 누가 쓰는 말인지','기타':'쓰면서 확인할 것'};
+const CATQ={'세계관':'우리가 아는 세상과 다른 점, 누가 힘을 가졌는지, 그곳 사람들이 당연하게 여기는 것','장소':'무엇이 보이고 들리는지, 누가 드나드는지, 여기서 무슨 일이 일어나는지','단체':'무엇을 하는 곳인지, 누가 이끄는지, 누구와 부딪치는지','물건':'누가 가지고 있는지, 왜 중요한지, 어떻게 생겼는지','사건':'언제 무슨 일이 있었는지, 누가 아는지, 지금까지 남은 영향','규칙':'무엇이 되고 안 되는지, 어기면 어떻게 되는지','용어':'무슨 뜻인지, 누가 쓰는 말인지','기타':'쓰면서 확인할 것'};
 /* 설정의 이름과 다르게 부르는 말이 원고에 나온 자리 */
 function mentions(r,n){const w=[...new Set([n.t,...n.keys.split(',')].map(x=>x.trim()).filter(x=>x.length>1))].sort((a,b)=>b.length-a.length);if(!w.length)return [];const re=new RegExp(w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g'),o=[];r.chapters.forEach((c,k)=>c.scenes.forEach(id=>{for(const m of db.scenes[id].body.matchAll(re))o.push({id,k,i:m.index,l:m[0].length})}));return o}
 function mentionSheet(r,n){const m=mentions(r,n),L=m.slice(0,60);sheet(`<h2>‘${esc(n.t.trim()||n.keys.split(',')[0].trim())}’ 나온 곳</h2>${L.map((x,j)=>{const b=db.scenes[x.id].body,s=Math.max(0,x.i-18);return `<button class="note" data-j="${j}">${r.chapters.length>1?`<span class="t">${x.k+1}화</span>`:''}<span class="s">${s?'…':''}${esc(b.slice(s,x.i).replace(/\n+/g,' '))}<mark>${esc(b.substr(x.i,x.l))}</mark>${esc(b.slice(x.i+x.l,x.i+x.l+30).replace(/\n+/g,' '))}…</span></button>`}).join('')}${m.length>L.length?`<p class="t" style="margin-top:12px">앞의 ${L.length}곳만 보입니다.</p>`:''}`);$$('#sheet [data-j]').forEach(b=>b.onclick=()=>{const x=L[b.dataset.j];sheetFrom=null;sheetClose=null;shut();jump(x.id,x.i,x.i+x.l)})}
@@ -1928,13 +1974,14 @@ function noteToScene(n){const r=T(),c=CH(),j=[n.t,n.x].map(x=>x.trim()).filter(B
  toast(`${r.chapters.length>1?`${r.chapters.indexOf(c)+1}화의 `:''}장면으로 옮겼습니다`,'되돌리기',()=>{const k=chOf(r,s.id);if(!k||s.jot!==j||s.body.trim()||k.cur===s.id||s.done)return toast('그 뒤에 바뀐 장면이라 되돌리지 않았습니다');k.scenes=k.scenes.filter(x=>x!==s.id);dropScene(s.id);L.splice(Math.min(i,L.length),0,n);Store.touch();Store.flush();redoNotes()})}
 function noteSheet(id){const r=T(),n=r.notes.find(x=>x.id===id)||db.notes.find(x=>x.id===id);if(!n)return;const all=db.notes.includes(n);
  const set=n.k==='set',late=()=>{const t=cleanTags($('#sheet .tagf input')?.value||'');if(t.length&&!set)setTags(n,[...(n.tags||[]),...t])};
- sheet(`<h2>${NK[n.k]}</h2>${set?`<label class="f"><small>이름</small>${ta('data-n="t"'+(n.t?'':' autofocus'),n.t,'원고에 쓰는 이름 그대로')}</label>`:''}${set?`<div class="seg cats" role="group" aria-label="종류">${CATS.filter(k=>k!=='용어'||catOf(n.cat)===k).map(k=>`<button class="${catOf(n.cat)===k?'on':''}" data-cat="${k}" aria-pressed="${catOf(n.cat)===k}">${k}</button>`).join('')}</div>`:''}<label class="f"><small>내용</small>${ta('data-n="x"',n.x,set?CATQ[catOf(n.cat)]:'')}</label>${set?`<label class="f"><small>원고에서 다르게 부르는 말</small>${ta('data-n="keys"',n.keys,'쉼표로 나눠 적습니다. 예: 클럽, 그 가게')}</label><p class="t" id="mt" style="margin-top:12px"></p>`:`<div class="lab" style="margin-top:20px">태그</div>${tagBox(n.tags||[],noteTags())}<div id="kin"></div>`}
+ if(set){setEd=null;if(!n.cat)n.cat='기타'}
+ sheet(`<h2>${NK[n.k]}</h2>${set?`<label class="f"><small>이름</small>${ta('data-n="t"'+(n.t?'':' autofocus'),n.t,'원고에 쓰는 이름 그대로')}</label>`:''}${set?`<div class="chips memoTags" role="group" aria-label="종류">${catsOf(r).map(k=>`<button class="chip ${kindOf(n)===k?'on':''}" data-cat="${esc(k)}" aria-pressed="${kindOf(n)===k}">${esc(k)}</button>`).join('')}</div>`:''}<label class="f"><small>내용</small>${ta('data-n="x"'+(set?' class="long"':''),n.x,set?CATQ[kindOf(n)]||'쓰면서 확인할 것':'')}</label>${set?`<label class="f"><small>원고에서 다르게 부르는 말</small>${ta('data-n="keys"',n.keys,'쉼표로 나눠 적습니다. 예: 클럽, 그 가게')}</label><p class="t" id="mt" style="margin-top:12px"></p>`:`<div class="lab" style="margin-top:20px">태그</div>${tagBox(n.tags||[],noteTags())}<div id="kin"></div>`}
  ${n.k==='thread'?`<button class="li" data-x="done"><span>거둔 복선</span><span class="pick ${n.done?'on':''}" style="margin:0"><i></i></span></button>`:''}<button class="li" data-x="all"><span>다른 이야기에서도 보기</span><span class="pick ${all?'on':''}" style="margin:0"><i></i></span></button><div class="mv"><small>옮기기</small>${Object.entries(NK).filter(([k])=>k!==n.k).map(([k,v])=>`<button class="a" data-kd="${k}">${v}</button>`).join('')}<button class="a" id="toSc">장면</button></div><div class="row btw"><button class="a" data-x="del" style="color:var(--warn)">삭제</button><button class="btn" data-a="shut">완료</button></div>`,()=>{late();if(n.k==='set'&&![n.t,n.x,n.keys].some(x=>x.trim())){r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);Store.touch()}if(V.story)redoNotes()});
- const D=$('#sheet').dataset;delete D.sc;if(set)delete D.nt;else{D.nt=n.id;kin(n)}
+ $('#sheet .in').classList.toggle('bigSet',set);const D=$('#sheet').dataset;delete D.sc;if(set)delete D.nt;else{D.nt=n.id;kin(n)}
  $('#toSc').onclick=()=>{late();noteToScene(n)};
  const mt=()=>{const e=$('#mt');if(!e)return;const m=mentions(r,n);e.innerHTML=!n.t.trim()&&!n.keys.trim()?'':m.length?`<button class="a" id="mtb">원고에 ${m.length}번 나옴</button>`:'아직 원고에 나오지 않았습니다';const b=$('#mtb');if(b)b.onclick=()=>mentionSheet(r,n)};mt();
  $$('#sheet [data-kd]').forEach(b=>b.onclick=()=>{late();n.k=b.dataset.kd;if(n.k==='set'){n.cat=n.cat||'기타';n.kc=1;const l=n.x.split('\n');if(!n.t&&l.length>1&&l[0].trim().length<=20){n.t=l[0].trim();n.x=l.slice(1).join('\n')}}else if(set){n.x=[n.t.trim(),n.x].filter(Boolean).join('\n');n.t='';n.tags=n.tags||[]}Store.touch();const f=sheetClose;sheetClose=null;noteSheet(id);sheetClose=sheetClose||f});
- $$('#sheet [data-cat]').forEach(b=>b.onclick=()=>{n.cat=b.dataset.cat;$$('#sheet [data-cat]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});const x=$('#sheet [data-n=x]');x.placeholder=CATQ[n.cat];grow(x);Store.touch()});
+ $$('#sheet [data-cat]').forEach(b=>b.onclick=()=>{n.cat=b.dataset.cat;$$('#sheet [data-cat]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});const x=$('#sheet [data-n=x]');x.placeholder=CATQ[n.cat]||'쓰면서 확인할 것';grow(x);Store.touch()});
  $$('#sheet [data-n]').forEach(t=>t.oninput=()=>{n[t.dataset.n]=t.value;grow(t);Store.touch();if(t.dataset.n!=='x')mt()});
  $$('#sheet [data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x;if(k==='done'){n.done=!n.done;$('.pick',b).classList.toggle('on',n.done)}else if(k==='all'){const to=db.notes.includes(n);if(to){db.notes=db.notes.filter(x=>x!==n);r.notes.push(n)}else{r.notes=r.notes.filter(x=>x!==n);db.notes.push(n)}$('.pick',b).classList.toggle('on',!to)}else{const e={id:uid(),kind:'note',at:now(),name:(n.t||n.x).slice(0,40),data:{...n},story:db.notes.includes(n)?null:r.id};db.trash.unshift(e);r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);shut();toast('휴지통으로 옮겼습니다','되돌리기',()=>{restore(e);redoNotes()})}Store.touch()});
 }
@@ -2267,8 +2314,7 @@ const A={sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,mem
  fromFrag(d){V.into=d.id;const r=T(),f=frags(),own=f.filter(s=>s.for===r.id),etc=f.filter(s=>s.for!==r.id),row=(s,from)=>`<button class="note s" data-a="bring" data-id="${s.id}">${esc(headOf(s)||'빈 조각')}${from?`<span class="t">${esc(fragFrom(s))}</span>`:''}</button>`;sheet(`<h2>조각에서 가져오기</h2>${own.map(s=>row(s)).join('')||'<p class="empty">이 이야기의 조각이 없습니다.</p>'}${etcBox(r,etc.length,etc.map(s=>row(s,1)).join(''))}`)},
  bring(d){const r=T(),s=db.scenes[d.id],c=r.chapters.find(k=>k.id===V.into)||r.chapters.at(-1);s.st=r.id;s.for='';if(!s.jot.trim()){s.jot=s.body;s.body='';Store.touch(s.id)}c.scenes.push(s.id);s.people.forEach(p=>{if(P(p)&&(!extra(P(p))||P(p).only===r.id)&&!r.cast.includes(p))r.cast.push(p)});touchR(r);Store.touch();decouple();shut();vWeave();left();toast('목록에 넣었습니다')},
  scUp:d=>shift(d.id,-1),scDown:d=>shift(d.id,1),
- delSc(d,b){/* ×는 한 번 누르면 ‘삭제’로 바뀌고, 한 번 더 눌러야 지운다(사용자 요청) */
-  if(!b.classList.contains('sure')){const x=b.innerHTML;b.classList.add('sure');b.textContent='삭제';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=x}},4000);return}const s=db.scenes[d.id],full=V.sc===d.id||curOf(CH())===s||s.body.trim();sceneEd=memoEd=null;trashScene(d.id);full?render():(drawScenes(),left())},chMenu:d=>chMenu(d.id),
+ setOpen,setKind,setDel,catPop,setSeen(d){const n=findSet(d.id);if(n)mentionSheet(T(),n)},delSc(d,b){if(!sure(b))return;const s=db.scenes[d.id],full=V.sc===d.id||curOf(CH())===s||s.body.trim();sceneEd=memoEd=null;trashScene(d.id);full?render():(drawScenes(),left())},chMenu:d=>chMenu(d.id),
  scMenu:d=>scMenu(d.id),side(){if(wide())return;V.side?closeSide():side(V.lastSide||'plot')},sideX:closeSide,sideTab(d){V.lastSide=d.k;side(d.k)},q:d=>put(d.v),brk(){const t=lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`);if(t)cut(t.dataset.b,t.selectionStart,false)},
  snap(){const c=CH();if(!c.scenes.some(id=>db.scenes[id].body.trim())){toast('아직 쓴 글이 없습니다');return}const s=takeSnap(c);if($('#sheet').classList.contains('on'))shut();toast('지금 원고를 보관했습니다','비교',()=>nav({mode:'cmp',snap:s.id}))},cmp(d){shut();nav({mode:'cmp',snap:d.id})},snapBack:d=>snapBack(snaps.find(s=>s.id===d.id)),snapDel(d){const s=snaps.find(s=>s.id===d.id);ask('보관한 원고를 지울까요','지금 쓰고 있는 글은 그대로입니다. 이 보관본은 되돌릴 수 없습니다.','지우기',()=>{dropSnap(s);nav({mode:'read',snap:null},'back')})},
  chGo(d){const r=T(),c=r.chapters[r.chapters.indexOf(CH())+ +d.d];if(c)nav({ch:c.id,sc:null},+d.d>0?'fwd':'back')},toCh(d){const c=T().chapters.find(c=>c.id===d.id);nav({ch:d.id,sc:null})},
