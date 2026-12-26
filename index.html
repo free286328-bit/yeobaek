@@ -565,9 +565,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .roughPad .a,.prevEnd summary{font-size:14px;color:var(--acc);min-height:40px}
 
 
-.roughExample,.roughEmpty{font-size:14px;color:var(--mute);line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;margin:12px 0}
-.roughExample{margin:0 0 12px}
-.roughExample p{margin:6px 0;color:var(--ink)}
+.roughEmpty{font-size:14px;color:var(--mute);line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;margin:12px 0}
 .fragEtc{margin-top:22px}.fragEtc summary{color:var(--mute);cursor:pointer;font-size:14px;padding:10px 0}
 .tagbar.plain{gap:2px 14px}.tagbar.plain .chip,.tagbar.plain .chip.on{box-shadow:none;background:none;padding:0;min-width:24px;justify-content:center}.tagbar.plain .chip.on{color:var(--ink)}
 .tgr{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.tgr input{flex:1;min-width:0;border:0;min-height:46px;font-size:16px}.tgr small{color:var(--mute);font-size:13px;flex:none}.tgr .a{flex:none;font-size:14px}
@@ -2114,12 +2112,7 @@ function sceneRows(c){
 }
 /* 장면 메모: 한 장면에 여러 개. scene.memos[{id,x,tags}]가 원본이고 scene.note에는 같은 글을 이어 붙여 둔다.
    찾기·예전 판·백업은 note를 읽으므로 둘을 늘 함께 고친다(setMemos). 예전에 한 칸에 적은 메모는 줄바꿈째 메모 하나가 된다 */
-const MEMOT=[
- ['행동','감정 대신 손이나 시선이 움직인 순서부터 적어 봅니다.','문고리를 잡음 → 안에서 웃음소리 → 손을 뗌'],
- ['대사','마음속 말과 입 밖으로 나온 말을 나란히 적어 봅니다.','속으로는 “가지 마.” → 입으로는 “우산은?”'],
- ['감정','지금 느끼는 것과, 겉으로 드러나거나 숨긴 모습을 함께 적어 봅니다.','서운함 → 웃으며 고개만 끄덕임'],
- ['변화','방금 일로 마음이 어떻게 달라지고, 그래서 무엇을 하는지 적어 봅니다.','반가움 → 낯선 목소리에 망설임 → 노크 대신 문자를 보냄']
-];
+const MEMOT=[['행동'],['대사'],['감정'],['변화']];
 const joinMemos=L=>L.map(m=>m.x).join('\n');
 function memosOf(s){
  const L=Array.isArray(s.memos)?s.memos:[],j=joinMemos(L),mk=x=>({id:uid(),x,tags:[]});
@@ -2142,10 +2135,10 @@ function memoRow(m){
  if(memoEd===m.id)return `<div class="memoEd mmEd"><div class="scHead">${ta(`data-memo="${m.id}" enterkeyhint="done" aria-label="장면 메모 고치기"`,m.x.startsWith('\n')?'\n'+m.x:m.x)}<button class="ic scX" data-a="memoDel" data-id="${m.id}" aria-label="메모 삭제">${I.x}</button></div>${chipX(m.tags,'memoX',m.id)}</div>`;
  return `<button class="note" data-a="memoOpen" data-id="${m.id}">${esc(m.x)}${m.tags.length?`<span class="t">${esc(m.tags.join(' · '))}</span>`:''}</button>`
 }
-const memoTip=k=>{const h=MEMOT.find(x=>x[0]===k);return h?`${esc(h[1])}<p>${esc(h[2])}</p>`:''};
+/* 태그를 눌러도 설명을 띄우지 않는다. 아래 글이 밀린다(사용자 요청) */
 function memoIn(s){
- const d=draftOf(s.id),tip=memoTip(d.tags.at(-1));
- return `<div class="roughExample" ${tip?'':'hidden'}>${tip}</div>${ta('id="memoIn" class="add" enterkeyhint="send" aria-label="새 장면 메모"',d.x,'이 장면에 쓸 것을 적고 Enter')}${chipX(d.tags,'memoX','')}<div class="row end tk" style="margin:0"><button class="a" data-a="addMemo" data-keep>남기기</button></div>`
+ const d=draftOf(s.id);
+ return `${ta('id="memoIn" class="add" enterkeyhint="send" aria-label="새 장면 메모"',d.x,'이 장면에 쓸 것을 적고 Enter')}${chipX(d.tags,'memoX','')}<div class="row end tk" style="margin:0"><button class="a" data-a="addMemo" data-keep>남기기</button></div>`
 }
 const memoList=s=>olist('smemo',memosOf(s).map(m=>[m.id,memoRow(m)]));
 const memoBox=s=>`<div class="memos" data-memos="${s.id}"><div class="tagTop">${memoTop(s)}</div><div class="memoNew">${memoIn(s)}</div><div class="memoL">${memoList(s)}</div></div>`;
@@ -2163,7 +2156,6 @@ function setMemoTags(b,id,fn){
  const box=b.closest('[data-memos]'),s=memoScene(b);if(!s)return;const m=id&&memosOf(s).find(m=>m.id===id);let sel;
  if(m){sel=m.tags=fn(m.tags);setMemos(s,s.memos)}else{const v=draftOf(s.id);sel=fn(v.tags);setDraft(s.id,{...v,tags:sel})}
  const at=$(m?'.memoEd':'.memoNew',box);$('.tagX',at).outerHTML=chipX(sel,'memoX',m?m.id:'');$('.tagTop',box).innerHTML=memoTop(s);
- if(!m){const e=$('.roughExample',at),tip=memoTip(sel.at(-1));e.innerHTML=tip;e.hidden=!tip}
 }
 /* 따라온 태그 줄에 고치는 글이 가리지 않게 한다 */
 function clearTop(t){const y=t.closest('.sidein,.in,.scroll'),e=(t.closest('.memos')||y)?.querySelector('.tagTop');if(!e)return;const d=e.getBoundingClientRect().bottom+4-t.getBoundingClientRect().top;if(d>0)y.scrollTop-=d}
