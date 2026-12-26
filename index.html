@@ -572,6 +572,9 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .roughExample{margin:0 0 12px}
 .roughExample p{margin:6px 0;color:var(--ink)}
 .fragEtc{margin-top:22px}.fragEtc summary{color:var(--mute);cursor:pointer;font-size:14px;padding:10px 0}
+.tagEd{font-size:14px;min-height:36px;padding:0 6px}
+.tagbar.plain{gap:2px 14px}.tagbar.plain .chip,.tagbar.plain .chip.on{box-shadow:none;background:none;padding:0;min-width:24px;justify-content:center}.tagbar.plain .chip.on{color:var(--ink)}
+.tgr{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.tgr input{flex:1;min-width:0;border:0;min-height:46px;font-size:16px}.tgr small{color:var(--mute);font-size:13px;flex:none}.tgr .a{flex:none;font-size:14px}
 .memoTags{gap:6px;margin:8px 0}.memoTags .chip{min-height:36px;padding:0 12px}
 .memoL .ordr{align-items:flex-start}.memoL .note{overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px;text-align:left}
 .memoEd{flex:1;min-width:0;padding:10px 0}.memoEd textarea{width:100%;font-size:16px;line-height:1.85}.memoLab{margin-top:22px;font-size:16px}
@@ -1131,20 +1134,58 @@ const tagObj=()=>{const d=$('#sheet').dataset;return d.nt?memos().find(n=>n.id==
 const tagChips=(sel,pool=allTags())=>[...new Set([...pool.map(x=>x[0]),...sel])].map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" aria-pressed="${sel.includes(t)}" data-a="tag" data-t="${esc(t)}" data-keep>${esc(t)}</button>`).join('');
 const tagBox=(sel,pool)=>`<form class="tagf" data-tg="1"><div class="chips">${tagChips(sel,pool)}</div><input placeholder="새 태그" aria-label="새 태그" autocomplete="off" enterkeyhint="done"></form>`;
 const barHTML=(L,on,act)=>L.length?`<div class="chips tagbar" role="group" aria-label="태그로 보기"><button class="chip ${on?'':'on'}" data-a="${act}" data-t="" aria-pressed="${!on}" data-keep>모두</button>${L.map(([t,n])=>`<button class="chip ${on===t?'on':''}" data-a="${act}" data-t="${esc(t)}" aria-pressed="${on===t}" data-keep>${esc(t)} ${n}</button>`).join('')}</div>`:'';
+/* 조각의 태그는 장면 메모처럼 적기 전에 골라 둔다. 목록과 차례는 settings.ftags에 두고 `편집`에서 고친다. 많으면 뒤의 것은 `…`에 접힌다 */
+const TAGN=6,tagOpen={row:false,bar:false};
+function fragTags(){
+ const L=db.settings.ftags??=MEMOT.map(x=>x[0]),used=allTags().map(x=>x[0]);used.forEach(t=>L.includes(t)||L.push(t));
+ if(!V.story)return L.slice();
+ /* 다른 이야기에서만 쓴 태그는 뒤로 보낸다 */
+ const far=t=>{const u=frags().filter(s=>tagsOf(s).includes(t));return u.length>0&&!MEMOT.some(x=>x[0]===t)&&u.every(s=>R(s.for)&&s.for!==V.story)};
+ return [...L.filter(t=>!far(t)),...L.filter(far)]
+}
+function tagRow(sel){
+ const L=fragTags(),show=tagOpen.row?L:L.filter((t,i)=>i<TAGN||sel.includes(t)),n=L.length-show.length;
+ return `<div class="chips memoTags" role="group" aria-label="조각의 태그">${show.map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" data-a="ftag" data-t="${esc(t)}" data-keep aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}${n?`<button type="button" class="chip" data-a="tagAll" data-keep aria-label="태그 ${n}개 더 보기">…</button>`:tagOpen.row&&L.length>TAGN?'<button type="button" class="chip" data-a="tagAll" data-keep>접기</button>':''}<button type="button" class="a tagEd" data-a="tagEdit">편집</button></div>`
+}
+const rowSel=b=>b.closest('#sheet')?tagsOf(tagObj()):V.capT;
+const drawRow=(b,sel)=>{const e=b.closest('.frTags');e.innerHTML=tagRow(sel)};
 /* 태그 하나로 추려 보기 */
-const tagBar=()=>{const L=allTags();if(V.ft&&!L.some(x=>x[0]===V.ft))V.ft='';return barHTML(L,V.ft,'ft')};
+function fragBar(L){
+ if(V.ft&&!L.some(x=>x[0]===V.ft))V.ft='';if(!L.length)return '';
+ const show=tagOpen.bar?L:L.filter((x,i)=>i<TAGN||x[0]===V.ft),n=L.length-show.length,B=(t,x)=>`<button class="chip ${V.ft===t?'on':''}" data-a="ft" data-t="${esc(t)}" aria-pressed="${V.ft===t}" data-keep>${x}</button>`;
+ return `<div class="chips tagbar plain" role="group" aria-label="태그로 보기">${B('','모두')}${show.map(([t,c])=>B(t,`${esc(t)} ${c}`)).join('')}${n?`<button class="chip" data-a="barAll" data-keep aria-label="태그 ${n}개 더 보기">…</button>`:tagOpen.bar&&L.length>TAGN?'<button class="chip" data-a="barAll" data-keep>접기</button>':''}</div>`
+}
+/* 태그 편집: 이름을 바꾸거나 지우면 그 태그를 단 조각에도 반영한다 */
+const looseFrags=()=>Object.values(db.scenes).filter(s=>!s.st);
+function swapTag(t,n){for(const s of looseFrags()){const a=tagsOf(s);if(a.includes(t))s.tags=[...new Set(a.map(x=>x===t?n:x).filter(Boolean))]}
+ const L=db.settings.ftags,i=L.indexOf(t);if(i>=0){if(n&&!L.includes(n))L[i]=n;else L.splice(i,1)}
+ V.capT=[...new Set(V.capT.map(x=>x===t?n:x).filter(Boolean))];if(V.ft===t)V.ft=n||'';Store.touch()}
+function drawTagEdit(){
+ const e=$('#tgL');if(!e)return;fragTags();const L=db.settings.ftags,c=new Map(allTags());
+ e.innerHTML=olist('ftag',L.map((t,i)=>['tg'+i,`<div class="tgr"><input value="${esc(t)}" data-tn="${i}" aria-label="태그 이름" autocomplete="off"><small>${c.get(t)?`조각 ${c.get(t)}`:''}</small><button type="button" class="a" data-td="${i}" style="color:var(--warn)">삭제</button></div>`]))||'<p class="empty">아직 태그가 없습니다.</p>';
+ $$('[data-tn]',e).forEach(x=>{const t=L[x.dataset.tn];x.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();x.blur()}};
+  x.onchange=()=>{const n=cleanTags(x.value)[0];if(!n||n===t){x.value=t;return}const had=L.includes(n);swapTag(t,n);drawTagEdit();toast(had?`‘${n}’ 태그와 합쳤습니다`:'이름을 바꿨습니다')}});
+ $$('[data-td]',e).forEach(b=>b.onclick=()=>{const t=L[b.dataset.td],was=L.slice(),old=looseFrags().filter(s=>tagsOf(s).includes(t)).map(s=>[s,tagsOf(s).slice()]);swapTag(t,'');drawTagEdit();
+  toast('태그를 지웠습니다. 조각은 남아 있습니다','되돌리기',()=>{db.settings.ftags=was;old.forEach(([s,a])=>{if(db.scenes[s.id])s.tags=a});Store.touch();if($('#tgL'))drawTagEdit();else redrawFrags()})})
+}
+const redrawFrags=()=>{if(V.story){if($('#side'))sideIn()}else if(V.tab==='book'&&V.bk==='frag')pFrag()};
+function tagEdit(d,b){
+ const back=b.closest('#sheet')&&$('#sheet').dataset.sc;if(back)sheetClose?.();
+ sheet(`<h2>태그 편집</h2><p class="t">이름을 바꾸면 그 태그를 단 조각에도 함께 바뀝니다.</p><div id="tgL"></div><form class="qadd" id="tgN"><input placeholder="새 태그" aria-label="새 태그" autocomplete="off" enterkeyhint="done"><button class="a">추가</button></form><div class="row end"><button class="btn" data-a="shut">완료</button></div>`,()=>{redrawFrags();if(back&&db.scenes[back])fragSheet(back)});
+ drawTagEdit();$('#tgN').onsubmit=e=>{e.preventDefault();const i=$('#tgN input'),L=db.settings.ftags;cleanTags(i.value).forEach(t=>L.includes(t)||L.push(t));i.value='';Store.touch();drawTagEdit();i.focus();i.scrollIntoView({block:'nearest'})}
+}
 const inTag=s=>!V.ft||tagsOf(s).includes(V.ft);
 const tagSel=f=>f.closest('#sheet')?(o=>o.k?o.tags||[]:tagsOf(o))(tagObj()):V.capT;
-function putTags(f,t){if(f.closest('#sheet')){const s=tagObj();setTags(s,t);kin(s)}else V.capT=[...new Set(t)];$('.chips',f).innerHTML=tagChips(tagSel(f),f.closest('#sheet')&&tagObj().k?noteTags():undefined)}
+function putTags(f,t){if(f.closest('#sheet')){const s=tagObj();setTags(s,t);kin(s)}else V.capT=[...new Set(t)];const fr=$('.frTags',f);if(fr){fr.innerHTML=tagRow(tagSel(f));return}$('.chips',f).innerHTML=tagChips(tagSel(f),f.closest('#sheet')&&tagObj().k?noteTags():undefined)}
 function addTags(f){const i=$('input',f),t=cleanTags(i.value);i.value='';if(t.length)putTags(f,[...tagSel(f),...t])}
 function kin(s){const e=$('#kin');if(!e)return;const of=s.k?x=>x.tags||[]:tagsOf,t=of(s),L=(s.k?memos():frags()).filter(x=>x!==s).map(x=>[x,of(x).filter(y=>t.includes(y))]).filter(x=>x[1].length).sort((x,y)=>y[1].length-x[1].length);e.innerHTML=L.length?`<div class="lab" style="margin-top:22px">태그가 같은 ${s.k?'메모':'조각'}</div>${L.map(([x,y])=>`<button class="note" data-a="kin" data-id="${x.id}"><span class="s">${esc(s.k?x.x.trim().split('\n')[0]||'빈 메모':headOf(x))}</span><span class="t">${esc(y.join(' · '))}</span></button>`).join('')}`:''}
 
 /* --- 조각 --- */
 function pFrag(){
- const all=frags(),cap=ls.get(CAP)||'',bar=tagBar(),f=all.filter(inTag);
+ const all=frags(),cap=ls.get(CAP)||'',bar=fragBar(allTags()),f=all.filter(inTag);
  V.sel=new Set([...V.sel].filter(id=>db.scenes[id]&&!db.scenes[id].st));
- page(`${bookTop()}${ta('id="cap" aria-label="떠오른 장면"',cap,'떠오른 장면이나 대사 한 줄')}
- <div class="capbar"><div id="capP">${cap.trim()?tagBox(V.capT):''}</div><button class="a" data-a="capture" data-keep ${cap.trim()?'':'hidden'} id="capB">담기</button></div>
+ page(`${bookTop()}<div class="frTags">${tagRow(V.capT)}</div>${ta('id="cap" aria-label="떠오른 장면"',cap,'떠오른 장면이나 대사 한 줄')}
+ <div class="capbar"><div id="capP"></div><button class="a" data-a="capture" data-keep ${cap.trim()?'':'hidden'} id="capB">담기</button></div>
  ${bar}${V.ft&&f.some(s=>!V.sel.has(s.id))?`<div class="row end" style="margin:0"><button class="a" data-a="pickTag">이 태그 모두 고르기</button></div>`:''}${f.length?olist('frag',f.map(s=>[s.id,`<div class="it"><button data-a="frag" data-id="${s.id}"><span class="x">${esc(s.jot||s.body||'빈 조각')}</span><span class="t">${[ago(s.created),R(s.for)?`‘${ttl(R(s.for))}’`:'',tagsOf(s).join(', '),s.used?'원고에 들어감':'',s.body&&s.jot?`본문 ${num(cnt(s.body))}자`:''].filter(Boolean).map(esc).join(' · ')}</span></button><button class="pick ${V.sel.has(s.id)?'on':''}" data-a="pick" data-id="${s.id}" aria-label="고르기" aria-pressed="${V.sel.has(s.id)}"><i></i></button></div>`])):`<p class="empty">장면이 떠오를 때마다 담아 두세요. 몇 개를 골라 한 이야기로 엮을 수 있습니다.</p>`}`,selbar());
 }
 const selbar=()=>V.sel.size?`<div class="selbar"><button class="a" data-a="unpick" style="color:var(--mute)">${V.sel.size}개 고름 · 취소</button><button class="btn" data-a="weave">이야기로 엮기</button></div>`:'';
@@ -1158,7 +1199,7 @@ function weaveSel(){const ids=frags().filter(s=>V.sel.has(s.id)).reverse().map(s
 function fragSheet(id){const s=db.scenes[id];if(!s)return;const late=()=>{const t=cleanTags($('#sheet .tagf input')?.value||'');if(t.length&&db.scenes[id])setTags(s,[...tagsOf(s),...t])};
  sheet(`${ta('data-f="jot" class="s" style="font-size:18px;line-height:1.9" autofocus',s.jot,'어떤 장면인가요')}${s.body?`<p class="jot" style="margin-top:14px;max-height:180px;overflow:auto">${esc(s.body)}</p>`:''}
  ${db.stories.some(r=>!isLocked(r))?`<div class="lab" style="margin-top:20px">어느 이야기의 조각인가요</div><div class="chips" id="ffor">${[['','정하지 않음'],...db.stories.filter(r=>!isLocked(r)).map(r=>[r.id,ttl(r)])].map(([k,n])=>`<button type="button" class="chip ${(R(s.for)?s.for:'')===k?'on':''}" data-for="${k}" aria-pressed="${(R(s.for)?s.for:'')===k}">${esc(n)}</button>`).join('')}</div>`:''}
- <div class="lab" style="margin-top:20px">태그</div>${tagBox(tagsOf(s))}<div id="kin"></div>
+ <div class="lab" style="margin-top:20px">태그</div><form class="tagf" data-tg="1"><div class="frTags">${tagRow(tagsOf(s))}</div><input placeholder="새 태그" aria-label="새 태그" autocomplete="off" enterkeyhint="done"></form><div id="kin"></div>
  <div class="row btw"><button class="a" data-x="del" style="color:var(--warn)">삭제</button><button class="btn" data-x="go">${V.story?'원고에 넣기':'이 장면으로 시작하기'}</button></div>`,()=>{late();if(!V.story&&V.tab==='book'&&V.bk==='frag')pFrag();else if($('#side'))sideIn()});
  const el=$('#sheet');$('[data-f]',el).oninput=e=>{s.jot=e.target.value;s.updated=now();grow(e.target);Store.touch()};
  $$('#ffor [data-for]').forEach(b=>b.onclick=()=>{s.for=b.dataset.for;s.updated=now();Store.touch();$$('#ffor [data-for]').forEach(y=>{y.classList.toggle('on',y===b);y.setAttribute('aria-pressed',String(y===b))})});
@@ -1410,10 +1451,11 @@ const noteList=k=>[...T().notes,...db.notes].filter(n=>n.k===k).sort((a,b)=>a.do
 function reorder(kind,ids){
  if(kind==='scene'){const c=CH(),set=new Set(ids),q=ids.slice();c.scenes=c.scenes.map(id=>set.has(id)?q.shift():id);touchR(T())}
  else if(kind==='smemo'){const s=Object.values(db.scenes).find(s=>s.memos?.some(m=>m.id===ids[0]));if(s)setMemos(s,ids.map(i=>s.memos.find(m=>m.id===i)))}
+ else if(kind==='ftag'){const L=db.settings.ftags;db.settings.ftags=ids.map(x=>L[+x.slice(2)])}
  else{const all=kind==='frag'?frags():noteList(kind),m=new Map(all.map(x=>[x.id,x])),set=new Set(ids),q=ids.slice();all.map(x=>set.has(x.id)?m.get(q.shift()):x).forEach((x,i)=>x.ord=i)}
  Store.touch();
 }
-function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
+function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='ftag')drawTagEdit();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
 document.addEventListener('pointerdown',e=>{
  const g=e.target.closest?.('[data-og]');if(!g||e.button)return;e.preventDefault();
  const row=g.closest('.ordr'),box=row.parentNode,sc=box.closest('.sidein,.in,.scroll'),kind=box.dataset.ord,rows=[...box.children],from=rows.indexOf(row),y0=e.clientY,s0=sc.scrollTop,b0=box.getBoundingClientRect().top,R0=rows.map(x=>{const b=x.getBoundingClientRect();return {top:b.top-b0,bot:b.bottom-b0,mid:(b.top+b.bottom)/2-b0}});
@@ -1445,7 +1487,7 @@ function cardSheet(id){const s=db.scenes[id];if(!s)return;
  <details class="sample craft"><summary>첫 문장이 막힐 때</summary>
  <p>눈앞에 보이는 행동 하나부터 적어 보세요. 감정에 어울리는 표현은 퇴고할 때 골라도 됩니다.</p>
  <p><small>장면 메모</small>반가워서 다가간다. 낯선 사람이 보인다. 걸음이 느려진다.</p>
- <p><small>초고 예시</small>반가워서 손을 들었다. 맞은편에 앉은 낯선 얼굴을 보고는 그 손으로 머리를 쓸어 넘겼다.</p></details></div><div class="adds" style="margin-top:12px;gap:0 20px"><button class="a" data-a="planDone" data-id="${id}">${s.done?'남은 장면으로':'완료 표시'}</button><button class="a" data-a="scUp" data-id="${id}">위로</button><button class="a" data-a="scDown" data-id="${id}">아래로</button><button class="a" data-a="delSc" data-id="${id}" style="color:var(--warn)">삭제</button></div><div class="row btw"><button class="a" data-a="shut">닫기</button><button class="btn" data-a="askSc" data-id="${id}">${curOf(CH())===s?'원고로 돌아가기':'이 장면부터 쓰기'}</button></div>`,()=>{
+ <p><small>초고 예시</small>반가워서 손을 들었다. 맞은편에 앉은 낯선 얼굴을 보고는 그 손으로 머리를 쓸어 넘겼다.</p></details></div><div class="adds" style="margin-top:12px;gap:0 20px"><button class="a" data-a="planDone" data-id="${id}">${s.done?'남은 장면으로':'완료 표시'}</button><button class="a" data-a="scUp" data-id="${id}">위로</button><button class="a" data-a="scDown" data-id="${id}">아래로</button></div><div class="row btw"><button class="a" data-a="delSc" data-id="${id}" style="color:var(--warn)">삭제</button><button class="btn" data-a="askSc" data-id="${id}">${curOf(CH())===s?'원고로 돌아가기':'이 장면부터 쓰기'}</button></div>`,()=>{
   memoTidy();if(db.scenes[id]===s&&!$('#sheet [data-s=jot]')?.value.trim()){toast('장면을 없애려면 삭제를 눌러 주세요')}
   if(V.mode==='weave'&&V.story)vWeave();
   if($('#side')){sideIn();const quick=$('#side [data-qa] input');if(quick&&pending)quick.value=pending;$('.sidein').scrollTop=sideY}
@@ -1460,7 +1502,7 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.r==='title'){const r=T();r.title=t.value.replace(/\n/g,' ');touchR(r);grow(t);Store.touch()}
  else if(t.dataset.ct){const c=T().chapters.find(c=>c.id===t.dataset.ct);c.title=t.value;if(t.tagName==='TEXTAREA')grow(t);touchR(T());Store.touch()}
  else if(t.id==='noteIn'||t.id==='fragIn'){ls.set(t.id==='noteIn'?ND:FD,t.value);grow(t)}
- else if(t.id==='cap'){ls.set(CAP,t.value);grow(t);const on=!!t.value.trim();if($('#capB').hidden===on){$('#capB').hidden=!on;$('#capP').innerHTML=on?tagBox(V.capT):''}}
+ else if(t.id==='cap'){ls.set(CAP,t.value);grow(t);const on=!!t.value.trim();if($('#capB').hidden===on){$('#capB').hidden=!on}}
  else if(t.dataset.p){const p=P(V.person)||P(t.dataset.pid);if(p){p[t.dataset.p]=t.value;p.updated=now();grow(t);Store.touch()}}
  else if(t.dataset.on){const p=P(V.person),r=R(V.ptab);if(p&&r)setOver(r,p,'name',t.value)}
  else if(t.dataset.o){t.placeholder=P(V.person)?.[t.dataset.o]||PF.find(x=>x[0]===t.dataset.o)?.[2]||'';const r=R(V.ptab),o=r.over[V.person]??={};if(t.value.trim())o[t.dataset.o]=t.value;else delete o[t.dataset.o];if(!Object.keys(o).length)delete r.over[V.person];t.closest('.f').classList.toggle('ov',!!t.value.trim());const b=$('.base',t.closest('.f')),rs=$('[data-a=reset]',t.closest('.f'));if(b)b.hidden=!t.value.trim();if(rs)rs.hidden=!t.value.trim();touchR(r);grow(t);Store.touch()}
@@ -1593,10 +1635,10 @@ let etcOpen='';
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('fragEtc'))etcOpen=e.target.open?V.story:''},true);
 const fragFrom=s=>R(s.for)?`‘${ttl(R(s.for))}’`:'이야기를 정하지 않음';
 const etcBox=(r,n,x)=>n?`<details class="fragEtc" ${etcOpen===r.id?'open':''}><summary>다른 조각 ${n}</summary>${x}</details>`:'';
-function fragHTML(r){const f0=frags(),own=f0.filter(s=>s.for===r.id),pool=new Map();own.forEach(s=>tagsOf(s).forEach(t=>pool.set(t,(pool.get(t)||0)+1)));if(V.ft&&!pool.has(V.ft))V.ft='';
- const bar=barHTML([...pool].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'ko')),V.ft,'ft'),all=own.filter(inTag),mine=all.filter(s=>!s.used),used=all.filter(s=>s.used),etc=f0.filter(s=>s.for!==r.id&&!s.used),
+function fragHTML(r){const f0=frags(),own=f0.filter(s=>s.for===r.id),pool=new Map();own.forEach(s=>tagsOf(s).forEach(t=>pool.set(t,(pool.get(t)||0)+1)));
+ const bar=fragBar([...pool].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'ko'))),all=own.filter(inTag),mine=all.filter(s=>!s.used),used=all.filter(s=>s.used),etc=f0.filter(s=>s.for!==r.id&&!s.used),
   row=(s,from)=>`<div class="frow"><button class="note" data-a="frag" data-id="${s.id}"><span class="s">${esc(s.jot||s.body||'빈 조각')}</span>${from||tagsOf(s).length?`<span class="t">${[from?fragFrom(s):'',...tagsOf(s)].filter(Boolean).map(esc).join(' · ')}</span>`:''}</button><button class="a" data-a="insFrag" data-id="${s.id}" data-keep>원고에 넣기</button></div>`;
- return `${ta('id="fragIn" class="add" aria-label="새 조각"',ls.get(FD)||'',touch()?'아직 쓸 곳을 모르는 장면이나 대사':'쓸 곳을 모르는 장면을 적고 Enter')}<div class="row end tk" style="margin:0"><button class="a" data-a="addFrag" data-keep>담기</button></div>${bar}${olist('frag',mine.map(s=>[s.id,row(s)]))}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>`<button class="note" data-a="frag" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}${etcBox(r,etc.length,etc.map(s=>row(s,1)).join(''))}`}
+ return `<div class="frTags">${tagRow(V.capT)}</div>${ta('id="fragIn" class="add" aria-label="새 조각"',ls.get(FD)||'',touch()?'아직 쓸 곳을 모르는 장면이나 대사':'쓸 곳을 모르는 장면을 적고 Enter')}<div class="row end tk" style="margin:0"><button class="a" data-a="addFrag" data-keep>담기</button></div>${bar}${olist('frag',mine.map(s=>[s.id,row(s)]))}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>`<button class="note" data-a="frag" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}${etcBox(r,etc.length,etc.map(s=>row(s,1)).join(''))}`}
 const NK={memo:'메모',thread:'복선',set:'설정'};
 let nk='memo',setCat='',setKey='';
 const setsOf=r=>[...r.notes,...db.notes].filter(n=>n.k==='set');
@@ -2079,7 +2121,7 @@ const A={previewScene,toRough,roughBack,addMemo,memoTag,memoOpen,memoClose,memoD
  askPart:pickPart,nextPart:pickPart,askSc(d){const field=$('#sheet.on [data-s=jot]');if(field&&!field.value.trim()){toast('장면을 한 줄 적어 주세요');field.focus();return}if(!db.scenes[d.id]?.jot.trim())return;sheetClose=null;sheetFrom=null;shut();setCur(d.id)},beat(){V.bi++;strip()},foldStuck(){T().parts.filter(p=>p.ch===CH().id&&p.kind==='stuck').forEach(p=>p.done=true);V.bi=0;Store.touch();if($('#side'))sideIn();strip()},part:d=>partSheet(d.id),
  toggleFeedback(){V.expandFix=!V.expandFix;strip()},editFeedback,draftEnd,toDraft,stageUp,stage(d){const c=CH();if(!revising(c)||!STG[d.k]||c.rev.stage===+d.k)return;c.rev.stage=+d.k;Store.touch();vRead()},talk(){V.talk=!V.talk;vRead()},later:()=>gapList(),feed:()=>feedSheet('done'),goFix:d=>goFix(d.id),fixDone:fixSheet,fixMore(){const f=fixesOf(CH()).find(x=>x.m.id===V.fix);if(f?.m.ranges){const t=rangeStart(CH(),f.m);if(t)focusScene(t.sid,t.pos,t.pos);else toast("표시한 문장이 바뀌어 위치를 찾지 못했습니다")}else if(f?.sid){const i=markPos(f.m,db.scenes[f.sid].body);if(i>=0)focusScene(f.sid,i,i+f.m.quote.length);else toast('표시한 문장이 바뀌어 위치를 찾지 못했습니다')}},again(){const c=CH(),s=takeSnap(c,'다시 고치기 전');c.rev={stage:0,at:now(),draft:snaps.some(x=>x.id===c.rev?.draft)?c.rev.draft:s.id};T().done=false;Store.touch();vRead()},cmpDraft(){const id=CH().rev.draft;if(!snaps.some(s=>s.id===id))return toast('보관한 초고가 지워져 비교할 수 없습니다');nav({mode:'cmp',snap:id})},async origin(){const p=await Store.get('before-v4');if(p&&await give(`여백 원본 ${stamp()}.json`,new Blob([JSON.stringify({app:'yeobaek',v:3,at:new Date(p.at).toISOString(),db:p.db,snaps:p.snaps})],{type:'application/json'})))toast('원본을 저장했습니다')},
  frag:d=>fragSheet(d.id),pick(d,b){V.sel.has(d.id)?V.sel.delete(d.id):V.sel.add(d.id);b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));$('.selbar')?.remove();main.insertAdjacentHTML('beforeend',selbar())},
- tag(d,b){const f=b.closest('form'),l=tagSel(f);putTags(f,l.includes(d.t)?l.filter(x=>x!==d.t):[...l,d.t])},ft(d){V.ft=V.ft===d.t?'':d.t;if(!$('#cap')?.value.trim())V.capT=V.ft?[V.ft]:[];V.story?sideIn():pFrag()},pickTag(){frags().filter(inTag).forEach(s=>V.sel.add(s.id));pFrag()},kin(d){const c=sheetClose,m=!!$('#sheet').dataset.nt;if(c)c();m?noteSheet(d.id):fragSheet(d.id)},ftn(d){V.nt=V.nt===d.t?'':d.t;redoNotes()},
+ tag(d,b){const f=b.closest('form'),l=tagSel(f);putTags(f,l.includes(d.t)?l.filter(x=>x!==d.t):[...l,d.t])},tagEdit,ftag(d,b){const a=rowSel(b),n=a.includes(d.t)?a.filter(x=>x!==d.t):[...a,d.t];if(b.closest('#sheet')){const s=tagObj();setTags(s,n);kin(s)}else V.capT=n;drawRow(b,n)},tagAll(d,b){tagOpen.row=!tagOpen.row;drawRow(b,rowSel(b))},barAll(){tagOpen.bar=!tagOpen.bar;V.story?sideIn():pFrag()},ft(d){V.ft=V.ft===d.t?'':d.t;if(!$('#cap,#fragIn')?.value.trim())V.capT=V.ft?[V.ft]:[];V.story?sideIn():pFrag()},pickTag(){frags().filter(inTag).forEach(s=>V.sel.add(s.id));pFrag()},kin(d){const c=sheetClose,m=!!$('#sheet').dataset.nt;if(c)c();m?noteSheet(d.id):fragSheet(d.id)},ftn(d){V.nt=V.nt===d.t?'':d.t;redoNotes()},
  open(d){const r=R(d.id);nav({story:d.id,mode:'write',ch:db.settings.last?.story===d.id?db.settings.last.ch:r.chapters[r.chapters.length-1].id,sc:db.settings.last?.story===d.id?db.settings.last.sc:null})},unlock:d=>unlock(R(d.id)),
  mode(d){if(V.mode!==d.k){const o=['weave','write','read'];nav({mode:d.k,rep:'',talk:false},o.indexOf(d.k)>o.indexOf(V.mode)?'fwd':'back')}},more:moreMenu,
  card:d=>cardSheet(d.id),planDone(d){const s=db.scenes[d.id];s.done=!s.done;touchR(T());Store.touch();if($('#sheet').classList.contains('on'))shut();if(V.mode==='weave')vWeave();if($('#side')){const e=$('.sidein'),y=e.scrollTop,box=$('.sceneWindow',e);if(box)box.innerHTML=sceneRows(CH());else sideIn();e.scrollTop=y}},
@@ -2091,7 +2133,7 @@ const A={previewScene,toRough,roughBack,addMemo,memoTag,memoOpen,memoClose,memoD
  scMenu:d=>scMenu(d.id),side(){if(wide())return;V.side?closeSide():side(V.lastSide||'plot')},sideX:closeSide,sideTab(d){V.lastSide=d.k;side(d.k)},q:d=>put(d.v),brk(){const t=lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`);if(t)cut(t.dataset.b,t.selectionStart,false)},
  snap(){const c=CH();if(!c.scenes.some(id=>db.scenes[id].body.trim())){toast('아직 쓴 글이 없습니다');return}const s=takeSnap(c);if($('#sheet').classList.contains('on'))shut();toast('지금 원고를 보관했습니다','비교',()=>nav({mode:'cmp',snap:s.id}))},cmp(d){shut();nav({mode:'cmp',snap:d.id})},snapBack:d=>snapBack(snaps.find(s=>s.id===d.id)),snapDel(d){const s=snaps.find(s=>s.id===d.id);ask('보관한 원고를 지울까요','지금 쓰고 있는 글은 그대로입니다. 이 보관본은 되돌릴 수 없습니다.','지우기',()=>{dropSnap(s);nav({mode:'read',snap:null},'back')})},
  chGo(d){const r=T(),c=r.chapters[r.chapters.indexOf(CH())+ +d.d];if(c)nav({ch:c.id,sc:null},+d.d>0?'fwd':'back')},toCh(d){const c=T().chapters.find(c=>c.id===d.id);nav({ch:d.id,sc:null})},
- cast:castSheet,extra(d,b){const g=getSelection();if(b.tagName!=='BUTTON'&&!g.isCollapsed&&b.contains(g.anchorNode)&&String(g).trim())return;extraSheet(d.id)},toPerson(d){nav({story:null,tab:'people',person:d.id,ptab:V.story})},nk(d){nk=d.k;redoNotes()},newSet,setCat(d){setCat=d.k;redoNotes()},insFrag:d=>insFrag(d.id),addFrag(){const e=$('#fragIn'),v=e.value.trim();if(!v)return e.focus();putScene(mkScene({jot:v,for:V.story,tags:V.ft?[V.ft]:[]}));ls.del(FD);const f=document.activeElement===e;sideIn();if(f)$('#fragIn').focus({preventScroll:true});toast('담았습니다')},addNote(){const e=$('#sheet.on #noteIn')||$('#side #noteIn'),v=e.value.trim();if(!v)return e.focus();T().notes.unshift(mkNote(nk,'',v,{tags:V.nt?[V.nt]:[]}));ls.del(ND);Store.touch();const f=document.activeElement===e;redoNotes();if(f)($('#sheet.on #noteIn')||$('#side #noteIn'))?.focus({preventScroll:true});toast('남겼습니다')},note:d=>noteSheet(d.id),useWord(d){put(db.words.find(w=>w.id===d.id).w)},
+ cast:castSheet,extra(d,b){const g=getSelection();if(b.tagName!=='BUTTON'&&!g.isCollapsed&&b.contains(g.anchorNode)&&String(g).trim())return;extraSheet(d.id)},toPerson(d){nav({story:null,tab:'people',person:d.id,ptab:V.story})},nk(d){nk=d.k;redoNotes()},newSet,setCat(d){setCat=d.k;redoNotes()},insFrag:d=>insFrag(d.id),addFrag(){const e=$('#fragIn'),v=e.value.trim();if(!v)return e.focus();putScene(mkScene({jot:v,for:V.story,tags:V.capT.slice()}));V.capT=V.ft?[V.ft]:[];ls.del(FD);const f=document.activeElement===e;sideIn();if(f)$('#fragIn').focus({preventScroll:true});toast('담았습니다')},addNote(){const e=$('#sheet.on #noteIn')||$('#side #noteIn'),v=e.value.trim();if(!v)return e.focus();T().notes.unshift(mkNote(nk,'',v,{tags:V.nt?[V.nt]:[]}));ls.del(ND);Store.touch();const f=document.activeElement===e;redoNotes();if(f)($('#sheet.on #noteIn')||$('#side #noteIn'))?.focus({preventScroll:true});toast('남겼습니다')},note:d=>noteSheet(d.id),useWord(d){put(db.words.find(w=>w.id===d.id).w)},
  rep:repSheet,
  newPerson:()=>newPerson(),person:d=>nav({person:d.id,ptab:''}),ptab(d){V.ptab=d.id;pPerson();$$('textarea',main).forEach(grow)},pf(d){const s=pfSt(d.id);d.k?s.s.add(d.k):s.all=true;const sh=$('#sheet').classList.contains('on'),q=()=>sh?$('#sheet .in'):$('.scroll',main),y=q()?.scrollTop||0;if(sh){sheetClose=null;extraSheet(d.id)}else{pPerson();$$('textarea',main).forEach(grow)}if(q())q().scrollTop=y;const t=d.k&&$(sh?`#sheet [data-xp=${d.k}]`:`#main [data-p=${d.k}],#main [data-o=${d.k}]`);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}},pMenu,reset(d,b){const t=$('textarea',b.closest('.f'));t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))},
  newWord:()=>wordSheet(null),word:d=>wordSheet(db.words.find(w=>w.id===d.id)),
