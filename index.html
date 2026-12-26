@@ -590,7 +590,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .edR{display:flex;gap:18px}
 /* 지금 쓰는 장면은 글이나 선 대신 바탕색으로 알아본다(사용자 요청) */
 .sceneWindow .ordr:has(>.here),.card.cur:not(.drag){background:var(--here);box-shadow:none;border-radius:8px;border-bottom-color:transparent;margin:0 -10px;padding:0 10px}
-.scEd .memoLab{margin-top:14px;font-size:14px;color:var(--mute)}.scEd .edR{justify-content:flex-end;margin-top:4px}.scHead{display:flex;align-items:flex-start;gap:8px}.scHead textarea{flex:1}.scX{flex:none;width:32px;min-width:0;height:34px;margin:0 -4px 0 0;color:var(--mute)}.scX svg{width:17px;height:17px}.ordr:has(>.scEd)>.grip{display:none}.card .scEd{padding:12px 0 8px}.weave .memos.ed .tagTop{background:var(--bg);--pt:0px}
+.scEd .memoLab{margin-top:14px;font-size:14px;color:var(--mute)}.scEd .edR{justify-content:flex-end;margin-top:4px}.scHead{display:flex;align-items:flex-start;gap:8px}.scHead textarea{flex:1}.scX{flex:none;width:32px;min-width:0;height:34px;margin:0 -4px 0 0;color:var(--mute)}.scX.sure{width:auto;color:var(--warn);font-size:14px;padding:0 4px}.scX svg{width:17px;height:17px}.ordr:has(>.scEd)>.grip{display:none}.card .scEd{padding:12px 0 8px}.weave .memos.ed .tagTop{background:var(--bg);--pt:0px}
 #pop{position:absolute;z-index:40;width:264px;max-width:calc(100% - 16px);background:var(--paper);box-shadow:0 0 0 1px var(--line),0 14px 40px -16px rgba(0,0,0,.6);border-radius:10px;padding:8px 14px 6px}
 #pop .in{max-height:min(236px,42vh);overflow-y:auto;overscroll-behavior:contain}#pop .qadd{margin:2px 0 0}#pop .qadd input{min-height:42px;font-size:16px}#pop .popEd{font-size:13.5px;min-height:38px}
 #pop .tgr{gap:8px}#pop .tgr input{min-height:42px}#pop .empty{padding:10px 0;margin:0}
@@ -968,7 +968,7 @@ const Store={
  strip(d){const scenes={};for(const [k,{body,...s}] of Object.entries(d.scenes))scenes[k]=s;return {...d,scenes}},
  /* 통째로 새로 쓰기(이전·복원). 한 트랜잭션이라 중간 상태가 남지 않는다 */
  replace(d,sn,extra={}){return new Promise((ok,no)=>{const t=this.h.transaction(['kv','text','snap'],'readwrite'),x=t.objectStore('text'),p=t.objectStore('snap'),k=t.objectStore('kv');x.clear();p.clear();for(const s of Object.values(d.scenes))x.put(s.body,s.id);for(const s of sn)p.put(s,s.id);k.put(this.strip(d),'db');for(const [a,b] of Object.entries(extra))k.put(b,a);t.oncomplete=()=>{ls.del(MW);ok()};t.onerror=t.onabort=()=>no(t.error||Error('저장 공간이 부족합니다'))})},
- touch(id){if(this.closed)return;this.meta=true;if(id)this.text.add(id);this.seq++;this.onstate('…');clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),350)},
+ touch(id){if(this.closed)return;Hist.touch();this.meta=true;if(id)this.text.add(id);this.seq++;this.onstate('…');clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),350)},
  async flush(){
   clearTimeout(this.timer);
   if(this.busy){await this.busy;if(!this.meta)return !this.failed}
@@ -989,6 +989,64 @@ const Store={
 function lostText(a,b){const bodies=d=>Object.values(d.scenes).map(s=>s.body).filter(x=>x.trim()).sort().join('\u0001');if(bodies(a)!==bodies(b))return '본문이 다릅니다';
  const out=[],walk=(v,o)=>{if(typeof v==='string')o.push(v);else if(v&&typeof v==='object')for(const [k,x] of Object.entries(v))if(!['id','st','for','ch','k','kind'].includes(k))walk(x,o)};walk(b,out);const all=out.join('\n'),was=[];walk(a,was);
  for(const s of was)for(const l of s.split('\n'))if(l.trim()&&!all.includes(l.trim()))return `‘${l.trim().slice(0,30)}’을 찾지 못했습니다`;return ''}
+/* --- 되돌리기(Ctrl+Z)와 다시 하기(Ctrl+Y, Ctrl+Shift+Z) ---
+   저장(Store.touch)이 일어나기 직전의 모습을 한 묶음씩 쌓는다. 글자는 이어 친 만큼, 누른 동작은 하나씩 묶인다.
+   글자는 그 칸이 아직 있으면 칸에서 되돌리고, 아니면 자료를 통째로 앞 모습으로 돌린다. 화면 설정과 잠금은 되돌리지 않는다. 앱을 다시 열면 비워진다 */
+const Hist={
+ base:null,undo:[],redo:[],g:null,timer:0,src:null,mute:false,loose:null,at:0,was:new WeakMap(),
+ cl(x){if(Array.isArray(x))return x.map(y=>Hist.cl(y));if(x&&typeof x==='object'){const o={};for(const k in x)o[k]=Hist.cl(x[k]);return o}return x},
+ shot(){const {settings,...d}=db;return {d:this.cl(d),tags:(settings.ftags||[]).slice(),sn:snaps.map(s=>({...s}))}},
+ /* 화면을 그리며 저절로 바뀌는 값은 빼고 견준다 */
+ sig(s){const sc=s.d.scenes,on=id=>{const x=sc[id];return x&&(x.jot||x.body||x.note||x.place)},d={...s.d,scenes:Object.fromEntries(Object.entries(sc).filter(([id])=>on(id)))};
+  return JSON.stringify([d,s.tags],(k,v)=>['updated','sv','log','wrote','settings','pos','p'].includes(k)||v===''||v===false||Array.isArray(v)&&!v.length?undefined:k==='scenes'&&Array.isArray(v)?v.filter(x=>typeof x!=='string'||on(x)):v)},
+ reset(){clearTimeout(this.timer);this.undo=[];this.redo=[];this.g=null;this.base=this.shot()},
+ touch(){
+  if(!this.base||this.mute)return;const el=this.src;
+  if(this.g&&el!==this.g.el&&(el||this.g.el))this.settle();
+  if(!this.g)this.g={pre:this.base,el,before:el?this.was.get(el):null,t:now()};
+  this.g.last=now();clearTimeout(this.timer);this.timer=setTimeout(()=>this.settle(),650);
+ },
+ settle(){
+  clearTimeout(this.timer);const g=this.g;if(!g)return;this.g=null;const next=this.shot();
+  if(g.el){g.after=g.el.value;this.was.set(g.el,g.after)}
+  const same=g.el&&typeof g.before==='string'&&g.before!==g.after?false:this.sig(g.pre)===this.sig(next);this.base=next;if(same)return;
+  this.undo.push(g);if(this.undo.length>120)this.undo.shift();this.redo=[];this.at=g.last
+ },
+ inPlace(g,x,y){return g.el?.isConnected&&g.el.offsetParent&&typeof x==='string'&&g.el.value===y},
+ go(back){
+  if(!this.base||Store.closed)return;this.settle();let from=back?this.undo:this.redo,g=from.at(-1);
+  if(!g)return toast(back?'되돌릴 것이 없습니다':'다시 할 것이 없습니다');
+  if(!this.inPlace(g,back?g.before:g.after,back?g.after:g.before)&&($('#sheet').classList.contains('on')||$('#pop'))){shut();this.settle();from=back?this.undo:this.redo;g=from.at(-1);if(!g)return}
+  from.pop();const cur=this.base,to=back?this.redo:this.undo,x=back?g.before:g.after,y=back?g.after:g.before;$('#toast').classList.remove('on');
+  if(this.inPlace(g,x,y)){
+   const t=g.el;let i=0;const n=Math.min(x.length,y.length);while(i<n&&x[i]===y[i])i++;let j=0;while(j<n-i&&x[x.length-1-j]===y[y.length-1-j])j++;
+   this.mute=true;t.value=x;t.focus({preventScroll:true});t.setSelectionRange?.(x.length-j,x.length-j);t.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:back?'historyUndo':'historyRedo'}));this.mute=false;this.was.set(t,x);this.base=this.shot();revealField()
+  }else{this.apply(back?g.pre:g.post);toast(back?'되돌렸습니다':'다시 했습니다',back?'다시 하기':'',back?()=>this.go(false):null)}
+  if(back)g.post=cur;to.push(g);this.at=now()
+ },
+ apply(s){
+  this.mute=true;clearTimeout(walT);sceneEd=memoEd=fragEd=null;stash();const m=spots[spotKey()],d=this.cl(s.d),old=db.scenes;
+  for(const id in d.scenes){if(!old[id]||old[id].body!==d.scenes[id].body)Store.text.add(id);Store.gone.delete(id)}for(const id in old)if(!d.scenes[id])Store.gone.add(id);
+  const keep={settings:db.settings,sv:db.sv,log:db.log};for(const k in db)delete db[k];Object.assign(db,d,keep);db.settings.ftags=s.tags.slice();
+  for(const x of s.sn){const n=snaps.find(y=>y.id===x.id);if(!n){const c={...x};Store.snapDel.delete(c.id);snaps.push(c);Store.snapPut.add(c)}else if(n.ch!==x.ch){n.ch=x.ch;Store.snapPut.add(n)}}
+  ls.del(WAL);cc.clear();lastTA=null;if(V.person&&!P(V.person))V.person=null;V.sel=new Set([...V.sel].filter(id=>db.scenes[id]));if(V.fix&&!(V.story&&T()&&fixOf(V.fix)))V.fix=null;
+  Store.touch();render();if(m)settle(m);Store.flush();this.mute=false;this.base=this.shot()
+ },
+ key(t,back){
+  /* 저장되지 않는 칸(찾기, 새 장면 적는 칸 등)에 방금 친 글자는 그 칸의 되돌리기에 맡긴다 */
+  this.settle();const l=this.loose;if(l&&l.el===t&&l.t>=this.at&&(!back||t.value!==(this.was.get(t)??''))){const v=t.value;document.execCommand(back?'undo':'redo');if(t.value!==v)return;this.loose=null}
+  this.go(back)
+ }
+};
+addEventListener('input',e=>{Hist.src=e.target;Hist.hit=Store.seq},true);
+addEventListener('input',e=>{const t=e.target;if(!Hist.mute&&Hist.hit===Store.seq)Hist.loose={el:t,t:now()};Hist.src=null;const g=Hist.g;if(g&&g.el===t&&now()-g.t>3500&&/^\s$/.test(e.data||''))Hist.settle()});
+addEventListener('focusin',e=>{if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)&&Hist.g?.el!==e.target)Hist.was.set(e.target,e.target.value)},true);
+addEventListener('pointerdown',()=>Hist.settle(),true);
+addEventListener('keydown',e=>{
+ if(e.key==='Enter')Hist.settle();
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const z=e.code==='KeyZ'||e.key.toLowerCase()==='z',y=e.code==='KeyY'||e.key.toLowerCase()==='y';if(!z&&!y||!Hist.base)return;
+ e.preventDefault();e.stopPropagation();const t=e.target,back=z&&!e.shiftKey;if(e.isComposing){t.blur();setTimeout(()=>{t.isConnected&&t.focus({preventScroll:true});Hist.key(t,back)},0)}else Hist.key(t,back)
+},true);
 function putScene(s){db.scenes[s.id]=s;Store.touch(s.id);return s}
 function dropScene(id){delete db.scenes[id];Store.gone.add(id);Store.touch()}
 function putSnap(s){snaps.push(s);Store.snapPut.add(s);Store.touch();return s}
@@ -2189,7 +2247,7 @@ function pKeep(){const s=db.settings,sg=(k,l)=>`<div class="seg">${l.map(([v,n])
 async function restoreFile(txt){let b;try{b=readBackup(txt)}catch(e){ask('복원하지 못했습니다',e.message,'확인',()=>{},'q');return}
  const d=b.db,n=d.stories.reduce((a,r)=>a+r.chapters.flatMap(c=>c.scenes).reduce((x,id)=>x+cnt(d.scenes[id].body),0),0);
  ask('이 백업으로 바꿀까요',`이야기 ${d.stories.length}편, ${num(n)}자, 조각 ${Object.values(d.scenes).filter(s=>!s.st).length}개가 들어 있습니다. 지금 이 기기의 글은 백업 내용으로 바뀌고, 바꾸기 전 상태는 따로 남겨 둡니다.`,'복원',()=>swap(b),'')}
-async function swap(b){clearTimeout(walT);if(Store.closed||!await Store.flush()||Store.meta||Store.busy){toast('현재 글을 저장한 뒤 다시 복원해 주세요');return}const prev={db:structuredClone(db),snaps:structuredClone(snaps),at:now()};try{await Store.replace(b.db,b.snaps,{before:prev})}catch(e){toast('복원하지 못했습니다. 지금 글은 그대로입니다');return}db=b.db;snaps=b.snaps;db.stories.forEach(mergeParts);V.before=true;V.open.clear();cc.clear();autoDone.clear();ls.del(WAL);Object.assign(V,{story:null,person:null,sc:null,ch:null});applyMode();render();toast('복원했습니다')}
+async function swap(b){clearTimeout(walT);if(Store.closed||!await Store.flush()||Store.meta||Store.busy){toast('현재 글을 저장한 뒤 다시 복원해 주세요');return}const prev={db:structuredClone(db),snaps:structuredClone(snaps),at:now()};try{await Store.replace(b.db,b.snaps,{before:prev})}catch(e){toast('복원하지 못했습니다. 지금 글은 그대로입니다');return}db=b.db;snaps=b.snaps;db.stories.forEach(mergeParts);V.before=true;V.open.clear();cc.clear();autoDone.clear();ls.del(WAL);Object.assign(V,{story:null,person:null,sc:null,ch:null});applyMode();render();Hist.reset();toast('복원했습니다')}
 function trashSheet(){const K={scene:'장면',story:'이야기',person:'인물',word:'어휘',note:'메모',lesson:'배운 점'};sheet(`<h2>휴지통</h2>${db.trash.map((t,i)=>`<div class="it" style="align-items:center"><button data-tr="${i}"><span class="s" style="font-size:16px">${esc(t.kind==='story'&&t.data.story.locked?'잠긴 이야기':t.name||'이름 없음')}</span><span class="t">${K[t.kind]} · ${ago(t.at)}</span></button><button class="a" data-tr="${i}" style="padding:0 8px">되돌리기</button><button class="a" data-td="${i}" style="color:var(--warn)">지우기</button></div>`).join('')||'<p class="empty">비어 있습니다.</p>'}`,render);
  $$('#sheet [data-tr]').forEach(b=>b.onclick=()=>{restore(db.trash[b.dataset.tr]);trashSheet();toast('되돌렸습니다')});$$('#sheet [data-td]').forEach(b=>b.onclick=()=>{const t=db.trash[b.dataset.td];ask('완전히 지울까요',`‘${t.name||'이름 없음'}’은 되돌릴 수 없습니다. 따로 받아 둔 백업 파일에는 남아 있습니다.`,'완전히 지우기',()=>{db.trash=db.trash.filter(x=>x!==t);Store.touch();trashSheet()})})}
 async function backup(){await Store.flush();const ok=await give(`여백 백업 ${stamp()}.json`,new Blob([JSON.stringify(backupObj())],{type:'application/json'}));if(ok){db.settings.lastBackup=now();Store.touch();toast('백업 파일을 저장했습니다')}if(V.tab==='keep'&&!V.story)pKeep()}
@@ -2208,7 +2266,8 @@ const A={previewScene,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose
  fromFrag(d){V.into=d.id;const r=T(),f=frags(),own=f.filter(s=>s.for===r.id),etc=f.filter(s=>s.for!==r.id),row=(s,from)=>`<button class="note s" data-a="bring" data-id="${s.id}">${esc(headOf(s)||'빈 조각')}${from?`<span class="t">${esc(fragFrom(s))}</span>`:''}</button>`;sheet(`<h2>조각에서 가져오기</h2>${own.map(s=>row(s)).join('')||'<p class="empty">이 이야기의 조각이 없습니다.</p>'}${etcBox(r,etc.length,etc.map(s=>row(s,1)).join(''))}`)},
  bring(d){const r=T(),s=db.scenes[d.id],c=r.chapters.find(k=>k.id===V.into)||r.chapters.at(-1);s.st=r.id;s.for='';if(!s.jot.trim()){s.jot=s.body;s.body='';Store.touch(s.id)}c.scenes.push(s.id);s.people.forEach(p=>{if(P(p)&&(!extra(P(p))||P(p).only===r.id)&&!r.cast.includes(p))r.cast.push(p)});touchR(r);Store.touch();decouple();shut();vWeave();left();toast('목록에 넣었습니다')},
  scUp:d=>shift(d.id,-1),scDown:d=>shift(d.id,1),
- delSc(d){const s=db.scenes[d.id],full=V.sc===d.id||curOf(CH())===s||s.body.trim();sceneEd=memoEd=null;trashScene(d.id);full?render():(drawScenes(),left())},chMenu:d=>chMenu(d.id),
+ delSc(d,b){/* ×는 한 번 누르면 ‘삭제’로 바뀌고, 한 번 더 눌러야 지운다(사용자 요청) */
+  if(!b.classList.contains('sure')){const x=b.innerHTML;b.classList.add('sure');b.textContent='삭제';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=x}},4000);return}const s=db.scenes[d.id],full=V.sc===d.id||curOf(CH())===s||s.body.trim();sceneEd=memoEd=null;trashScene(d.id);full?render():(drawScenes(),left())},chMenu:d=>chMenu(d.id),
  scMenu:d=>scMenu(d.id),side(){if(wide())return;V.side?closeSide():side(V.lastSide||'plot')},sideX:closeSide,sideTab(d){V.lastSide=d.k;side(d.k)},q:d=>put(d.v),brk(){const t=lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`);if(t)cut(t.dataset.b,t.selectionStart,false)},
  snap(){const c=CH();if(!c.scenes.some(id=>db.scenes[id].body.trim())){toast('아직 쓴 글이 없습니다');return}const s=takeSnap(c);if($('#sheet').classList.contains('on'))shut();toast('지금 원고를 보관했습니다','비교',()=>nav({mode:'cmp',snap:s.id}))},cmp(d){shut();nav({mode:'cmp',snap:d.id})},snapBack:d=>snapBack(snaps.find(s=>s.id===d.id)),snapDel(d){const s=snaps.find(s=>s.id===d.id);ask('보관한 원고를 지울까요','지금 쓰고 있는 글은 그대로입니다. 이 보관본은 되돌릴 수 없습니다.','지우기',()=>{dropSnap(s);nav({mode:'read',snap:null},'back')})},
  chGo(d){const r=T(),c=r.chapters[r.chapters.indexOf(CH())+ +d.d];if(c)nav({ch:c.id,sc:null},+d.d>0?'fwd':'back')},toCh(d){const c=T().chapters.find(c=>c.id===d.id);nav({ch:d.id,sc:null})},
@@ -2320,7 +2379,7 @@ async function start(){
  /* 저장이 끊겨 어느 화에도 속하지 못한 글은 조각으로 되살린다 */
  {const inn=new Set(db.stories.flatMap(flat));let n=0;for(const s of Object.values(db.scenes))if(s.st&&!inn.has(s.id)&&(s.body.trim()||s.jot.trim())){s.for=R(s.st)?s.st:'';s.st='';n++;Store.touch(s.id)}if(n)setTimeout(()=>toast(`자리를 잃은 글 ${n}개를 수첩의 조각에 넣어 두었습니다`),600)}
  V.v4=!!await Store.get('before-v4');
- applyMode();wasWide=wide();history.replaceState(pick(),'');render();navigator.storage?.persist?.();
+ applyMode();wasWide=wide();history.replaceState(pick(),'');render();Hist.reset();navigator.storage?.persist?.();
  if(db.stories.length&&!moved&&!db.settings.v4Seen)sheet(`<h2>여백을 새로 엮었습니다</h2><p class="t" style="font-size:14.5px;line-height:1.95">구상에서 장면을 고르면 바로 쓰기 시작합니다. 다 쓴 뒤에는 ‘고치기’를 누르세요.<br><br>쓰시던 글은 모두 옮겼고, 원본도 이 기기에 남겨 두었습니다.</p><div class="row end"><button class="btn" data-a="shut">시작하기</button></div>`);if(!db.settings.v4Seen){db.settings.v4Seen=1;Store.touch();Store.flush()}
  if(moved)sheet(`<h2>글을 모두 옮겼습니다</h2><p class="t">이야기 ${moved.stories}편, 본문 ${num(moved.chars)}자, 조각 ${moved.ideas}개, 인물 ${moved.people}명을 옮기고 원본과 하나씩 맞춰 봤습니다.<br><br>옮기기 전 원본도 이 기기에 그대로 남겨 뒀습니다.</p><div class="row end"><button class="btn" data-a="shut">시작하기</button></div>`);
 }
