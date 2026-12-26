@@ -2077,7 +2077,7 @@ function scenePick(list,q){
 }
 /* 완료 표시를 하거나 다른 장면을 고른 직후에는 보이던 셋을 잠깐 그대로 둔다. 누르려던 장면이 움직이지 않게 하려는 것이다. 그 뒤 부드럽게 올라간다 */
 let sceneHold=null,holdT=0;
-function holdScenes(){const L=$$('#side .nearScenes>.olist>.ordr').map(x=>x.dataset.oid);if(L.length<3||cardIds(CH()).length<4)return;sceneHold={c:CH().id,ids:L};clearTimeout(holdT);holdT=setTimeout(moveScenes,1100)}
+function holdScenes(){const L=$$('#side .nearScenes>.olist>.ordr').map(x=>x.dataset.oid);if(L.length<3||cardIds(CH()).length<4)return;sceneHold={c:CH().id,ids:L};clearTimeout(holdT);holdT=setTimeout(moveScenes,800)}
 function moveScenes(){
  clearTimeout(holdT);if(!sceneHold)return;const w=$('#side .sceneWindow');
  if(w&&T()&&CH().id===sceneHold.c&&(sceneEd||$('.olist.sorting',w)||Sync.down)){holdT=setTimeout(moveScenes,500);return}
