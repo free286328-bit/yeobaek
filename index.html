@@ -629,6 +629,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .page .memoEd.frEd{padding:17.5px 0 14px}.page .memoEd.frEd textarea{font-size:17px;letter-spacing:-.02em;margin-right:26px}.card .memoEd.scEd{padding-top:14px}
 .card .memoEd.scEd textarea[data-scj]{font-size:16.5px;line-height:1.7;letter-spacing:-.02em;margin-right:10px}
 .stEd [data-sk=t]{line-height:1.75}
+.qadd[data-qa]{align-items:flex-end}.qadd[data-qa] textarea{font-family:var(--serif);font-size:16.5px;line-height:1.7;padding:10px 0;min-height:48px}.sidein .qadd[data-qa] textarea{font-size:16px;padding:8.4px 0;min-height:44px}
 .a.del,.a.del.sure{color:var(--warn)}.pDel{margin-top:34px}
 @media(hover:hover){.pl:hover{color:var(--acc)}}
 .tagTop.nt.ed{position:sticky;top:calc(-1*var(--pt,0px));z-index:3;background:var(--side)}#sheet .tagTop.nt.ed{background:var(--paper);--pt:22px}
@@ -1198,7 +1199,7 @@ function nav(o,dir='fwd',push=true){
 /* 이야기·인물·수첩·보관은 저마다 보던 자리를 기억한다. 지금 탭을 한 번 더 누르면 그 탭만, 왼쪽 위 ‘여백’이나 새로고침은 모두 첫 화면으로 돌아간다(이 기억은 저장하지 않는다) */
 let held=null;const spots={},spotKey=()=>V.story||V.tab==='new'?'story':V.tab;
 document.addEventListener('pointerdown',()=>held=document.activeElement,true);
-const SCR=['.scroll','#left','#side .sidein'].map(q=>'#main '+q),LOOSE=['[data-qa] input','[data-ex] input','[data-ls] input','#capP .tagf input'];
+const SCR=['.scroll','#left','#side .sidein'].map(q=>'#main '+q),LOOSE=['[data-qa] textarea','[data-ex] input','[data-ls] input','#capP .tagf input'];
 const looseId=e=>(e.closest('[data-qa]')?.dataset.qa||'')+(e.closest('#side')?'s':'');
 function stash(){
  if(!main.firstElementChild)return;
@@ -1562,7 +1563,7 @@ const titleBox=r=>ta('class="ttl" data-r="title" aria-label="이야기 제목"',
 const cardHTML=(s,on)=>s.id===sceneEd?`<div class="card ${on?'cur':''}" data-s="${s.id}">${sceneEdit(s)}</div>`:`<div class="card ${on?'cur':''}" data-s="${s.id}"><button class="cb" data-a="card" data-id="${s.id}" ${on?'aria-current="step"':''}><span class="x ${s.done?'dn':''}">${esc(headOf(s))}</span><span class="t">${[pn(s.people),s.place].filter(Boolean).map(esc).join(' · ')}</span></button><button class="grip" data-grip aria-label="끌어서 순서 바꾸기">${I.grip}</button></div>`;
 /* 쓸 장면(카드)과 본문은 서로 연결하지 않는다. 카드 = 요약(jot)만, 본문 = body만 */
 const cardIds=c=>c.scenes.filter(id=>db.scenes[id].jot.trim());
-const qadd=c=>`<form class="qadd" data-qa="${c.id}"><input placeholder="장면을 적고 Enter" aria-label="새 장면" enterkeyhint="enter" autocomplete="off"><button class="a">추가</button></form>`;
+const qadd=c=>`<form class="qadd" data-qa="${c.id}"><textarea rows="1" writingsuggestions="false" placeholder="장면을 적고 Enter" aria-label="새 장면" enterkeyhint="enter" autocomplete="off"></textarea><button class="a">추가</button></form>`;
 /* 장면 잇기: 켰을 때만 장면 사이에 금빛 선과 점이 보인다. 이음말은 두 장면의 짝(뒤 장면의 links[앞 장면 id].k)에 붙어, 순서가 바뀌면 빈 곳이 되고 되돌리면 다시 이어진다. 원고와는 연결하지 않는다 */
 const LK={so:['그래서','앞 장면 때문에 벌어진 일'],but:['하지만','막히거나 뒤집힌 일'],mean:['그동안','같은 때 다른 곳에서'],then:['그 뒤','시간이 흐른 다음']};
 function joinHTML(id,prev){
@@ -1616,15 +1617,15 @@ function decouple(){
   flat(r).forEach(id=>{const L=db.scenes[id].links;if(Object.values(L).some(l=>[l.cause,l.result,l.feel].some(x=>(x||'').trim()))){db.scenes[id].links=Object.fromEntries(Object.entries(L).filter(([,l])=>l.k).map(([p,l])=>[p,{k:l.k}]));Store.touch()}})}
 }
 /* 장면을 줄줄이 적기: Enter마다 한 장, 여러 줄을 붙여 넣으면 줄마다 한 장 */
-function quickAdd(cid,txt){const r=T(),c=r.chapters.find(k=>k.id===cid),L=txt.split('\n').map(x=>x.replace(/^\s*(?:[-•·*]|\d+[.)])\s+/,'').trim()).filter(Boolean);if(!c||!L.length)return;
- L.forEach(j=>{const s=putScene(mkScene({st:r.id,jot:j}));c.scenes.push(s.id)});touchR(r);Store.touch();V.mode==='weave'?vWeave():sideIn();if(V.mode!=='weave'&&cardIds(c).length>3&&expandedChapter!==c){const label=$('.sceneView');if(label){label.textContent='추가됨 · '+cardIds(c).length;setTimeout(()=>{if(label.isConnected)label.textContent='전체 '+cardIds(c).length+'개'},1100)}}const f=$(`[data-qa="${cid}"]`),i=$('input',f),s=f.closest('.scroll,.sidein');i.focus({preventScroll:true});const b=f.getBoundingClientRect(),q=s.getBoundingClientRect();if(b.bottom>q.bottom-24)s.scrollTop+=b.bottom-q.bottom+24}
+function quickAdd(cid,txt,one){const r=T(),c=r.chapters.find(k=>k.id===cid),L=(one?[txt.trim()]:txt.split('\n')).map(x=>x.replace(/^\s*(?:[-•·*]|\d+[.)])\s+/,'').trim()).filter(Boolean);if(!c||!L.length)return;
+ L.forEach(j=>{const s=putScene(mkScene({st:r.id,jot:j}));c.scenes.push(s.id)});touchR(r);Store.touch();V.mode==='weave'?vWeave():sideIn();if(V.mode!=='weave'&&cardIds(c).length>3&&expandedChapter!==c){const label=$('.sceneView');if(label){label.textContent='추가됨 · '+cardIds(c).length;setTimeout(()=>{if(label.isConnected)label.textContent='전체 '+cardIds(c).length+'개'},1100)}}const f=$(`[data-qa="${cid}"]`),i=$('textarea',f),s=f.closest('.scroll,.sidein');i.focus({preventScroll:true});const b=f.getBoundingClientRect(),q=s.getBoundingClientRect();if(b.bottom>q.bottom-24)s.scrollTop+=b.bottom-q.bottom+24}
 /* 짧게 적는 칸(메모·조각): PC에서는 Enter로 남기고 Ctrl+Enter로 줄을 바꾼다. 휴대폰에는 Ctrl이 없어 Enter가 줄바꿈이다 */
 const touch=()=>matchMedia('(pointer:coarse)').matches;
 const QUICK={memoIn:()=>addMemo(),noteIn:()=>A.addNote(),fragIn:()=>A.addFrag(),cap:()=>capture()};let nlOK=false;
 /* 한글을 조합하던 중의 Enter는 글자만 맺고 끝나는 일이 있다. 조합이 끝났는데 Enter가 따로 오지 않으면 대신 마무리한다.
    Enter가 뒤따라 왔으면 칸이 비었거나 닫혔거나 초점이 옮겨 가 있어 두 번 처리되지 않는다. 원고처럼 Enter가 줄바꿈인 칸은 건드리지 않는다 */
 let enterIn=null;
-const enterTa=t=>t.id==='fbInput'||quickOf(t)&&(t.id==='memoIn'||t.dataset.memo||t.dataset.scj||t.dataset.sk||!touch());
+const enterTa=t=>t.id==='fbInput'||quickOf(t)&&(isQa(t)||t.id==='memoIn'||t.dataset.memo||t.dataset.scj||t.dataset.sk||!touch());
 document.addEventListener('keydown',e=>{const t=e.target,en=e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter';enterIn=e.isComposing&&en&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'&&enterTa(t))?t:null},true);
 document.addEventListener('compositionend',e=>{
  const t=enterIn;enterIn=null;if(!t||t!==e.target)return;const v=t.value;
@@ -1634,11 +1635,13 @@ document.addEventListener('compositionend',e=>{
  },30)
 });
 /* 이미 적은 메모와 조각을 고칠 때도 Enter로 끝낸다 */
-const quickOf=t=>QUICK[t.id]||(t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:t.dataset?.nj?noteClose:t.dataset?.sk&&t.dataset.sk!=='x'?setNext:null);
-document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||e.target.dataset.sk||!touch())){e.preventDefault();f()}});
+/* 새 장면 칸은 길게 적으면 아래로 늘어난다(사용자 요청). 한 줄 입력칸으로 되돌리지 말 것 */
+const isQa=t=>t.matches?.('[data-qa] textarea');
+const quickOf=t=>QUICK[t.id]||(isQa(t)?()=>t.form.requestSubmit():t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:t.dataset?.nj?noteClose:t.dataset?.sk&&t.dataset.sk!=='x'?setNext:null);
+document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(isQa(e.target)||e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||e.target.dataset.sk||!touch())){e.preventDefault();f()}});
 /* 질문 칸에서는 Enter가 다음 질문. 한글 조합이 끝난 뒤에만 온다 */
-document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if(xf){e.preventDefault();const i=$('input',xf),v=i.value.trim();if(!v)return i.focus();addExtra(v);sideIn();const f=$('[data-ex] input');f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'});return}const tg=e.target.closest('[data-tg]');if(tg){e.preventDefault();addTags(tg);return}const l=e.target.closest('[data-ls]');if(l){e.preventDefault();const i=$('input',l);if(!i.value.trim())return;addLesson(i.value,null);pLesson();$('[data-ls] input').focus({preventScroll:true});return}const f=e.target.closest('[data-qa]');if(!f)return;e.preventDefault();quickAdd(f.dataset.qa,$('input',f).value)});
-document.addEventListener('paste',e=>{const f=e.target.closest?.('[data-qa]'),t=e.clipboardData?.getData('text/plain')||'';if(!f||!/\n\s*\S/.test(t.trim()))return;e.preventDefault();quickAdd(f.dataset.qa,$('input',f).value+t)});
+document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if(xf){e.preventDefault();const i=$('input',xf),v=i.value.trim();if(!v)return i.focus();addExtra(v);sideIn();const f=$('[data-ex] input');f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'});return}const tg=e.target.closest('[data-tg]');if(tg){e.preventDefault();addTags(tg);return}const l=e.target.closest('[data-ls]');if(l){e.preventDefault();const i=$('input',l);if(!i.value.trim())return;addLesson(i.value,null);pLesson();$('[data-ls] input').focus({preventScroll:true});return}const f=e.target.closest('[data-qa]');if(!f)return;e.preventDefault();quickAdd(f.dataset.qa,$('textarea',f).value,true)});
+document.addEventListener('paste',e=>{const f=e.target.closest?.('[data-qa]'),t=e.clipboardData?.getData('text/plain')||'';if(!f||!/\n\s*\S/.test(t.trim()))return;e.preventDefault();quickAdd(f.dataset.qa,$('textarea',f).value+t)});
 function vWeave(){
  const r=T(),many=r.chapters.length>1,st=stage(),y=$('.scroll',st)?.scrollTop;
  st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" style="position:relative">${titleBox(r)}
@@ -1712,6 +1715,7 @@ document.addEventListener('click',e=>{const id=sceneEd;if(!id||e.composedPath().
 function sceneClose(){const t=$('[data-scj]'),no=t&&!t.value.trim();const id=sceneEd,s=db.scenes[id],e=V.mode==='weave'&&s&&$(`.card[data-s="${id}"]`,main);memoTidy();sceneEd=null;if(e)e.outerHTML=cardHTML(s,curOf(chOf(T(),id))===s);else drawScenes();if(no)toast('빈 글은 저장하지 않았습니다. 장면을 없애려면 삭제를 눌러 주세요')}
 
 document.addEventListener('input',e=>{const t=e.target;
+ if(isQa(t)){grow(t);return}
  if(t.id==='memoIn'){const id=t.closest('[data-memos]').dataset.memos;setDraft(id,{...draftOf(id),x:t.value});grow(t);return}
  if(t.dataset.sk){const n=findSet(t.closest('[data-st]').dataset.st);if(!n||Store.closed)return;n[t.dataset.sk]=t.value;grow(t);touchR(T());Store.touch();return}
  if(t.dataset.nj){const n=memos().find(n=>n.id===t.dataset.nj);if(!n||Store.closed)return;if(t.value.trim()){n.x=t.value;Store.touch()}grow(t);return}
@@ -1931,7 +1935,7 @@ function sceneSel({id}){
  const r=T(),c=CH(),p=curOf(c),s=db.scenes[id];if(!s||p===s)return;
  if(p&&c.wrote===p.id&&chText(c))p.done=true;delete c.wrote;s.done=false;c.cur=id;sceneEd=null;memoTidy();
  r.parts.forEach(y=>{if(y.ch===c.id&&y.kind!=='part')y.done=true});V.bi=0;touchR(r);Store.touch();
- const e=$('#side .sidein'),y=e?.scrollTop||0,q=$('[data-qa] input',e)?.value;if(e){sideIn();e.scrollTop=y;const i=$('[data-qa] input',e);if(i&&q)i.value=q}
+ const e=$('#side .sidein'),y=e?.scrollTop||0,q=$('[data-qa] textarea',e)?.value;if(e){sideIn();e.scrollTop=y;const i=$('[data-qa] textarea',e);if(i&&q){i.value=q;grow(i)}}
  const t=$$('textarea.b',main);if(t.length===1&&!t[0].value){t[0].placeholder=`‘${s.jot.replace(/\n/g,' ').slice(0,60)}’에서 시작해 보세요`;grow(t[0])}$('#inv')?.remove();strip()
 }
 function sceneView(){
