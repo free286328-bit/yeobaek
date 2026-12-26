@@ -16,14 +16,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
- --bg:#f7f6f2;--side:#efede6;--paper:#fcfbf8;--ink:#1b211f;--mute:#696a62;--line:rgba(126,97,45,.32);--hair:rgba(126,97,45,.17);
+ --bg:#f7f6f2;--side:#efede6;--paper:#fcfbf8;--ink:#1b211f;--mute:#696a62;--line:rgba(126,97,45,.32);--tag:rgba(126,97,45,.12);--tagl:rgba(126,97,45,.24);--hair:rgba(126,97,45,.17);
  --acc:#7b5f2c;--on:#f7f6f2;--name:#5c5140;--here:rgba(27,33,31,.06);--wash:rgba(126,97,45,.07);--mark:rgba(126,97,45,.17);--warn:#8f3a32;--veil:rgba(27,33,31,.34);
  --serif:"Gowun Batang","AppleMyungjo","Noto Serif KR","Batang",serif;--ui:var(--serif);
  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
  --fs:18px;--lh:2;--body:var(--serif);--ease:cubic-bezier(.22,.8,.3,1);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
  color-scheme:light}
 :root[data-mode=dark]{
- --bg:#101513;--side:#0b0f0e;--paper:#171d1a;--ink:#ebe5d6;--mute:#9b988a;--line:rgba(203,174,120,.3);--hair:rgba(203,174,120,.15);
+ --bg:#101513;--side:#0b0f0e;--paper:#171d1a;--ink:#ebe5d6;--mute:#9b988a;--line:rgba(203,174,120,.3);--tag:rgba(203,174,120,.12);--tagl:rgba(203,174,120,.22);--hair:rgba(203,174,120,.15);
  --acc:#cbae78;--on:#101513;--name:#d8ccb4;--here:rgba(235,229,214,.08);--wash:rgba(203,174,120,.07);--mark:rgba(203,174,120,.2);--warn:#d3928a;--veil:rgba(4,7,6,.66);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;scrollbar-width:none;-webkit-tap-highlight-color:transparent}
 *::-webkit-scrollbar{display:none;width:0;height:0}
@@ -576,7 +576,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .memoTags .chip,.tagf .chip,#ffor .chip{min-height:27px;padding:0 11px;font-size:13px;line-height:1;border-radius:14px;position:relative}
 .memoTags .chip::after,.tagf .chip::after,#ffor .chip::after{content:"";position:absolute;inset:-5px -2px}
 .tagf .chips,#ffor{gap:7px 6px}
-.memoTags .chip.got{opacity:.38}
+
 .tagX{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .tagX span{display:inline-flex;align-items:center;min-height:27px;padding-left:11px;border-radius:14px;background:var(--wash);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-size:13px;line-height:1}
 .tagX button{text-align:center;padding:0 2px 0 0;min-width:27px;min-height:27px;font-size:15px;line-height:1;color:var(--acc);position:relative}.tagX button::after{content:"";position:absolute;inset:-6px -3px -6px 0}
@@ -609,7 +609,17 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .s.noT{color:var(--mute);opacity:.6;letter-spacing:.14em}
 .stX{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--mute);margin-top:2px;white-space:pre-line}
 .stEd [data-sk=t]{font-size:17px}.stEd [data-sk=x]{min-height:4.2em;max-height:none;margin-top:4px;border-bottom:1px solid var(--line)}.stEd .f{margin-top:12px}.ordr:has(>.stEd)>.grip,.ordr:has(>.ntEd)>.grip{display:none}
-.ntFoot{display:flex;align-items:center;gap:18px;margin-top:2px}.ntTag{flex:1;min-width:0}.ntTag input{min-height:38px;border:0;font-size:16px}
+.ordr:has(>.memoEd)>.grip{display:none}
+/* 작은 창이 열려 있어도 되돌리기 알림을 누를 수 있게 위에 둔다 */
+#toast{z-index:45}
+/* 글을 고치는 칸: 오른쪽 위 ×(삭제), 그 아래 …(더 보기) */
+.edFoot{display:flex;align-items:center;gap:14px;min-height:34px}.edFoot>div{flex:1;min-width:0}.edM{flex:none;width:32px;min-width:0;height:34px;margin:0 -4px 0 0;color:var(--mute)}
+.tagTop.nt.ed{position:sticky;top:calc(-1*var(--pt,0px));z-index:3;background:var(--side)}#sheet .tagTop.nt.ed{background:var(--paper);--pt:22px}
+/* 태그(사용자 확정, 2026-12-27): 옅은 테두리, 고른 것과 붙은 것은 선 없이 은은한 금빛 바탕. 흐리게 하지 않는다 */
+.memoTags .chip,.tagf .chip,#ffor .chip{box-shadow:inset 0 0 0 1px var(--tagl);color:var(--mute);letter-spacing:.02em}
+.memoTags .chip.got,.memoTags .chip.on,.tagf .chip.on,#ffor .chip.on,.tagX span{background:var(--tag);color:var(--acc);box-shadow:none}
+.tagX button{opacity:.55}.memoTags .chip.dots{color:var(--mute);box-shadow:none}
+@media(hover:hover){.tagX button:hover{opacity:1}.memoTags .chip:hover{color:var(--acc)}}
 /* 세계관처럼 긴 설정은 넓게 펼쳐 쓴다 */
 #sheet .long{min-height:min(38vh,340px);font-size:17px;line-height:1.95}@media(min-width:900px){#sheet:has(.bigSet){width:min(760px,92%)}}
 .scEd .memoLab{margin-top:14px;font-size:14px;color:var(--mute)}.scEd .edR{justify-content:flex-end;margin-top:4px}.scHead{display:flex;align-items:flex-start;gap:8px}.scHead textarea{flex:1}.scX{flex:none;width:32px;min-width:0;height:34px;margin:0 -4px 0 0;color:var(--mute)}.scX.sure{width:auto;color:var(--warn);font-size:14px;padding:0 4px}.scX svg{width:17px;height:17px}.ordr:has(>.scEd)>.grip{display:none}.card .scEd{padding:12px 0 8px}.weave .memos.ed .tagTop{background:var(--bg);--pt:0px}
@@ -802,7 +812,7 @@ const PF=[['line','소개','떠오르는 대로 적으세요. 한 줄이어도 �
 /* ===== 새 구조 ===== */
 const blank=()=>({v:3,created:now(),scenes:{},stories:[],people:[],words:[],notes:[],lessons:[],trash:[],log:{},settings:{mode:'auto',fs:18,lh:2,font:'serif',lock:null,lastBackup:0,ov1:1}});
 const mkScene=(o={})=>({id:uid(),st:'',for:'',jot:'',body:'',people:[],place:'',note:'',done:false,links:{},marks:[],created:now(),updated:now(),...o});
-const mkStory=(o={})=>({id:uid(),pl:0,line:'',dest:'',plot:'',title:'',series:'',tags:[],cast:[],over:{},notes:[],parts:[],worry:'',brk:true,pov:'',done:false,locked:false,created:now(),updated:now(),chapters:[{id:uid(),title:'',scenes:[]}],...o});
+const mkStory=(o={})=>({id:uid(),pl:0,line:'',dest:'',plot:'',title:'',series:'',tags:[],cast:[],over:{},notes:[],ntags:[],parts:[],worry:'',brk:true,pov:'',done:false,locked:false,created:now(),updated:now(),chapters:[{id:uid(),title:'',scenes:[]}],...o});
 /* 이전 판의 기획이 메모에 섞여 옮겨진 것을 ‘줄거리’로 나눈다. 똑같은 내용이 다른 곳에 있을 때만 겹친 쪽을 뺀다 */
 function sortPlans(r){
  if(r.pl)return;r.pl=1;const names=[...new Set(Object.values(LBL).filter(Boolean))].sort((a,b)=>b.length-a.length),re=new RegExp('(?:^|\\n\\n)('+names.join('|')+')\\n','g'),out=[],flatS=s=>s.replace(/\s/g,'');
@@ -1233,7 +1243,7 @@ const noteTags=k=>{const m=new Map();memos(k).forEach(n=>(n.tags||[]).forEach(t=
 const tagObj=()=>{const d=$('#sheet').dataset;return d.nt?memos().find(n=>n.id===d.nt):db.scenes[d.sc]};
 const tagChips=(sel,pool=allTags())=>[...new Set([...pool.map(x=>x[0]),...sel])].map(t=>`<button type="button" class="chip ${sel.includes(t)?'on':''}" aria-pressed="${sel.includes(t)}" data-a="tag" data-t="${esc(t)}" data-keep>${esc(t)}</button>`).join('');
 const tagBox=(sel,pool)=>`<form class="tagf" data-tg="1"><div class="chips">${tagChips(sel,pool)}</div><input placeholder="새 태그" aria-label="새 태그" autocomplete="off" enterkeyhint="done"></form>`;
-const barHTML=(L,on,act)=>L.length?`<div class="chips tagbar" role="group" aria-label="태그로 보기"><button class="chip ${on?'':'on'}" data-a="${act}" data-t="" aria-pressed="${!on}" data-keep>모두</button>${L.map(([t,n])=>`<button class="chip ${on===t?'on':''}" data-a="${act}" data-t="${esc(t)}" aria-pressed="${on===t}" data-keep>${esc(t)} ${n}</button>`).join('')}</div>`:'';
+const barHTML=(L,on,act)=>L.length?`<div class="chips tagbar plain" role="group" aria-label="태그로 보기"><button class="chip ${on?'':'on'}" data-a="${act}" data-t="" aria-pressed="${!on}" data-keep>모두</button>${L.map(([t,n])=>`<button class="chip ${on===t?'on':''}" data-a="${act}" data-t="${esc(t)}" aria-pressed="${on===t}" data-keep>${esc(t)} ${n}</button>`).join('')}</div>`:'';
 /* 조각의 태그는 장면 메모처럼 적기 전에 골라 둔다. 목록과 차례는 settings.ftags에 두고 `편집`에서 고친다. 많으면 뒤의 것은 `…`에 접힌다 */
 const TAGN=6;let barOpen=false,fragEd=null;
 function fragTags(){
@@ -1247,9 +1257,9 @@ function fragTags(){
  return [...L.filter(t=>!far(t)),...L.filter(far)]
 }
 const edFrag=()=>fragEd&&db.scenes[fragEd]&&!db.scenes[fragEd].st?db.scenes[fragEd]:null;
-function tagRow(sel){
- const L=fragTags(),show=L.slice(0,TAGN);
- return `<div class="chips memoTags" role="group" aria-label="조각의 태그">${show.map(t=>`<button type="button" class="chip ${sel.includes(t)?'got':''}" data-a="ftag" data-t="${esc(t)}" data-keep aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}<button type="button" class="chip dots" data-a="tagPop" data-keep aria-label="태그 모두 보기와 편집" aria-haspopup="dialog">${L.length?DOTS:'태그 만들기'}</button></div>`
+function tagRow(sel,note){
+ const L=note?noteTagL():fragTags(),show=L.slice(0,TAGN);
+ return `<div class="chips memoTags" role="group" aria-label="${note?'메모':'조각'}의 태그">${show.map(t=>`<button type="button" class="chip ${sel.includes(t)?'got':''}" data-a="${note?'ntag':'ftag'}" data-t="${esc(t)}" data-keep aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('')}<button type="button" class="chip dots" data-a="tagPop" ${note?'data-k="note"':''} data-keep aria-label="태그 모두 보기와 편집" aria-haspopup="dialog">${L.length?DOTS:'태그 만들기'}</button></div>`
 }
 /* 태그를 붙일 글: 조각 창이 열려 있으면 그 조각, 고치는 조각이 있으면 그것, 아니면 새로 적는 글 */
 const tagTo=()=>$('#sheet').classList.contains('on')&&$('#sheet .xtS')?db.scenes[$('#sheet').dataset.sc]:edFrag();
@@ -1264,12 +1274,14 @@ function drawTags(){
  const p=$('#pop .chips'),on=toTags();if(p)$$('.chip',p).forEach(b=>b.classList.toggle('got',on.includes(b.dataset.t)))
 }
 function fragX(d){const s=d.id&&db.scenes[d.id];if(s){setTags(s,tagsOf(s).filter(x=>x!==d.t));if($('#sheet.on .xtS'))kin(s)}else V.capT=V.capT.filter(x=>x!==d.t);drawTags()}
-/* 조각을 누르면 그 자리에서 고친다. 이야기 정하기 같은 나머지는 ‘더 보기’에 있다 */
-const fragEdit=s=>`<div class="memoEd">${ta(`data-fj="${s.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="조각 고치기"`,s.jot,s.body?'한 줄 설명':'어떤 장면인가요')}<div class="xtE">${chipX(tagsOf(s),'fragX',s.id)}</div><div class="btw"><button class="a" data-a="fragDel" data-id="${s.id}" style="color:var(--warn)">삭제</button><span class="edR"><button class="a" data-a="fragMore" data-id="${s.id}">더 보기</button><button class="a" data-a="fragClose">완료</button></span></div></div>`;
+/* 조각을 누르면 그 자리에서 고친다. 이야기 정하기 같은 나머지는 `…`에 있다. 완료 버튼은 두지 않는다(사용자 요청): Enter나 바깥 누르기로 끝난다 */
+const fragEdit=s=>`<div class="memoEd frEd"><div class="scHead">${ta(`data-fj="${s.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="조각 고치기"`,s.jot,s.body?'한 줄 설명':'어떤 장면인가요')}<button class="ic scX" data-a="fragDel" data-id="${s.id}" aria-label="조각 삭제" title="삭제">${I.x}</button></div><div class="edFoot"><div class="xtE">${chipX(tagsOf(s),'fragX',s.id)}</div><button class="ic edM" data-a="fragMore" data-id="${s.id}" aria-label="더 보기" title="더 보기">${DOTS}</button></div></div>`;
 function drawFrags(){const e=$('.fragL');if(!e)return;const y=e.closest('.sidein,.scroll'),t=y?.scrollTop;e.innerHTML=V.story?fragList(T()):pFragList();$$('textarea',e).forEach(grow);if(y)y.scrollTop=t;$$('.tagTop.fr').forEach(x=>x.classList.toggle('ed',!!$('.memoEd',e)));drawTags()}
 function fragOpen(d,b){fragEd=d.id;drawFrags();const t=$(`[data-fj="${d.id}"]`);if(t){t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);clearTop(t);revealField()}}
 function fragClose(){fragEd=null;drawFrags()}
-function fragDel(d){fragEd=null;trashScene(d.id);drawFrags()}
+function fragDel(d,b){if(!sure(b))return;fragEd=null;trashScene(d.id);drawFrags()}
+/* 조각과 장면 메모도 바깥을 누르면 끝난다. 태그 줄과 작은 창은 바깥으로 치지 않는다 */
+document.addEventListener('click',e=>{const f=fragEd,m=memoEd;if(!f&&!m)return;const P=e.composedPath(),at=q=>P.some(n=>n.matches?.(q));if(at('.tagTop,#pop,#toast,.frEd,.mmEd,[data-a=fragOpen],[data-a=memoOpen]'))return;setTimeout(()=>{if(f&&fragEd===f)fragClose();if(m&&memoEd===m)memoClose()},0)});
 /* 태그 하나로 추려 보기 */
 function fragBar(L){
  if(V.ft&&!L.some(x=>x[0]===V.ft))V.ft='';if(!L.length)return '';
@@ -1281,34 +1293,39 @@ const looseFrags=()=>Object.values(db.scenes).filter(s=>!s.st);
 function swapTag(t,n){for(const s of looseFrags()){const a=tagsOf(s);if(a.includes(t))s.tags=[...new Set(a.map(x=>x===t?n:x).filter(Boolean))]}
  const L=db.settings.ftags,i=L.indexOf(t);if(i>=0){if(n&&!L.includes(n))L[i]=n;else L.splice(i,1)}
  V.capT=[...new Set(V.capT.map(x=>x===t?n:x).filter(Boolean))];if(V.ft===t)V.ft=n||'';Store.touch()}
+let popK='frag';
+const TS={
+ frag:{list:()=>{fragTags();return db.settings.ftags},shown:()=>fragTags(),put:L=>db.settings.ftags=L,used:()=>allTags(),swap:swapTag,sel:()=>toTags(),act:'ftag',unit:'조각',on:t=>looseFrags().filter(s=>tagsOf(s).includes(t)),get:tagsOf,live:s=>db.scenes[s.id],draw(){drawFrags();drawTags()}},
+ note:{list:()=>T().ntags=noteTagL(),shown:()=>noteTagL(),put:L=>T().ntags=L,used:()=>noteTags(),swap:swapNote,sel:()=>toNote(),act:'ntag',unit:'메모',on:t=>memos().filter(n=>(n.tags||[]).includes(t)),get:n=>n.tags,live:n=>memos().find(x=>x.id===n.id),draw(){drawNotes();drawNoteTags()}}
+};
 function drawTagEdit(){
- const e=$('#tgL');if(!e)return;fragTags();const L=db.settings.ftags,c=new Map(allTags());
- e.innerHTML=olist('ftag',L.map((t,i)=>['tg'+i,`<div class="tgr"><input value="${esc(t)}" data-tn="${i}" aria-label="태그 이름" autocomplete="off"><small>${c.get(t)?`조각 ${c.get(t)}`:''}</small><button type="button" class="ic scX" data-td="${i}" aria-label="‘${esc(t)}’ 태그 삭제" title="삭제">${I.x}</button></div>`]))||'<p class="empty">아직 태그가 없습니다.</p>';
+ const e=$('#tgL');if(!e)return;const S=TS[popK],L=S.list(),c=new Map(S.used());
+ e.innerHTML=olist(S.act,L.map((t,i)=>['tg'+i,`<div class="tgr"><input value="${esc(t)}" data-tn="${i}" aria-label="태그 이름" autocomplete="off"><small>${c.get(t)?`${S.unit} ${c.get(t)}`:''}</small><button type="button" class="ic scX" data-td="${i}" aria-label="‘${esc(t)}’ 태그 삭제" title="삭제">${I.x}</button></div>`]))||'<p class="empty">아직 태그가 없습니다.</p>';
  $$('[data-tn]',e).forEach(x=>{const t=L[x.dataset.tn];x.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();x.blur()}};
-  x.onchange=()=>{const n=cleanTags(x.value)[0];if(!n||n===t){x.value=t;return}const had=L.includes(n);swapTag(t,n);drawTagEdit();toast(had?`‘${n}’ 태그와 합쳤습니다`:'이름을 바꿨습니다')}});
- $$('[data-td]',e).forEach(b=>b.onclick=()=>{if(!sure(b))return;const t=L[b.dataset.td],was=L.slice(),old=looseFrags().filter(s=>tagsOf(s).includes(t)).map(s=>[s,tagsOf(s).slice()]);swapTag(t,'');drawTagEdit();
-  toast('태그를 지웠습니다. 조각은 남아 있습니다','되돌리기',()=>{db.settings.ftags=was;old.forEach(([s,a])=>{if(db.scenes[s.id])s.tags=a});Store.touch();if($('#tgL'))drawTagEdit();drawFrags();drawTags()})})
+  x.onchange=()=>{const n=cleanTags(x.value)[0];if(!n||n===t){x.value=t;return}const had=L.includes(n);S.swap(t,n);drawTagEdit();toast(had?`‘${n}’ 태그와 합쳤습니다`:'이름을 바꿨습니다')}});
+ $$('[data-td]',e).forEach(b=>b.onclick=()=>{if(!sure(b))return;const t=L[b.dataset.td],was=L.slice(),old=S.on(t).map(s=>[s,S.get(s).slice()]);S.swap(t,'');drawTagEdit();
+  toast(`태그를 지웠습니다. ${S.unit==='메모'?'메모는':'조각은'} 남아 있습니다`,'되돌리기',()=>{if(S===TS.note&&!T())return;S.put(was);old.forEach(([s,a])=>{const x=S.live(s);if(x)x.tags=a});Store.touch();if($('#tgL'))drawTagEdit();S.draw()})})
 }
 /* `…`에서 작게 펼쳐지는 창: 모든 태그를 눌러 붙이고, 새로 만들고, `편집`에서 고친다 */
 let popAt=null;
-function closePop(){const p=$('#pop');if(!p)return;if(p.contains(document.activeElement))document.activeElement.blur();const ed=!!$('#tgL',p),ct=!!$('#ctL',p);p.remove();popAt=null;if(ct&&T()){drawSets();return}if(ed)drawFrags();drawTags()}
+function closePop(){const p=$('#pop');if(!p)return;if(p.contains(document.activeElement))document.activeElement.blur();const ed=!!$('#tgL',p),ct=!!$('#ctL',p);p.remove();popAt=null;if(ct&&T()){drawSets();return}if(popK==='note'){if(T()){if(ed)drawNotes();drawNoteTags()}return}if(ed)drawFrags();drawTags()}
 function placePop(){const p=$('#pop');if(!p)return;const a=app.getBoundingClientRect(),w=p.offsetWidth,H=p.offsetHeight,k=popAt;let y=k.b+6;if(y+H>a.height-8)y=k.t-H-6>=8?k.t-H-6:Math.max(8,a.height-H-8);p.style.left=Math.max(8,Math.min(k.x,a.width-w-8))+'px';p.style.top=y+'px'}
 function drawPop(ed){
- const p=$('#pop');if(!p)return;const L=fragTags(),on=toTags();
- p.innerHTML=`<div class="in">${ed?'<div id="tgL"></div>':`<div class="chips memoTags">${L.map(t=>`<button type="button" class="chip ${on.includes(t)?'got':''}" data-a="ftag" data-t="${esc(t)}" data-keep>${esc(t)}</button>`).join('')}</div>`}</div><form class="qadd" id="tgN"><input placeholder="새 태그를 적고 Enter" aria-label="새 태그" autocomplete="off" enterkeyhint="done"></form>${L.length?`<button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button>`:''}`;
+ const p=$('#pop');if(!p)return;const S=TS[popK],L=S.shown(),on=S.sel();
+ p.innerHTML=`<div class="in">${ed?'<div id="tgL"></div>':`<div class="chips memoTags">${L.map(t=>`<button type="button" class="chip ${on.includes(t)?'got':''}" data-a="${S.act}" data-t="${esc(t)}" data-keep>${esc(t)}</button>`).join('')}</div>`}</div><form class="qadd" id="tgN"><input placeholder="새 태그를 적고 Enter" aria-label="새 태그" autocomplete="off" enterkeyhint="done"></form>${L.length?`<button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button>`:''}`;
  if(ed)drawTagEdit();const e=$('.popEd',p);if(e)e.onclick=()=>{if(p.contains(document.activeElement))document.activeElement.blur();drawPop(!ed)};
- $('#tgN').onsubmit=ev=>{ev.preventDefault();const i=$('#tgN input'),A=db.settings.ftags,N=cleanTags(i.value);if(!N.length)return;N.forEach(t=>A.includes(t)||A.push(t));Store.touch();/* 만들기만 하고 글에 붙이지 않는다(사용자 요청). 붙이는 것은 태그를 눌렀을 때만 */drawTags();drawPop(ed);$('#tgN input').focus({preventScroll:true})};
+ $('#tgN').onsubmit=ev=>{ev.preventDefault();const i=$('#tgN input'),A=S.list(),N=cleanTags(i.value);if(!N.length)return;N.forEach(t=>A.includes(t)||A.push(t));Store.touch();/* 만들기만 하고 글에 붙이지 않는다(사용자 요청). 붙이는 것은 태그를 눌렀을 때만 */popK==='note'?drawNoteTags():drawTags();drawPop(ed);$('#tgN input').focus({preventScroll:true})};
  placePop()
 }
 function tagPop(d,b){
- if($('#pop'))return closePop();const a=app.getBoundingClientRect(),k=b.getBoundingClientRect();popAt={x:k.left-a.left,t:k.top-a.top,b:k.bottom-a.top};
- app.insertAdjacentHTML('beforeend','<div id="pop" role="dialog" aria-label="태그"></div>');drawPop(false);if(!db.settings.ftags.length&&!touch())$('#tgN input').focus({preventScroll:true})
+ if($('#pop'))return closePop();popK=d.k==='note'?'note':'frag';const a=app.getBoundingClientRect(),k=b.getBoundingClientRect();popAt={x:k.left-a.left,t:k.top-a.top,b:k.bottom-a.top};
+ app.insertAdjacentHTML('beforeend','<div id="pop" role="dialog" aria-label="태그"></div>');drawPop(false);if(!TS[popK].shown().length&&!touch())$('#tgN input').focus({preventScroll:true})
 }
 document.addEventListener('pointerdown',e=>{if($('#pop')&&!e.target.closest('#pop,[data-a=tagPop],[data-a=catPop],#toast'))closePop()},true);
 addEventListener('resize',placePop);
 const inTag=s=>!V.ft||tagsOf(s).includes(V.ft);
-const tagSel=f=>f.matches('.ntTag')?memos().find(n=>n.id===noteEd)?.tags||[]:f.closest('#sheet')?(o=>o.k?o.tags||[]:tagsOf(o))(tagObj()):V.capT;
-function putTags(f,t){if(f.matches('.ntTag')){const n=memos().find(n=>n.id===noteEd);if(n){setTags(n,t);$$('.xtN').forEach(e=>e.innerHTML=chipX(n.tags,'noteX',n.id))}return}if(f.closest('#sheet')){const s=tagObj();setTags(s,t);kin(s)}else V.capT=[...new Set(t)];$('.chips',f).innerHTML=tagChips(tagSel(f),f.closest('#sheet')&&tagObj().k?noteTags():undefined)}
+const tagSel=f=>f.closest('#sheet')?(o=>o.k?o.tags||[]:tagsOf(o))(tagObj()):V.capT;
+function putTags(f,t){if(f.closest('#sheet')){const s=tagObj();setTags(s,t);kin(s)}else V.capT=[...new Set(t)];$('.chips',f).innerHTML=tagChips(tagSel(f),f.closest('#sheet')&&tagObj().k?noteTags():undefined)}
 function addTags(f){const i=$('input',f),t=cleanTags(i.value);i.value='';if(t.length)putTags(f,[...tagSel(f),...t])}
 function kin(s){const e=$('#kin');if(!e)return;const of=s.k?x=>x.tags||[]:tagsOf,t=of(s),L=(s.k?memos():frags()).filter(x=>x!==s).map(x=>[x,of(x).filter(y=>t.includes(y))]).filter(x=>x[1].length).sort((x,y)=>y[1].length-x[1].length);e.innerHTML=L.length?`<div class="lab" style="margin-top:22px">태그가 같은 ${s.k?'메모':'조각'}</div>${L.map(([x,y])=>`<button class="note" data-a="kin" data-id="${x.id}"><span class="s">${esc(s.k?x.x.trim().split('\n')[0]||'아직 쓰지 않은 메모':headOf(x))}</span><span class="t">${esc(y.join(' · '))}</span></button>`).join('')}`:''}
 
@@ -1611,11 +1628,12 @@ function reorder(kind,ids){
  if(kind==='scene'){const c=CH(),set=new Set(ids),q=ids.slice();c.scenes=c.scenes.map(id=>set.has(id)?q.shift():id);touchR(T())}
  else if(kind==='smemo'){const s=Object.values(db.scenes).find(s=>s.memos?.some(m=>m.id===ids[0]));if(s)setMemos(s,ids.map(i=>s.memos.find(m=>m.id===i)))}
  else if(kind==='scat'){const r=T(),L=catsOf(r);r.cats=ids.map(x=>L[+x.slice(2)]);touchR(r)}
+ else if(kind==='ntag'){const L=T().ntags;T().ntags=ids.map(x=>L[+x.slice(2)])}
  else if(kind==='ftag'){const L=db.settings.ftags;db.settings.ftags=ids.map(x=>L[+x.slice(2)])}
  else{const all=kind==='frag'?frags():noteList(kind),m=new Map(all.map(x=>[x.id,x])),set=new Set(ids),q=ids.slice();all.map(x=>set.has(x.id)?m.get(q.shift()):x).forEach((x,i)=>x.ord=i)}
  Store.touch();
 }
-function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='ftag')drawTagEdit();else if(kind==='scat')drawCats();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
+function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='ftag'||kind==='ntag')drawTagEdit();else if(kind==='scat')drawCats();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
 document.addEventListener('pointerdown',e=>{
  const g=e.target.closest?.('[data-og]');if(!g||e.button)return;e.preventDefault();
  const row=g.closest('.ordr'),box=row.parentNode,sc=box.closest('.sidein,.in,.scroll'),kind=box.dataset.ord,rows=[...box.children],from=rows.indexOf(row),y0=e.clientY,s0=sc.scrollTop,b0=box.getBoundingClientRect().top,R0=rows.map(x=>{const b=x.getBoundingClientRect();return {top:b.top-b0,bot:b.bottom-b0,mid:(b.top+b.bottom)/2-b0}});
@@ -1950,7 +1968,7 @@ let memoEd=null;
 const chipX=(tags,act,id)=>`<div class="tagX" ${tags.length?'':'hidden'}>${tags.map(t=>`<span>${esc(t)}<button type="button" data-a="${act}" data-t="${esc(t)}" data-id="${id}" data-keep aria-label="${esc(t)} 태그 떼기">×</button></span>`).join('')}</div>`;
 const memoTop=s=>{const m=memosOf(s).find(m=>m.id===memoEd),sel=m?m.tags:draftOf(s.id).tags;return `<div class="chips memoTags" role="group" aria-label="메모 태그">${MEMOT.map(([k])=>`<button class="chip ${sel.includes(k)?'got':''}" data-a="memoTag" data-t="${k}" data-keep aria-pressed="${sel.includes(k)}">${k}</button>`).join('')}</div>`};
 function memoRow(m){
- if(memoEd===m.id)return `<div class="memoEd">${ta(`data-memo="${m.id}" enterkeyhint="done" aria-label="장면 메모 고치기"`,m.x.startsWith('\n')?'\n'+m.x:m.x)}${chipX(m.tags,'memoX',m.id)}<div class="btw"><button class="a" data-a="memoDel" data-id="${m.id}" style="color:var(--warn)">삭제</button><button class="a" data-a="memoClose">완료</button></div></div>`;
+ if(memoEd===m.id)return `<div class="memoEd mmEd"><div class="scHead">${ta(`data-memo="${m.id}" enterkeyhint="done" aria-label="장면 메모 고치기"`,m.x.startsWith('\n')?'\n'+m.x:m.x)}<button class="ic scX" data-a="memoDel" data-id="${m.id}" aria-label="메모 삭제" title="삭제">${I.x}</button></div>${chipX(m.tags,'memoX',m.id)}</div>`;
  return `<button class="note" data-a="memoOpen" data-id="${m.id}">${esc(m.x)}${m.tags.length?`<span class="t">${esc(m.tags.join(' · '))}</span>`:''}</button>`
 }
 const memoTip=k=>{const h=MEMOT.find(x=>x[0]===k);return h?`${esc(h[1])}<p>${esc(h[2])}</p>`:''};
@@ -1986,7 +2004,7 @@ function memoTidy(){for(const b of $$('[data-memos]')){const s=db.scenes[b.datas
 document.addEventListener('focusin',e=>{const id=e.target.id;if(id==='memoIn'&&memoEd)memoClose();else if((id==='fragIn'||id==='cap')&&fragEd)fragClose()});
 function memoOpen(d,b){const box=b.closest('[data-memos]');memoTidy();memoEd=d.id;drawMemos();const t=$(`[data-memo="${d.id}"]`,box);if(t){t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);clearTop(t);revealField()}}
 function memoClose(){memoTidy();drawMemos()}
-function memoDel(d,b){const s=memoScene(b);if(!s)return;const L=memosOf(s),i=L.findIndex(m=>m.id===d.id),m=L[i];if(!m)return;memoEd=null;setMemos(s,L.filter(x=>x!==m));drawMemos();toast('지웠습니다','되돌리기',()=>{if(!db.scenes[s.id])return;const n=memosOf(s).slice();n.splice(i,0,m);setMemos(s,n);drawMemos()})}
+function memoDel(d,b){if(!sure(b))return;const s=memoScene(b);if(!s)return;const L=memosOf(s),i=L.findIndex(m=>m.id===d.id),m=L[i];if(!m)return;memoEd=null;setMemos(s,L.filter(x=>x!==m));drawMemos();toast('지웠습니다','되돌리기',()=>{if(!db.scenes[s.id])return;const n=memosOf(s).slice();n.splice(i,0,m);setMemos(s,n);drawMemos()})}
 function roughPad(c){
  const q=curOf(c);
  if(!q)return `<p class="roughEmpty">${cardIds(c).length?'장면을 고르면 바로 아래에 메모를 남길 수 있습니다.':'장면을 한 줄 적고 고르면 행동이나 대사부터 메모할 수 있습니다.'}</p>`;
@@ -2018,18 +2036,30 @@ function newSet(d){setTidy();const r=T(),n=mkNote('set','','',{cat:d.k,kc:1});r.
 /* 메모와 복선도 창을 띄우지 않고 그 자리에서 고친다(사용자 요청). Enter나 바깥 누르기로 끝나고, 옮기기 같은 나머지는 ‘더 보기’에 있다 */
 let noteEd=null;
 const noteBox=()=>$(`${$('#sheet.on #notesBox[data-k=memo]')?'#sheet':'#side'} .ntEd`);
-const noteEdit=n=>`<div class="memoEd ntEd"><div class="scHead">${ta(`data-nj="${n.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="${NK[n.k]} 고치기"`,n.x)}<button class="ic scX" data-a="noteDel" data-id="${n.id}" aria-label="${NK[n.k]} 삭제" title="${NK[n.k]} 삭제">${I.x}</button></div><div class="xtN">${chipX(n.tags||[],'noteX',n.id)}</div><div class="ntFoot"><form class="ntTag" data-tg="1"><input placeholder="태그" aria-label="태그 붙이기" autocomplete="off" enterkeyhint="done"></form>${n.k==='thread'?`<button class="a" data-a="noteDone" data-id="${n.id}">${n.done?'남은 복선으로':'거둔 복선으로'}</button>`:''}<button class="a" data-a="noteMore" data-id="${n.id}">더 보기</button></div></div>`;
+const noteEdit=n=>`<div class="memoEd ntEd"><div class="scHead">${ta(`data-nj="${n.id}" enterkeyhint="${touch()?'enter':'done'}" aria-label="${NK[n.k]} 고치기"`,n.x)}<button class="ic scX" data-a="noteDel" data-id="${n.id}" aria-label="${NK[n.k]} 삭제" title="삭제">${I.x}</button></div><div class="edFoot"><div class="xtN">${chipX(n.tags||[],'noteX',n.id)}</div>${n.k==='thread'?`<button class="a" data-a="noteDone" data-id="${n.id}">${n.done?'남은 복선으로':'거둔 복선으로'}</button>`:''}<button class="ic edM" data-a="noteMore" data-id="${n.id}" aria-label="더 보기" title="더 보기">${DOTS}</button></div></div>`;
+/* 메모와 복선의 태그도 조각처럼 위의 줄에서 눌러 붙인다. 목록과 차례는 이야기마다 `story.ntags`. 조각의 태그와 섞지 않는다 */
+const noteTagL=()=>[...new Set([...(T().ntags||[]),...noteTags().map(x=>x[0])])];
+function capN(){if(V.capNs!==V.story){V.capNs=V.story;V.capN=[]}return V.capN}
+const noteAt=()=>$('#sheet.on .ntS')?memos().find(n=>n.id===$('#sheet').dataset.nt):noteEd&&memos().find(n=>n.id===noteEd)||null;
+const toNote=()=>{const n=noteAt();return n?n.tags||[]:capN()};
+function putNote(a){const n=noteAt();if(n){setTags(n,a);if($('#sheet.on .ntS'))kin(n)}else{capN();V.capN=a}drawNoteTags()}
+function swapNote(t,n){const f=a=>[...new Set(a.map(x=>x===t?n:x).filter(Boolean))],r=T();for(const m of memos())if((m.tags||[]).includes(t))m.tags=f(m.tags);r.ntags=f(r.ntags||[]);V.capN=f(capN());if(V.nt===t)V.nt=n||'';Store.touch()}
+function drawNoteTags(){
+ const n=noteAt(),h=n&&chipX(n.tags||[],'noteX',n.id);
+ $$('.ntTags').forEach(e=>e.innerHTML=tagRow(toNote(),1));$$('.xtC').forEach(e=>e.innerHTML=chipX(capN(),'noteX',''));if(n)$$($('#sheet.on .ntS')?'.ntS':'.xtN').forEach(e=>e.innerHTML=h);
+ const p=$('#pop .chips'),on=toNote();if(p)$$('.chip',p).forEach(b=>b.classList.toggle('got',on.includes(b.dataset.t)))
+}
 function drawNotes(){const S=['#side .sidein','#sheet .in'].map(q=>[q,$(q)?.scrollTop||0]),b=$('#notesBox[data-k=memo]');if(b){b.innerHTML=notesHTML(T());$$('textarea',b).forEach(grow)}if($('#side #noteIn'))sideIn();S.forEach(([q,y])=>{const e=$(q);if(e)e.scrollTop=y})}
-function noteTidy(){const e=noteBox(),n=noteEd&&T()&&memos().find(n=>n.id===noteEd),i=e&&$('.ntTag input',e),g=i?cleanTags(i.value):[];if(n&&g.length)setTags(n,[...(n.tags||[]),...g]);noteEd=null}
-function noteOpen(d){if(noteEd===d.id)return;noteTidy();noteEd=d.id;drawNotes();const e=noteBox(),x=e&&$('textarea',e);if(!x)return;x.focus({preventScroll:true});x.setSelectionRange(x.value.length,x.value.length);e.scrollIntoView({block:'nearest'});revealField()}
+function noteTidy(){noteEd=null}
+function noteOpen(d){if(noteEd===d.id)return;noteTidy();noteEd=d.id;drawNotes();const e=noteBox(),x=e&&$('textarea',e);if(!x)return;x.focus({preventScroll:true});x.setSelectionRange(x.value.length,x.value.length);e.scrollIntoView({block:'nearest'});clearTop(x);revealField()}
 function noteClose(){const x=noteBox()&&$('textarea',noteBox()),no=x&&!x.value.trim();noteTidy();drawNotes();if(no)toast('빈 글은 저장하지 않았습니다. 없애려면 삭제를 눌러 주세요')}
 function noteDel(d,b){if(!sure(b))return;const r=T(),n=memos().find(n=>n.id===d.id);if(!n)return;noteEd=null;const e={id:uid(),kind:'note',at:now(),name:n.x.slice(0,40),data:{...n},story:db.notes.includes(n)?null:r.id};db.trash.unshift(e);r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);Store.touch();drawNotes();toast('휴지통으로 옮겼습니다','되돌리기',()=>{restore(e);redoNotes()})}
-function noteX(d){const n=memos().find(n=>n.id===d.id);if(!n)return;setTags(n,(n.tags||[]).filter(x=>x!==d.t));$$('.xtN').forEach(e=>e.innerHTML=chipX(n.tags,'noteX',n.id))}
+function noteX(d){const n=d.id&&memos().find(n=>n.id===d.id);if(n){setTags(n,(n.tags||[]).filter(x=>x!==d.t));if($('#sheet.on .ntS'))kin(n)}else V.capN=capN().filter(x=>x!==d.t);drawNoteTags()}
 function noteDone(d){const n=memos().find(n=>n.id===d.id);if(!n)return;noteTidy();n.done=!n.done;Store.touch();drawNotes()}
 function noteMore(d){noteTidy();drawNotes();noteSheet(d.id)}
-document.addEventListener('click',e=>{const id=noteEd;if(!id||e.composedPath().some(n=>n.matches?.('.ntEd,#toast,[data-a=noteOpen]')))return;setTimeout(()=>{if(noteEd===id&&V.story)noteClose()},0)});
+document.addEventListener('click',e=>{const id=noteEd;if(!id||e.composedPath().some(n=>n.matches?.('.ntEd,.tagTop,#pop,#toast,[data-a=noteOpen]')))return;setTimeout(()=>{if(noteEd===id&&V.story)noteClose()},0)});
 function notesHTML(r,side){const ed=!side||!$('#sheet.on #notesBox[data-k=memo]'),row=n=>ed&&n.id===noteEd?noteEdit(n):`<button class="note ${n.done?'done':''}" data-a="noteOpen" data-id="${n.id}">${esc(n.x)}${n.tags?.length?`<span class="t">${esc(n.tags.join(' · '))}</span>`:''}</button>`,L=noteTags(nk);if(V.nt&&!L.some(x=>x[0]===V.nt))V.nt='';
- return `<div class="seg sheetseg">${['memo','thread'].map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div>${ta('id="noteIn" enterkeyhint="enter" class="add"',ls.get(ND)||'',({memo:'잊지 않을 것',thread:'나중에 거둘 것'}[nk])+(touch()?' 한 줄':'을 적고 Enter'))}<div class="row end tk" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${barHTML(L,V.nt,'ftn')}${olist(nk,noteList(nk).filter(n=>!V.nt||n.tags?.includes(V.nt)).map(n=>[n.id,row(n)]))}`}
+ return `<div class="seg sheetseg">${['memo','thread'].map(k=>`<button data-a="nk" data-k="${k}" data-keep class="${nk===k?'on':''}">${NK[k]}</button>`).join('')}</div><div class="tagTop nt ${ed&&noteEd?'ed':''}"><div class="ntTags">${tagRow(ed&&noteEd?toNote():capN(),1)}</div></div>${ta('id="noteIn" enterkeyhint="enter" class="add"',ls.get(ND)||'',({memo:'잊지 않을 것',thread:'나중에 거둘 것'}[nk])+(touch()?' 한 줄':'을 적고 Enter'))}<div class="xtC">${chipX(capN(),'noteX','')}</div><div class="row end tk" style="margin:0"><button class="a" data-a="addNote" data-keep>남기기</button></div>${barHTML(L,V.nt,'ftn')}${olist(nk,noteList(nk).filter(n=>!V.nt||n.tags?.includes(V.nt)).map(n=>[n.id,row(n)]))}`}
 function redoNotes(){const b=$('#notesBox');if(b){b.innerHTML=b.dataset.k==='set'?setHTML(T(),null):notesHTML(T());$$('textarea',b).forEach(grow)}if(V.mode==='weave')vWeave();if($('#side'))sideIn()}
 function notesSheet(k){const set=k==='set';sheet(`<h2>${set?'설정':'메모와 복선'}</h2><div id="notesBox" data-k="${set?'set':'memo'}">${set?setHTML(T(),null):notesHTML(T())}</div>`,()=>{if($('#side'))sideIn()})}
 /* 종류마다 떠올려 볼 것. 빈칸을 늘리지 않고 내용 칸의 안내로만 둔다 */
@@ -2045,9 +2075,9 @@ function noteToScene(n){const r=T(),c=CH(),j=[n.t,n.x].map(x=>x.trim()).filter(B
 function noteSheet(id){const r=T(),n=r.notes.find(x=>x.id===id)||db.notes.find(x=>x.id===id);if(!n)return;const all=db.notes.includes(n);
  const set=n.k==='set',late=()=>{const t=cleanTags($('#sheet .tagf input')?.value||'');if(t.length&&!set)setTags(n,[...(n.tags||[]),...t])};
  if(set){setEd=setNew=null;kindsOn=aliasOn=false;if(!n.cat)n.cat='기타'}
- sheet(`<h2>${NK[n.k]}</h2>${set?`<label class="f"><small>이름</small>${ta('data-n="t"'+(n.t?'':' autofocus'),n.t,'예: 마도 제국')}</label>`:''}${set?`<div class="chips memoTags" role="group" aria-label="종류">${catsOf(r).map(k=>`<button class="chip ${kindOf(n)===k?'on':''}" data-cat="${esc(k)}" aria-pressed="${kindOf(n)===k}">${esc(k)}</button>`).join('')}</div>`:''}<label class="f"><small>내용</small>${ta('data-n="x"'+(set?' class="long"':''),n.x,set?CATQ[kindOf(n)]||'쓰면서 확인할 것':'')}</label>${set?`<label class="f"><small>별명</small>${ta('data-n="keys"',n.keys,'원고에서 다르게 부르는 말. 예: 제국, 그 나라')}</label><p class="t" id="mt" style="margin-top:12px"></p>`:`<div class="lab" style="margin-top:20px">태그</div>${tagBox(n.tags||[],noteTags())}<div id="kin"></div>`}
+ sheet(`<h2>${NK[n.k]}</h2>${set?`<label class="f"><small>이름</small>${ta('data-n="t"'+(n.t?'':' autofocus'),n.t,'예: 마도 제국')}</label>`:''}${set?`<div class="chips memoTags" role="group" aria-label="종류">${catsOf(r).map(k=>`<button class="chip ${kindOf(n)===k?'on':''}" data-cat="${esc(k)}" aria-pressed="${kindOf(n)===k}">${esc(k)}</button>`).join('')}</div>`:''}<label class="f"><small>내용</small>${ta('data-n="x"'+(set?' class="long"':''),n.x,set?CATQ[kindOf(n)]||'쓰면서 확인할 것':'')}</label>${set?`<label class="f"><small>별명</small>${ta('data-n="keys"',n.keys,'원고에서 다르게 부르는 말. 예: 제국, 그 나라')}</label><p class="t" id="mt" style="margin-top:12px"></p>`:`<div class="ntS">${chipX(n.tags||[],'noteX',n.id)}</div><div class="ntTags">${tagRow(n.tags||[],1)}</div><div id="kin"></div>`}
  ${n.k==='thread'?`<button class="li" data-x="done"><span>거둔 복선</span><span class="pick ${n.done?'on':''}" style="margin:0"><i></i></span></button>`:''}<button class="li" data-x="all"><span>다른 이야기에서도 보기</span><span class="pick ${all?'on':''}" style="margin:0"><i></i></span></button><div class="mv"><small>옮기기</small>${Object.entries(NK).filter(([k])=>k!==n.k).map(([k,v])=>`<button class="a" data-kd="${k}">${v}</button>`).join('')}<button class="a" id="toSc">장면</button></div><div class="row btw"><button class="a" data-x="del" style="color:var(--warn)">삭제</button><button class="btn" data-a="shut">완료</button></div>`,()=>{late();if(n.k==='set'&&![n.t,n.x,n.keys].some(x=>x.trim())){r.notes=r.notes.filter(x=>x!==n);db.notes=db.notes.filter(x=>x!==n);Store.touch()}if(V.story)redoNotes()});
- $('#sheet .in').classList.toggle('bigSet',set);const D=$('#sheet').dataset;delete D.sc;if(set)delete D.nt;else{D.nt=n.id;kin(n)}
+ $('#sheet .in').classList.toggle('bigSet',set);const D=$('#sheet').dataset;delete D.sc;if(set)delete D.nt;else{D.nt=n.id;kin(n);drawNoteTags()}
  $('#toSc').onclick=()=>{late();noteToScene(n)};
  const mt=()=>{const e=$('#mt');if(!e)return;const m=mentions(r,n);e.innerHTML=!n.t.trim()&&!n.keys.trim()?'':m.length?`<button class="a" id="mtb">원고에 ${m.length}번 나옴</button>`:'아직 원고에 나오지 않았습니다';const b=$('#mtb');if(b)b.onclick=()=>mentionSheet(r,n)};mt();
  $$('#sheet [data-kd]').forEach(b=>b.onclick=()=>{late();n.k=b.dataset.kd;if(n.k==='set'){n.cat=n.cat||'기타';n.kc=1;const l=n.x.split('\n');if(!n.t&&l.length>1&&l[0].trim().length<=20){n.t=l[0].trim();n.x=l.slice(1).join('\n')}}else if(set){n.x=[n.t.trim(),n.x].filter(Boolean).join('\n');n.t='';n.tags=n.tags||[]}Store.touch();const f=sheetClose;sheetClose=null;noteSheet(id);sheetClose=sheetClose||f});
@@ -2376,7 +2406,7 @@ const A={sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,mem
  askPart:pickPart,nextPart:pickPart,askSc(d){const field=$('#sheet.on [data-s=jot]');if(field&&!field.value.trim()){toast('장면을 한 줄 적어 주세요');field.focus();return}if(!db.scenes[d.id]?.jot.trim())return;sheetClose=null;sheetFrom=null;shut();setCur(d.id)},beat(){V.bi++;strip()},foldStuck(){T().parts.filter(p=>p.ch===CH().id&&p.kind==='stuck').forEach(p=>p.done=true);V.bi=0;Store.touch();if($('#side'))sideIn();strip()},part:d=>partSheet(d.id),
  toggleFeedback(){V.expandFix=!V.expandFix;strip()},editFeedback,draftEnd,toDraft,stageUp,stage(d){const c=CH();if(!revising(c)||!STG[d.k]||c.rev.stage===+d.k)return;c.rev.stage=+d.k;Store.touch();vRead()},talk(){V.talk=!V.talk;vRead()},later:()=>gapList(),feed:()=>feedSheet('done'),goFix:d=>goFix(d.id),fixDone:fixSheet,fixMore(){const f=fixesOf(CH()).find(x=>x.m.id===V.fix);if(f?.m.ranges){const t=rangeStart(CH(),f.m);if(t)focusScene(t.sid,t.pos,t.pos);else toast("표시한 문장이 바뀌어 위치를 찾지 못했습니다")}else if(f?.sid){const i=markPos(f.m,db.scenes[f.sid].body);if(i>=0)focusScene(f.sid,i,i+f.m.quote.length);else toast('표시한 문장이 바뀌어 위치를 찾지 못했습니다')}},again(){const c=CH(),s=takeSnap(c,'다시 고치기 전');c.rev={stage:0,at:now(),draft:snaps.some(x=>x.id===c.rev?.draft)?c.rev.draft:s.id};T().done=false;Store.touch();vRead()},cmpDraft(){const id=CH().rev.draft;if(!snaps.some(s=>s.id===id))return toast('보관한 초고가 지워져 비교할 수 없습니다');nav({mode:'cmp',snap:id})},async origin(){const p=await Store.get('before-v4');if(p&&await give(`여백 원본 ${stamp()}.json`,new Blob([JSON.stringify({app:'yeobaek',v:3,at:new Date(p.at).toISOString(),db:p.db,snaps:p.snaps})],{type:'application/json'})))toast('원본을 저장했습니다')},
  frag:d=>fragSheet(d.id),pick(d,b){V.sel.has(d.id)?V.sel.delete(d.id):V.sel.add(d.id);b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));$('.selbar')?.remove();main.insertAdjacentHTML('beforeend',selbar())},
- tag(d,b){const f=b.closest('form'),l=tagSel(f);putTags(f,l.includes(d.t)?l.filter(x=>x!==d.t):[...l,d.t])},tagPop,fragX,fragOpen,fragClose,fragDel,fragMore(d){fragEd=null;drawFrags();fragSheet(d.id)},ftag(d){putFrag(flip(toTags(),d.t))},barAll(){barOpen=!barOpen;drawFrags()},ft(d){V.ft=V.ft===d.t?'':d.t;if(!$('#cap,#fragIn')?.value.trim())V.capT=V.ft?[V.ft]:[];V.story?sideIn():pFrag()},pickTag(){frags().filter(inTag).forEach(s=>V.sel.add(s.id));pFrag()},kin(d){const c=sheetClose,m=!!$('#sheet').dataset.nt;if(c)c();m?noteSheet(d.id):fragSheet(d.id)},ftn(d){V.nt=V.nt===d.t?'':d.t;redoNotes()},
+ tag(d,b){const f=b.closest('form'),l=tagSel(f);putTags(f,l.includes(d.t)?l.filter(x=>x!==d.t):[...l,d.t])},tagPop,ntag(d){putNote(flip(toNote(),d.t))},fragX,fragOpen,fragClose,fragDel,fragMore(d){fragEd=null;drawFrags();fragSheet(d.id)},ftag(d){putFrag(flip(toTags(),d.t))},barAll(){barOpen=!barOpen;drawFrags()},ft(d){V.ft=V.ft===d.t?'':d.t;if(!$('#cap,#fragIn')?.value.trim())V.capT=V.ft?[V.ft]:[];V.story?sideIn():pFrag()},pickTag(){frags().filter(inTag).forEach(s=>V.sel.add(s.id));pFrag()},kin(d){const c=sheetClose,m=!!$('#sheet').dataset.nt;if(c)c();m?noteSheet(d.id):fragSheet(d.id)},ftn(d){V.nt=V.nt===d.t?'':d.t;capN();if(!$('#noteIn')?.value.trim())V.capN=V.nt?[V.nt]:[];redoNotes()},
  open(d){const r=R(d.id);nav({story:d.id,mode:'write',ch:db.settings.last?.story===d.id?db.settings.last.ch:r.chapters[r.chapters.length-1].id,sc:db.settings.last?.story===d.id?db.settings.last.sc:null})},unlock:d=>unlock(R(d.id)),
  mode(d){if(V.mode!==d.k){const o=['weave','write','read'];nav({mode:d.k,rep:'',talk:false},o.indexOf(d.k)>o.indexOf(V.mode)?'fwd':'back')}},more:moreMenu,
  card:sceneOpen,sceneClose,planDone(d){const s=db.scenes[d.id];s.done=!s.done;touchR(T());Store.touch();if($('#sheet').classList.contains('on'))shut();if(V.mode==='weave')vWeave();if($('#side')){const e=$('.sidein'),y=e.scrollTop,box=$('.sceneWindow',e);if(box)box.innerHTML=sceneRows(CH());else sideIn();e.scrollTop=y}},
@@ -2388,7 +2418,7 @@ const A={sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,mem
  scMenu:d=>scMenu(d.id),side(){if(wide())return;V.side?closeSide():side(V.lastSide||'plot')},sideX:closeSide,sideTab(d){V.lastSide=d.k;side(d.k)},q:d=>put(d.v),brk(){const t=lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`);if(t)cut(t.dataset.b,t.selectionStart,false)},
  snap(){const c=CH();if(!c.scenes.some(id=>db.scenes[id].body.trim())){toast('아직 쓴 글이 없습니다');return}const s=takeSnap(c);if($('#sheet').classList.contains('on'))shut();toast('지금 원고를 보관했습니다','비교',()=>nav({mode:'cmp',snap:s.id}))},cmp(d){shut();nav({mode:'cmp',snap:d.id})},snapBack:d=>snapBack(snaps.find(s=>s.id===d.id)),snapDel(d){const s=snaps.find(s=>s.id===d.id);ask('보관한 원고를 지울까요','지금 쓰고 있는 글은 그대로입니다. 이 보관본은 되돌릴 수 없습니다.','지우기',()=>{dropSnap(s);nav({mode:'read',snap:null},'back')})},
  chGo(d){const r=T(),c=r.chapters[r.chapters.indexOf(CH())+ +d.d];if(c)nav({ch:c.id,sc:null},+d.d>0?'fwd':'back')},toCh(d){const c=T().chapters.find(c=>c.id===d.id);nav({ch:d.id,sc:null})},
- cast:castSheet,extra(d,b){const g=getSelection();if(b.tagName!=='BUTTON'&&!g.isCollapsed&&b.contains(g.anchorNode)&&String(g).trim())return;extraSheet(d.id)},toPerson(d){nav({story:null,tab:'people',person:d.id,ptab:V.story})},nk(d){nk=d.k;redoNotes()},noteOpen,noteDel,noteX,noteDone,noteMore,newSet,setCat(d){setCat=d.k;redoNotes()},insFrag:d=>insFrag(d.id),addFrag(){const e=$('#fragIn'),v=e.value.trim();if(!v)return e.focus();putScene(mkScene({jot:v,for:V.story,tags:V.capT.slice()}));V.capT=V.ft?[V.ft]:[];ls.del(FD);const f=document.activeElement===e;sideIn();if(f)$('#fragIn').focus({preventScroll:true});toast('담았습니다')},addNote(){const e=$('#sheet.on #noteIn')||$('#side #noteIn'),v=e.value.trim();if(!v)return e.focus();T().notes.unshift(mkNote(nk,'',v,{tags:V.nt?[V.nt]:[]}));ls.del(ND);Store.touch();const f=document.activeElement===e;redoNotes();if(f)($('#sheet.on #noteIn')||$('#side #noteIn'))?.focus({preventScroll:true});toast('남겼습니다')},note:d=>noteSheet(d.id),useWord(d){put(db.words.find(w=>w.id===d.id).w)},
+ cast:castSheet,extra(d,b){const g=getSelection();if(b.tagName!=='BUTTON'&&!g.isCollapsed&&b.contains(g.anchorNode)&&String(g).trim())return;extraSheet(d.id)},toPerson(d){nav({story:null,tab:'people',person:d.id,ptab:V.story})},nk(d){nk=d.k;redoNotes()},noteOpen,noteDel,noteX,noteDone,noteMore,newSet,setCat(d){setCat=d.k;redoNotes()},insFrag:d=>insFrag(d.id),addFrag(){const e=$('#fragIn'),v=e.value.trim();if(!v)return e.focus();putScene(mkScene({jot:v,for:V.story,tags:V.capT.slice()}));V.capT=V.ft?[V.ft]:[];ls.del(FD);const f=document.activeElement===e;sideIn();if(f)$('#fragIn').focus({preventScroll:true});toast('담았습니다')},addNote(){const e=$('#sheet.on #noteIn')||$('#side #noteIn'),v=e.value.trim();if(!v)return e.focus();T().notes.unshift(mkNote(nk,'',v,{tags:capN().slice()}));V.capN=V.nt?[V.nt]:[];ls.del(ND);Store.touch();const f=document.activeElement===e;redoNotes();if(f)($('#sheet.on #noteIn')||$('#side #noteIn'))?.focus({preventScroll:true});toast('남겼습니다')},note:d=>noteSheet(d.id),useWord(d){put(db.words.find(w=>w.id===d.id).w)},
  rep:repSheet,
  newPerson:()=>newPerson(),person:d=>nav({person:d.id,ptab:''}),ptab(d){V.ptab=d.id;pPerson();$$('textarea',main).forEach(grow)},pf(d){const s=pfSt(d.id);d.k?s.s.add(d.k):s.all=true;const sh=$('#sheet').classList.contains('on'),q=()=>sh?$('#sheet .in'):$('.scroll',main),y=q()?.scrollTop||0;if(sh){sheetClose=null;extraSheet(d.id)}else{pPerson();$$('textarea',main).forEach(grow)}if(q())q().scrollTop=y;const t=d.k&&$(sh?`#sheet [data-xp=${d.k}]`:`#main [data-p=${d.k}],#main [data-o=${d.k}]`);if(t){t.focus({preventScroll:true});t.scrollIntoView({block:'nearest'})}},pMenu,reset(d,b){const t=$('textarea',b.closest('.f'));t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))},
  newWord:()=>wordSheet(null),word:d=>wordSheet(db.words.find(w=>w.id===d.id)),
