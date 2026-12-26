@@ -692,7 +692,9 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 @media(hover:hover){#pop.ed button.tgd:hover{opacity:1;color:var(--ink)}}@media(pointer:coarse){.tgd{width:21px}.tgk input{width:calc(100% - 48px)}.tgk.rn .chip,.tgk input{font-size:16px}}
 /* 눌러서 고칠 때 태그와 밑줄, 오른쪽 단추가 움직이지 않게 보는 모습과 같은 자리에 둔다(사용자 요청) */
 #side .frEd .edFoot,.ntEd .edFoot,.mmEd .edFoot{min-height:0}
-#side .frEd .tagX,.ntEd .tagX,.mmEd .tagX{margin:-2.8px 0 -2.7px -11px}
+/* 글과 태그 사이 6px. 보는 모습과 고치는 모습에 똑같이 더해야 태그가 움직이지 않는다 */
+.note:is([data-a=memoOpen],[data-a=noteOpen])>.t,#side .note[data-a=fragOpen]>.t{margin-top:6px}
+#side .frEd .tagX,.ntEd .tagX,.mmEd .tagX{margin:3.2px 0 -2.7px -11px}
 #side .frEd .edM,#side .frEd .scX{margin-top:-7.5px;position:relative;left:5px}.ntEd .edM,.ntEd .scX,.mmEd .scX{margin-top:-5.5px;position:relative;left:5px}
 @media(pointer:fine){#side .memoEd.frEd{padding-bottom:14.6px}.memoEd.ntEd,.memoEd.mmEd{padding-bottom:12.6px}}
 .olist.sorting>.ordr:not(.drag){transition:transform .16s var(--ease),opacity .06s}.under{opacity:0!important}
