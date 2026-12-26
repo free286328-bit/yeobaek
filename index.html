@@ -2066,13 +2066,9 @@ function sceneSel({id}){
 function sceneView(){
  const c=CH(),box=$('#side .sceneWindow');if(!box)return;
  expandedChapter=expandedChapter===c?null:c;
- box.innerHTML=sceneRows(c);
- const scroll=box.closest('.sidein');
- if(scroll)scroll.scrollTop=0;
- if(expandedChapter===c){
-  const active=$('.here',box);
-  if(active&&scroll){const y=active.getBoundingClientRect().top-scroll.getBoundingClientRect().top;scroll.scrollTop=Math.max(0,y-scroll.clientHeight*.36)}
- }
+ /* 펼치거나 접어도 화면을 저절로 옮기지 않는다. 누른 단추가 그 자리에 있게 한다(사용자 요청) */
+ const scroll=box.closest('.sidein'),y=scroll?.scrollTop||0;box.innerHTML=sceneRows(c);$$('textarea',box).forEach(grow);
+ if(scroll)scroll.scrollTop=Math.min(y,Math.max(0,box.getBoundingClientRect().top-scroll.getBoundingClientRect().top+scroll.scrollTop-parseFloat(getComputedStyle(scroll).paddingTop)));
  $('.sceneView',box)?.focus({preventScroll:true})
 }
 const pickName=c=>curOf(c)?'다음 장면 고르기':'쓸 장면 고르기';
