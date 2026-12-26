@@ -608,7 +608,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .tgr .scX{margin:0}
 .s.noT{color:var(--mute);opacity:.6;letter-spacing:.14em}
 .stX{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--mute);margin-top:2px;white-space:pre-line}
-.stEd [data-sk=t]{font-size:17px}.stEd [data-sk=x]{min-height:4.2em;max-height:none;margin-top:4px;border-bottom:1px solid var(--line)}.stEd .f{margin-top:12px}.ordr:has(>.stEd)>.grip,.ordr:has(>.ntEd)>.grip{display:none}
+.stEd [data-sk=t]{font-size:16px}.stEd [data-sk=x]{min-height:4.2em;max-height:none;margin-top:4px;border-bottom:1px solid var(--line)}.stEd .f{margin-top:12px}.ordr:has(>.stEd)>.grip,.ordr:has(>.ntEd)>.grip{display:none}
 .ordr:has(>.memoEd)>.grip{display:none}
 /* 작은 창이 열려 있어도 되돌리기 알림을 누를 수 있게 위에 둔다 */
 #toast{z-index:45}
@@ -674,7 +674,13 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 
 /* 홈 화면 앱의 상태 표시줄 글자는 늘 흰색이라, 밝은 화면에서는 그 자리에 짙은 띠를 깐다 */
 .home[data-mode=light] body::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--st);background:#1b211f;z-index:50}
-.syR>span{flex:1;min-width:0;overflow-wrap:anywhere}.syR small{display:block;margin-top:4px;text-align:left}.syF{padding:2px 0 20px}.syF input{width:100%;font-size:16px;min-height:38px}.syF .t{margin:14px 0 18px}.syF .row{gap:8px 20px}.syC{padding:14px 0}.syC summary{cursor:pointer;color:var(--acc);min-height:32px}.syI{padding:14px 0;border-bottom:1px solid var(--line)}.syI small{color:var(--mute);font-size:13px}.syI p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;line-height:1.8}
+.olist[data-ord=cast] .ordr{border:0;margin-bottom:22px}.olist[data-ord=cast] .who{margin:0;min-width:0}.olist[data-ord=cast] h3[data-og]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:6px 12px 6px 0;margin:-6px 0;min-width:44px}.olist[data-ord=cast] .drag h3{cursor:grabbing}.olist[data-ord=cast] h3:focus{outline:0}.olist[data-ord=cast] h3:focus-visible{outline:1px solid var(--acc);outline-offset:2px}.syR>span{flex:1;min-width:0;overflow-wrap:anywhere}.syR small{display:block;margin-top:4px;text-align:left}.syF{padding:2px 0 20px}.syF input{width:100%;font-size:16px;min-height:38px}.syF .t{margin:14px 0 18px}.syF .row{gap:8px 20px}.syC{padding:14px 0}.syC summary{cursor:pointer;color:var(--acc);min-height:32px}.syI{padding:14px 0;border-bottom:1px solid var(--line)}.syI small{color:var(--mute);font-size:13px}.syI p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;line-height:1.8}
+/* 원고 옆 칸의 글씨는 메모(14.5px, 줄 간격 1.75)에 맞춘다(사용자 확정). 이름은 조금 크게, 휴대폰의 적는 칸은 화면 확대를 막으려고 16px */
+#side .sceneLine,#side .memoL .note,#side .frow .note .s,#side .who .wl,#side .who dd,#side .memoLab,#side .sceneWindow .memoLab{font-size:14.5px;line-height:1.75}
+#side .sceneLine small{font-size:11.5px}#side .who h3{font-size:16.5px}#side .who dt{font-size:13px;line-height:1.95}
+#side .plotin{font-size:16px;line-height:1.8}.weave .plotin{font-size:16px;line-height:1.85}
+@media(pointer:fine){#side .plotin,#side .add,#side .qadd textarea,#side .qadd input,#side .memoEd textarea{font-size:14.5px}#side .stEd [data-sk=t]{font-size:16px}#side .sceneWindow .memoEd.scEd{padding-top:9.6px}#side .memoEd.scEd textarea,#side .memoEd.mmEd textarea,#side .memoEd.frEd textarea{line-height:1.75}}
+@media(pointer:coarse){#side .memoEd.frEd{padding-top:12px}#side .sceneWindow .memoEd.scEd{padding-top:7.5px}}
 </style>
 </head>
 <body spellcheck="false">
@@ -1652,10 +1658,11 @@ function vWeave(){
 }
 /* 끌어서 순서 바꾸기: 장면·메모·복선·설정·조각이 함께 쓴다. 묶음 안에서만 자리를 바꾼다 */
 const ogrip=`<button class="grip" data-og aria-label="끌어서 순서 바꾸기. 위아래 화살표 키로도 옮길 수 있습니다">${I.grip}</button>`;
-const olist=(k,rows)=>rows.length?`<div class="olist" data-ord="${k}">${rows.map(([id,h])=>`<div class="ordr" data-oid="${id}">${h}${ogrip}</div>`).join('')}</div>`:'';
+const olist=(k,rows)=>rows.length?`<div class="olist" data-ord="${k}">${rows.map(([id,h])=>`<div class="ordr" data-oid="${id}">${h}${k==='cast'?'':ogrip}</div>`).join('')}</div>`:'';
 const noteList=k=>[...T().notes,...db.notes].filter(n=>n.k===k).sort((a,b)=>a.done-b.done||byOrd((a,b)=>k==='set'?a.t.localeCompare(b.t,'ko'):0)(a,b));
 function reorder(kind,ids){
  if(kind==='scene'){const c=CH(),set=new Set(ids),q=ids.slice();c.scenes=c.scenes.map(id=>set.has(id)?q.shift():id);touchR(T())}
+ else if(kind==='cast'){const r=T(),set=new Set(ids);r.castBy=[...ids,...(r.castBy||[]).filter(id=>!set.has(id))];const q=ids.filter(id=>r.cast.includes(id)),mv=new Set(q);r.cast=r.cast.map(id=>mv.has(id)?q.shift():id);touchR(r)}
  else if(kind==='smemo'){const s=Object.values(db.scenes).find(s=>s.memos?.some(m=>m.id===ids[0]));if(s)setMemos(s,ids.map(i=>s.memos.find(m=>m.id===i)))}
  else if(kind==='scat'){const r=T(),L=catsOf(r);r.cats=ids.map(x=>L[+x.slice(2)]);touchR(r)}
  else if(kind==='ntag'){const L=T().ntags;T().ntags=ids.map(x=>L[+x.slice(2)])}
@@ -1663,7 +1670,7 @@ function reorder(kind,ids){
  else{const all=kind==='frag'?frags():noteList(kind),m=new Map(all.map(x=>[x.id,x])),set=new Set(ids),q=ids.slice();all.map(x=>set.has(x.id)?m.get(q.shift()):x).forEach((x,i)=>x.ord=i)}
  Store.touch();
 }
-function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='ftag'||kind==='ntag')drawTagEdit();else if(kind==='scat')drawCats();else if(kind==='scene'||kind==='frag')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
+function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q=>[q,$(q)?.scrollTop||0]);if(kind==='frag'&&!V.story)pFrag();else if(kind==='smemo')drawMemos();else if(kind==='ftag'||kind==='ntag')drawTagEdit();else if(kind==='scat')drawCats();else if(kind==='scene'||kind==='frag'||kind==='cast')sideIn();else redoNotes();if(kind==='scene'&&V.mode==='weave')vWeave();S.forEach(([q,y])=>{const e=$(q);if(e&&y)e.scrollTop=y})}
 document.addEventListener('pointerdown',e=>{
  const g=e.target.closest?.('[data-og]');if(!g||e.button)return;e.preventDefault();
  const row=g.closest('.ordr'),box=row.parentNode,sc=box.closest('.sidein,.in,.scroll'),kind=box.dataset.ord,rows=[...box.children],from=rows.indexOf(row),y0=e.clientY,s0=sc.scrollTop,b0=box.getBoundingClientRect().top,R0=rows.map(x=>{const b=x.getBoundingClientRect();return {top:b.top-b0,bot:b.bottom-b0,mid:(b.top+b.bottom)/2-b0}});
@@ -1671,7 +1678,7 @@ document.addEventListener('pointerdown',e=>{
  const upd=()=>{const dy=cy-y0+sc.scrollTop-s0;if(!on&&Math.abs(dy)<5)return;if(!on){on=true;row.classList.add('drag');line=document.createElement('i');line.className='oline';box.append(line)}
   row.style.transform=`translateY(${dy}px)`;const m=R0[from].mid+dy,o=R0.filter((_,i)=>i!==from);to=o.filter(x=>x.mid<m).length;line.style.top=(to?o[to-1].bot:0)+'px'};
  const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+50&&cy<y0?-8:cy>b.bottom-50&&cy>y0?8:0;if(on&&d){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
- const mv=v=>{cy=v.clientY;upd()},fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on)return;line.remove();row.classList.remove('drag');row.style.transform='';if(ok&&to!==from){const ids=rows.map(x=>x.dataset.oid);ids.splice(to,0,ids.splice(from,1)[0]);reorder(kind,ids);redrawList(kind)}};
+ const mv=v=>{cy=v.clientY;upd()},fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on)return;/* 이름을 끌어 옮긴 뒤의 클릭이 고치는 창을 열지 않게 한다 */const no=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60);line.remove();row.classList.remove('drag');row.style.transform='';if(ok&&to!==from){const ids=rows.map(x=>x.dataset.oid);ids.splice(to,0,ids.splice(from,1)[0]);reorder(kind,ids);redrawList(kind)}};
  const u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x);
 });
 function moveScene(id,chId,i){const r=T();r.chapters.forEach(c=>{const k=c.scenes.indexOf(id);if(k>=0){c.scenes.splice(k,1);if(c.id===chId&&k<i)i--}});r.chapters.find(c=>c.id===chId).scenes.splice(i,0,id);touchR(r);Store.touch()}
@@ -1914,9 +1921,11 @@ function side(k){if(wide())V.sidew=k;else V.side=k;let e=$('#side');if(!k){close
  e.innerHTML=`<div class="sidetop">${tabs.map(([a,n])=>`<button data-a="sideTab" data-k="${a}" data-keep class="${a===V.cur?'on':''}">${n}</button>`).join('')}${wide()?'':`<button class="ic" data-a="sideX" data-keep aria-label="닫기">${I.x}</button>`}</div><div class="sidein"></div>`;$('[data-a=side]')?.classList.add('on');sideIn();strip();if(!wide()&&lastTA)keep(lastTA)}
 function closeSide(){V.side=null;const e=$('#side');if(e){const d=document.createElement('div');d.id='sidebox';e.replaceWith(d)}$('[data-a=side]')?.classList.remove('on');strip()}
 let sbk='frag';
+/* 옆 칸 인물의 차례. 손으로 옮긴 뒤에는(castBy) 어느 장면에서나 그 차례이고, 새로 넣은 인물은 맨 아래에 온다 */
+function castOrder(r,s){const ids=[...new Set([...(s?s.people:[]),...r.cast])].filter(id=>P(id)&&(!extra(P(id))||P(id).only===r.id)),at=id=>{const i=(r.castBy||[]).indexOf(id);return i<0?1e6:i};return r.castBy?ids.sort((a,b)=>at(a)-at(b)):ids}
 function sideIn(){drawn++;const el=$('#side .sidein'),r=T();if(!el)return;el.style.setProperty('--pt',getComputedStyle(el).paddingTop);const k=V.cur,s=db.scenes[V.sc];el.scrollTop=0;
  if(k==='plot')el.innerHTML=plotHTML(r);
- else if(k==='people'){const ids=[...new Set([...(s?s.people:[]),...r.cast])].filter(id=>P(id)&&(!extra(P(id))||P(id).only===r.id));el.innerHTML=(ids.map(id=>{const p=P(id),e=eff(r,p),o=r.over[id]||{};return `<div class="who" data-a="extra" data-id="${id}"><div class="btw"><h3>${esc(nameOf(e))}</h3><button class="ic" data-a="extra" data-id="${id}" aria-label="${esc(nameOf(e))} 고치기">${I.more}</button></div>${(e.line||'').trim()?`<p class="wl ${(o.line||'').trim()?'ov':''}">${esc(e.line)}</p>`:''}<dl>${PF.filter(([f])=>f!=='keys'&&f!=='line'&&(e[f]||'').trim()).map(([f,n])=>`<dt>${n}</dt><dd class="${(o[f]||'').trim()?'ov':''}">${esc(e[f])}</dd>`).join('')}</dl></div>`}).join('')||'<p class="empty">나오는 인물을 골라 두면 쓰면서 말투와 관계를 볼 수 있습니다.</p>')+`<button class="a" data-a="cast">인물 고르기</button>${exForm()}`}
+ else if(k==='people'){const ids=castOrder(r,s);el.innerHTML=(olist('cast',ids.map(id=>{const p=P(id),e=eff(r,p),o=r.over[id]||{};return [id,`<div class="who" data-a="extra" data-id="${id}"><div class="btw"><h3 ${ids.length>1?'data-og tabindex="0" title="끌어서 순서 바꾸기"':''}>${esc(nameOf(e))}</h3><button class="ic" data-a="extra" data-id="${id}" aria-label="${esc(nameOf(e))} 고치기">${I.more}</button></div>${(e.line||'').trim()?`<p class="wl ${(o.line||'').trim()?'ov':''}">${esc(e.line)}</p>`:''}<dl>${PF.filter(([f])=>f!=='keys'&&f!=='line'&&(e[f]||'').trim()).map(([f,n])=>`<dt>${n}</dt><dd class="${(o[f]||'').trim()?'ov':''}">${esc(e[f])}</dd>`).join('')}</dl></div>`]}))||'<p class="empty">나오는 인물을 골라 두면 쓰면서 말투와 관계를 볼 수 있습니다.</p>')+`<button class="a" data-a="cast">인물 고르기</button>${exForm()}`}
  else if(k==='set'){el.innerHTML=setHTML(r,s);setKey=hitKey(r,s)}
  else if(k==='memo')el.innerHTML=notesHTML(r,1)
  else el.innerHTML=`<div class="seg sheetseg">${BK.slice(0,2).map(([a,n])=>`<button data-a="sbk" data-k="${a}" data-keep class="${sbk===a?'on':''}">${n}</button>`).join('')}</div>`+(sbk==='frag'?fragHTML(r):db.words.length?`<p class="t">누르면 커서 자리에 들어갑니다.</p>${db.words.map(w=>`<button class="note" data-a="useWord" data-id="${w.id}" data-keep><span class="s" style="font-size:17px">${esc(w.w)}</span>${w.mean?`<span class="t">${esc(w.mean)}</span>`:''}</button>`).join('')}`:'<p class="empty">수첩에 담은 어휘를 여기서 꺼내 쓸 수 있습니다.</p>');
@@ -1992,7 +2001,7 @@ function catPop(d,b){
  $('#ctN').onsubmit=e=>{e.preventDefault();const i=$('#ctN input'),n=i.value.trim(),r=T(),L=catsOf(r);if(!n)return;if(!L.includes(n)){L.splice(L.indexOf('기타'),0,n);r.cats=L;touchR(r);Store.touch()}i.value='';drawCats();placePop();i.focus({preventScroll:true})}
 }
 /* 메모(나를 위한 말, 거둘 복선)와 설정(쓰면서 찾아보는 자료)은 쓰임이 달라 칸을 나눈다 */
-const setRow=n=>`<button class="note" data-a="setOpen" data-id="${n.id}"><span class="s${n.t.trim()?'':' noT'}" style="font-size:17px">${esc(n.t.trim()||'무제')}</span>${n.x.trim()?`<span class="stX">${esc(n.x.trim())}</span>`:''}</button>`;
+const setRow=n=>`<button class="note" data-a="setOpen" data-id="${n.id}"><span class="s${n.t.trim()?'':' noT'}" style="font-size:16px">${esc(n.t.trim()||'무제')}</span>${n.x.trim()?`<span class="stX">${esc(n.x.trim())}</span>`:''}</button>`;
 const plotBox=(r,ph='어떤 이야기인지, 어디로 향하는지 떠오르는 만큼만')=>ta('data-r="plot" class="s plotin" aria-label="줄거리"',r.plot,ph);
 /* 쓰면서 보는 줄거리: 이번 화에 쓸 것, 아직 쓰지 않은 카드, 전체 줄거리, 바로 앞의 글 */
 let expandedChapter=null;
