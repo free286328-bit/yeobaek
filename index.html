@@ -1754,13 +1754,73 @@ function vWrite(){
 function after(c,i){const any=c.scenes.some(x=>db.scenes[x].done),go=c.scenes.filter((x,k)=>{const s=db.scenes[x];return s.jot.trim()&&!s.body.trim()?any&&!s.done:k>=i});c.scenes=c.scenes.filter(x=>!go.includes(x));return go}
 function cutMenu(){const r=T(),t=lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`);if(!t)return;const id=t.dataset.b,at=t.selectionStart,n=r.chapters.indexOf(CH())+1;
  menu('',[['여기서 다음 화로',`커서 뒤의 글이 ${n+1}화가 됩니다`,()=>cut(id,at,true)],['여기서 장면 바꾸기','＊＊＊',()=>cut(id,at,false)],...(n>1?[[`${n-1}화와 합치기`,'',()=>joinCh(n-1)]]:[])])}
-function cut(id,at,ch){const r=T(),c=chOf(r,id),s=db.scenes[id],prev=structuredClone(r.chapters),was=s.body,i=c.scenes.indexOf(id),a=was.slice(0,at).replace(/\n+$/,''),b=was.slice(at).replace(/^\n+/,'');let mvp=[];
+/* 나눌 때 피드백도 글을 따라간다. 나눈 자리에 걸친 피드백은 양쪽에 나누어 달고, 화가 갈리면 두 화에 하나씩 남긴다 */
+const lineN=t=>t.split('\n').length-1;
+/* 예전 글(base)에서, 지금 글(was)의 at에 해당하는 자리를 찾아 둘로 나눈다 */
+function cutBase(base,was,at){
+ let p;if(base.startsWith(was.slice(0,at)))p=at;else if(base.endsWith(was.slice(at)))p=base.length-(was.length-at);
+ else{const L=lineN(was.slice(0,at)),col=at-(was.lastIndexOf('\n',at-1)+1),bl=base.split('\n');let i=0,j=0;p=base.length;
+  const off=k=>bl.slice(0,k).reduce((n,x)=>n+x.length+1,0);
+  for(const [t] of lcs(bl,was.split('\n'))){if(t!=='-'&&j===L){p=off(i)+(t==='='?col:0);break}if(t!=='+')i++;if(t!=='-')j++}p=Math.min(p,base.length)}
+ return [base.slice(0,p).replace(/\n+$/,''),base.slice(p).replace(/^\n+/,'')]
+}
+/* k: 새로 생긴 화(없으면 장면만 나눔). t: 글을 나눈 장면 {s,n,was,at}. chWas·chAt: 나누기 전 화의 글과 나눈 자리 */
+function splitFixes(c,k,t,chWas,chAt){
+ if(t){const {s,n,was,at}=t,a=s.body.length,lead=was.length-n.body.length;
+  t.place=x=>{
+   if(Number.isInteger(x.hole))return x.hole<=at?[{...x,hole:Math.min(x.hole,a)},null]:[null,{...x,hole:Math.max(0,x.hole-lead)}];
+   const i=markPos(x,was),q=x.quote;
+   if(i<0){if(!q||s.body.includes(q)||!n.body.includes(q))return [x,null];const j=n.body.indexOf(q);return [null,{...x,pos:j===n.body.lastIndexOf(q)?j:-1}]}
+   const end=i+q.length;if(end<=a)return [x,null];if(i>=lead)return [null,{...x,pos:i-lead}];
+   const f=was.slice(i,a).trimEnd(),from=Math.max(i,lead),g=was.slice(from,end),h=g.trimStart();
+   return [f.trim()?{...x,pos:i,quote:f}:null,h.trim()?{...x,pos:from-lead+g.length-h.length,quote:h}:null]
+  };
+  const front=[];
+  for(const m of s.marks){const [f,g]=t.place(m);let bf,bb,gone=0;
+   if(m.base!=null){[bf,bb]=cutBase(m.base,was,at);gone=lineN(m.base.slice(0,m.base.length-bb.length))}
+   if(f&&(!g||m.done)){front.push({...(m.done?m:f),...(bf==null?{}:{base:bf})});continue}
+   const B=g&&{...g,...(bb==null?{p:lineN(n.body.slice(0,Math.max(0,g.pos)))}:{base:bb,p:Math.max(0,(m.p||0)-gone)}),n:lineN(g.quote)+1};
+   if(!f){if(B)n.marks.push(B);else front.push(m);continue}
+   if(k){front.push({...f,n:lineN(f.quote)+1,...(bf==null?{}:{base:bf})});n.marks.push({...B,id:uid()});continue}
+   const {pos,p,n:_,...e}=m;if(e.base!=null)e.base=c.scenes.filter(i=>i!==n.id).map(i=>i===s.id?m.base:db.scenes[i].body).filter(b=>b.trim()).join('\n\n');
+   (c.picks??=[]).push({...e,cutNew:1,quote:f.quote+'\n\n'+g.quote,ranges:[{sid:s.id,pos:f.pos,quote:f.quote},{sid:n.id,pos:g.pos,quote:g.quote}]})
+  }
+  s.marks=front
+ }
+ if(!c.picks?.length)return;const stay=[],go=[];
+ for(const m of c.picks){
+  if(m.cutNew){delete m.cutNew;stay.push(m);continue}
+  if(!m.ranges){stay.push(m);continue}
+  const rs=t?m.ranges.flatMap(x=>{if(x.sid!==t.s.id)return [x];const [f,g]=t.place(x);return [f&&{...f,sid:t.s.id},g&&{...g,sid:t.n.id}].filter(Boolean)}):m.ranges;
+  const mk=(o,l,b)=>({...m,...o,ranges:l,quote:m.done?m.quote:l.map(x=>x.quote).join('\n\n'),...(b!=null?{base:b}:{})});
+  if(!k){stay.push(mk({},rs));continue}
+  const [bf,bb]=m.base!=null?cutBase(m.base,chWas,chAt):[],B=rs.filter(x=>k.scenes.includes(x.sid)),A=rs.filter(x=>!k.scenes.includes(x.sid)),live=A.some(x=>c.scenes.includes(x.sid));
+  if(!B.length||live&&m.done)stay.push(mk({},rs,bf));else if(!live)go.push(mk({},rs,bb));else{stay.push(mk({},A,bf));go.push(mk({id:uid()},B,bb))}
+ }
+ c.picks=stay;if(go.length)k.picks=go
+}
+/* 고치던 화를 나누면 새 화도 고치기를 이어 간다. 비교할 초고도 앞뒤로 나누고, 온전한 초고는 그대로 둔다 */
+function splitDraft(c,k,t){
+ if(!c.rev)return [];k.rev={...c.rev};const d=snaps.find(x=>x.id===c.rev.draft);if(!d||d.scenes.some(x=>!x.id))return [];
+ const f=[],g=[];for(const x of d.scenes){if(t&&x.id===t.s.id){const [p,q]=cutBase(x.body,t.was,t.at);f.push({...x,body:p});if(q.trim())g.push({id:t.n.id,body:q,jot:''})}else(k.scenes.includes(x.id)||!c.scenes.includes(x.id)&&g.length?g:f).push({...x})}
+ const mk=(ch,l,w)=>putSnap({...d,id:uid(),ch,label:`${d.label} · ${w}`,scenes:l}),a=mk(c.id,f,'나눈 앞부분'),b=mk(k.id,g,'나눈 뒷부분');c.rev={...c.rev,draft:a.id};k.rev.draft=b.id;return [a,b]
+}
+/* 이미 나뉜 장면부터 통째로 다음 화로 */
+function splitCh(id){const r=T(),c=chOf(r,id),i=c?c.scenes.indexOf(id):0;if(i<1)return;const prev=structuredClone(r.chapters),chWas=chText(c),chAt=c.scenes.slice(0,i).map(x=>db.scenes[x].body).filter(b=>b.trim()).join('\n\n').length;
+ takeSnap(c,'화 나누기 전',true);const rest=after(c,i),k={id:uid(),title:'',todo:'',scenes:rest},mvp=r.parts.filter(p=>p.ch===c.id&&!p.done);r.chapters.splice(r.chapters.indexOf(c)+1,0,k);
+ if(rest.includes(c.cur)){k.cur=c.cur;delete c.cur;if(c.wrote){k.wrote=c.wrote;delete c.wrote}}mvp.forEach(p=>p.ch=k.id);
+ splitFixes(c,k,null,chWas,chAt);const ds=splitDraft(c,k,null),sig=()=>JSON.stringify(r.chapters),was=sig();
+ V.ch=k.id;V.sc=id;touchR(r);Store.touch();Store.flush();cc.clear();render();focusScene(id,0);
+ toast(`${r.chapters.indexOf(k)+1}화로 나눴습니다`,'되돌리기',()=>{if(T()!==r||sig()!==was){toast('그 뒤에 고친 것이 있어서 되돌리지 않았습니다');return}r.chapters=prev;ds.forEach(dropSnap);mvp.forEach(p=>p.ch=c.id);V.ch=c.id;V.sc=id;touchR(r);Store.touch();cc.clear();render();focusScene(id,0)})}
+function cut(id,at,ch){const r=T(),c=chOf(r,id),s=db.scenes[id],prev=structuredClone(r.chapters),marks0=structuredClone(s.marks),was=s.body,chWas=chText(c),i=c.scenes.indexOf(id),a=was.slice(0,at).replace(/\n+$/,''),b=was.slice(at).replace(/^\n+/,'');let mvp=[];
  if(!a.trim()&&(!ch||!i)){toast(ch?'커서 앞에 글이 있어야 나눌 수 있습니다':'커서를 나눌 자리에 두고 눌러 주세요');focusScene(id,at);return}
  takeSnap(c,ch?'화 나누기 전':'장면 바꾸기 전',true);
+ const pre=c.scenes.slice(0,i).map(x=>db.scenes[x].body).filter(x=>x.trim()),chAt=pre.reduce((m,x)=>m+x.length+2,0)+at;let ds=[],k=null;
  const n=mkScene({st:r.id,body:b,people:s.people.slice()});s.body=a;putScene(n);Store.touch(id);
- if(ch){const rest=after(c,i+1);const k={id:uid(),title:'',todo:'',scenes:[n.id,...rest]};r.chapters.splice(r.chapters.indexOf(c)+1,0,k);if(rest.includes(c.cur)){k.cur=c.cur;delete c.cur;if(c.wrote){k.wrote=c.wrote;delete c.wrote}}mvp=r.parts.filter(p=>p.ch===c.id&&!p.done);mvp.forEach(p=>p.ch=k.id);V.ch=k.id}else c.scenes.splice(i+1,0,n.id);
+ if(ch){const rest=after(c,i+1);k={id:uid(),title:'',todo:'',scenes:[n.id,...rest]};r.chapters.splice(r.chapters.indexOf(c)+1,0,k);if(rest.includes(c.cur)){k.cur=c.cur;delete c.cur;if(c.wrote){k.wrote=c.wrote;delete c.wrote}}mvp=r.parts.filter(p=>p.ch===c.id&&!p.done);mvp.forEach(p=>p.ch=k.id);V.ch=k.id}else c.scenes.splice(i+1,0,n.id);
+ const t={s,n,was,at};splitFixes(c,k,t,chWas,chAt);if(k)ds=splitDraft(c,k,t);const sig=()=>JSON.stringify([s.marks,n.marks,c.picks,k?.picks]),fx=sig();
  V.sc=V.fresh=n.id;touchR(r);Store.touch();Store.flush();cc.clear();render();focusScene(n.id,0);
- toast(ch?`${r.chapters.findIndex(k=>k.id===V.ch)+1}화로 나눴습니다`:'장면을 바꿨습니다','되돌리기',()=>{if(n.body!==b||s.body!==a){toast('그 뒤에 고친 글이 있어서 되돌리지 않았습니다');return}r.chapters=prev;mvp.forEach(p=>p.ch=c.id);s.body=was;dropScene(n.id);Store.touch(id);V.ch=c.id;V.sc=id;touchR(r);cc.clear();render();focusScene(id,at)})}
+ toast(ch?`${r.chapters.findIndex(k=>k.id===V.ch)+1}화로 나눴습니다`:'장면을 바꿨습니다','되돌리기',()=>{if(n.body!==b||s.body!==a||sig()!==fx){toast('그 뒤에 고친 것이 있어서 되돌리지 않았습니다');return}r.chapters=prev;ds.forEach(dropSnap);mvp.forEach(p=>p.ch=c.id);s.body=was;s.marks=marks0;dropScene(n.id);Store.touch(id);V.ch=c.id;V.sc=id;touchR(r);cc.clear();render();focusScene(id,at)})}
 function joinCh(i){const r=T(),c=r.chapters[i],p=r.chapters[i-1],f=c.scenes[0],q=curOf(c);p.scenes.push(...c.scenes);if(q){p.cur=q.id;p.wrote=c.wrote}if(c.title&&!p.title)p.title=c.title;p.todo=[p.todo,c.todo].filter(x=>(x||'').trim()).join('\n');r.chapters.splice(i,1);snaps.filter(s=>s.ch===c.id).forEach(s=>{s.ch=p.id;Store.snapPut.add(s)});r.parts.forEach(x=>{if(x.ch===c.id)x.ch=p.id});if(c.picks?.length)p.picks=[...(p.picks||[]),...c.picks];V.ch=p.id;V.sc=f;touchR(r);Store.touch();cc.clear();render();toast('합쳤습니다')}
 const wbar=(r,c,i,many)=>`<div class="bar"><button data-a="side" data-keep class="${(wide()?V.sidew:V.side)?'on':''}">참고</button><button data-a="q" data-v="“”" data-keep aria-label="큰따옴표" title="Ctrl+'">“ ”</button><button data-a="q" data-v="‘’" data-keep aria-label="작은따옴표" title="Ctrl+Shift+'">‘ ’</button><button data-a="q" data-v="..." data-keep aria-label="말줄임표" title="Ctrl+.">...</button><button data-a="q" data-v="[]" data-keep aria-label="표현 비워 두기" title="표현 비워 두기">[ ]</button><button class="br" data-a="brk" data-keep aria-label="장면 바꾸기" title="장면 바꾸기 (Ctrl+8)">＊＊＊</button>${many?`<button class="nr" data-a="chGo" data-d="-1" aria-label="이전 화" ${i?'':'style="visibility:hidden"'}>‹</button><span class="st nr">${i+1}화</span><button class="nr" data-a="chGo" data-d="1" aria-label="다음 화" ${r.chapters[i+1]?'':'style="visibility:hidden"'}>›</button>`:''}<span class="sp"></span><button class="pcx" data-a="only" data-keep></button><span class="st" id="st"></span></div>`;
 const cc=new Map();let stT='저장됨';
@@ -1834,7 +1894,14 @@ function curlStory(){const r=T(),ids=flat(r).filter(id=>/["'＇]/.test(db.scenes
 function put(txt,to){const t=to||(lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`));if(!t)return;t.focus({preventScroll:true});let v=txt;const sel=t.value.slice(t.selectionStart,t.selectionEnd),pair=txt==='“”'||txt==='‘’'||txt==='[]';if(pair)v=txt[0]+sel+txt[1];if(!document.execCommand('insertText',false,v)){t.setRangeText(v,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new InputEvent('input',{bubbles:true}))}if(pair&&!sel)t.setSelectionRange(t.selectionStart-1,t.selectionStart-1);if(txt==='[]'&&!sel)toast('느낌만 적고 ‘고치기’에서 다시 찾아보세요.')}
 function jump(id,a,b){const r=T(),c=chOf(r,id);if(!c)return;V.sc=id;nav({mode:'write',ch:c.id,sc:id});focusScene(id,a,b)}
 function scMenu(id){const r=T(),c=chOf(r,id),i=c.scenes.indexOf(id),s=db.scenes[id];
- menu('장면이 바뀌는 곳',[...(i?[['나누지 않고 잇기','앞뒤 글을 하나로',()=>{const p=db.scenes[c.scenes.slice(0,i).reverse().find(x=>db.scenes[x].body.trim())||c.scenes[i-1]];takeSnap(c,'장면 합치기 전');const cut=p.body.length+2;p.body=[p.body.replace(/\n+$/,''),s.body].filter(Boolean).join('\n\n');p.jot=[p.jot,s.jot].filter(Boolean).join('\n');setMemos(p,[...memosOf(p),...memosOf(s)]);p.place=p.place||s.place;p.people=[...new Set([...p.people,...s.people])];p.marks.push(...s.marks);c.scenes.splice(i,1);relink(c,i,id,p.id);dropScene(id);Store.touch(p.id);touchR(r);V.sc=p.id;render();focusScene(p.id,Math.min(cut,p.body.length))}]]:[]),['여기부터 다음 화로','',()=>A.splitCh({id})],['아래 장면 삭제','휴지통으로',()=>{trashScene(id);render()},1]])}
+ menu('장면이 바뀌는 곳',[...(i?[['나누지 않고 잇기','앞뒤 글을 하나로',()=>{const p=db.scenes[c.scenes.slice(0,i).reverse().find(x=>db.scenes[x].body.trim())||c.scenes[i-1]];takeSnap(c,'장면 합치기 전');const cut=p.body.length+2,A=p.body.replace(/\n+$/,''),glue=(x,y)=>[x,y].filter(Boolean).join('\n\n');joinFixes(c,p,s,A,glue);p.body=glue(A,s.body);p.jot=[p.jot,s.jot].filter(Boolean).join('\n');setMemos(p,[...memosOf(p),...memosOf(s)]);p.place=p.place||s.place;p.people=[...new Set([...p.people,...s.people])];c.scenes.splice(i,1);relink(c,i,id,p.id);dropScene(id);Store.touch(p.id);touchR(r);V.sc=p.id;render();focusScene(p.id,Math.min(cut,p.body.length))}]]:[]),['여기부터 다음 화로','',()=>splitCh(id)],['아래 장면 삭제','휴지통으로',()=>{trashScene(id);render()},1]])}
+/* 두 장면을 하나로 이을 때 뒤 장면의 피드백을 옮긴 자리로 맞춘다 */
+function joinFixes(c,p,s,A,glue){
+ const off=A?A.length+2:0,ln=off?lineN(A)+2:0,mv=x=>{const i=markPos(x,s.body);if(Number.isInteger(x.hole))x.hole+=off;else if(i>=0)x.pos=i+off;else x.pos=-1};
+ p.marks.forEach(m=>{const i=markPos(m,p.body);if(!m.done&&i>=0)m.pos=i;if(m.base!=null)m.base=glue(m.base.replace(/\n+$/,''),s.body)});
+ s.marks.forEach(m=>{mv(m);if(Number.isInteger(m.p))m.p+=ln;if(m.base!=null)m.base=glue(A,m.base)});p.marks.push(...s.marks);
+ (c.picks||[]).forEach(m=>(m.ranges||[]).forEach(x=>{if(x.sid===s.id){mv(x);x.sid=p.id}}))
+}
 const relink=(c,i,from,to)=>{const n=db.scenes[c.scenes[i]];if(n&&n.links[from])n.links[to]=n.links[from]};
 /* 곁: 쓰면서 보는 것 */
 /* 곁: 쓰면서 보는 것 */
