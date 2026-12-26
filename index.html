@@ -698,8 +698,6 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .olist.sorting>.ordr:not(.drag){transition:transform .16s var(--ease),opacity .06s}.under{opacity:0!important}
 .ordr.drag,.card.drag{background:none;box-shadow:none;border-color:transparent}.ordr.drag::before,.card.drag::before{content:"";position:absolute;inset:-1px -12px;z-index:-1;background:var(--paper);border-radius:8px;box-shadow:0 0 0 1px var(--acc),0 14px 30px -18px rgba(0,0,0,.7)}
 .ordr.drag::after,.card.drag::after{content:"";position:absolute;inset:-25px -12px;z-index:-2;pointer-events:none;--k:var(--bg);background:linear-gradient(transparent,var(--k) 24px,var(--k) calc(100% - 24px),transparent)}#side .ordr.drag::after{--k:var(--side)}#sheet .ordr.drag::after{--k:var(--paper)}
-/* 메모가 있는 장면은 글 아래에 개수를 보인다. 지금 쓰는 장면은 바로 아래에 메모가 펼쳐져 있어 뺀다(사용자 요청) */
-.sceneMemo{display:block;margin-top:2px;font-size:12.5px;line-height:1.6;color:var(--mute)}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
 </style>
 </head>
@@ -2105,7 +2103,7 @@ function sceneRows(c){
   return [x.id,`<div class="pr ckr${cur?' here':''}">
   <button class="sceneCheck" data-a="planDone" data-id="${x.id}" data-keep aria-pressed="${x.done}" aria-label="${number}번째 장면 완료 표시"><span class="ck ${x.done?'on':''}"></span></button>
   <button class="sceneText" data-a="${cur||x.done?'card':'sceneSel'}" data-id="${x.id}" data-keep ${cur?'aria-current="step"':''}>
-  <span class="sceneLine${x.done?' dn':''}"><small>${number}</small>${esc(x.jot)}</span>${!cur&&memosOf(x).length?`<span class="sceneMemo">메모 ${memosOf(x).length}</span>`:''}</button>
+  <span class="sceneLine${x.done?' dn':''}"><small>${number}</small>${esc(x.jot)}</span></button>
   ${cur?`<button class="a toRough" data-a="toRough" ${roughLab(x)}</button>`:''}${cur||x.done?'':`<button class="sceneMore" data-a="card" data-id="${x.id}" aria-label="${number}번째 장면 고치기" title="장면 고치기">${I.more}</button>`}</div>`]
  });
  return header+`<div class="${all?'allScenes':'nearScenes'}">${olist('scene',items)}</div>`
