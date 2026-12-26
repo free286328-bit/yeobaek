@@ -2148,7 +2148,7 @@ const memoScene=b=>db.scenes[b.closest('[data-memos]')?.dataset.memos];
 function addMemo(d,b){
  const box=(b||document.activeElement).closest('[data-memos]'),s=box&&db.scenes[box.dataset.memos],t=box&&$('#memoIn',box);if(!s||Store.closed)return;
  const x=t.value.trim();if(!x)return t.focus();
- setMemos(s,[...memosOf(s),{id:uid(),x,tags:draftOf(s.id).tags}]);setDraft(s.id,null);
+ /* 새로 적은 것은 조각·메모처럼 맨 위 */setMemos(s,[{id:uid(),x,tags:draftOf(s.id).tags},...memosOf(s)]);setDraft(s.id,null);
  const foc=document.activeElement===t;$('.memoNew',box).innerHTML=memoIn(s);drawMemos();
  const n=$('#memoIn',box);grow(n);if(foc)n.focus({preventScroll:true});revealField();toast('남겼습니다')
 }
