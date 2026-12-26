@@ -692,6 +692,11 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 #pop.ed .tgk:not(:has(button.tgd)) .chip{cursor:default;touch-action:auto}
 .tgk.rn .chip{color:transparent!important;white-space:pre;min-width:34px;box-shadow:inset 0 0 0 1px var(--acc)!important}.tgk input{position:absolute;left:11px;top:0;height:27px;min-height:0;width:calc(100% - 46px);padding:0;border:0;background:none;font-size:13px;letter-spacing:.02em;color:var(--ink)}
 @media(hover:hover){#pop.ed button.tgd:hover{opacity:1;color:var(--ink)}}@media(pointer:coarse){.tgd{width:21px}.tgk input{width:calc(100% - 48px)}.tgk.rn .chip,.tgk input{font-size:16px}}
+/* 눌러서 고칠 때 태그와 밑줄, 오른쪽 단추가 움직이지 않게 보는 모습과 같은 자리에 둔다(사용자 요청) */
+#side .frEd .edFoot,.ntEd .edFoot,.mmEd .edFoot{min-height:0}
+#side .frEd .tagX,.ntEd .tagX,.mmEd .tagX{margin:-2.8px 0 -2.7px -11px}
+#side .frEd .edM,#side .frEd .scX{margin-top:-7.5px;position:relative;left:5px}.ntEd .edM,.ntEd .scX,.mmEd .scX{margin-top:-5.5px;position:relative;left:5px}
+@media(pointer:fine){#side .memoEd.frEd{padding-bottom:14.6px}.memoEd.ntEd,.memoEd.mmEd{padding-bottom:12.6px}}
 </style>
 </head>
 <body spellcheck="false">
@@ -1351,24 +1356,24 @@ function drawPop(ed,keep){
  const p=$('#pop');if(!p)return;const S=TS[popK],W=popK==='cat'?'종류':'태그',L=S.shown(),on=S.sel(),v=keep?$('#tgN input',p)?.value||'':'',y=$('.in',p)?.scrollTop||0;if(!L.length)ed=false;if(ed)p.dataset.ed=1;
  p.classList.toggle('ed',!!ed);
  p.innerHTML=`${L.length?`<div class="popH"><span>${W}</span><button type="button" class="a popEd" data-keep>${ed?'완료':'편집'}</button></div>`:''}<div class="in"><div class="chips memoTags">${L.map(t=>`<span class="tgk" data-t="${esc(t)}"><button type="button" class="chip ${on.includes(t)?'got':''}" data-a="${S.act}" data-t="${esc(t)}" data-keep>${esc(t)}</button>${S.fixed?.(t)?'<i class="tgd"></i>':`<button type="button" class="tgd" data-keep aria-label="‘${esc(t)}’ ${W} 삭제">${I.x}</button>`}</span>`).join('')}</div></div><form class="qadd" id="tgN"><input placeholder="새 ${W}를 적고 Enter" aria-label="새 ${W}" autocomplete="off" enterkeyhint="done"></form>`;
- $('#tgN input').value=v;popMode(ed);const e=$('.popEd',p);if(e)e.onclick=()=>{if(p.contains(document.activeElement))document.activeElement.blur();const on=!p.classList.contains('ed');if(on)p.dataset.ed=1;p.classList.toggle('ed',on);$('.popEd',p).textContent=on?'완료':'편집';popMode(on)};
+ $('#tgN input').value=v;popMode(ed);const e=$('.popEd',p);if(e)e.onclick=()=>{if(now()-(p.edAt||0)<250)return;p.edAt=now();if(p.contains(document.activeElement))document.activeElement.blur();const on=!p.classList.contains('ed');if(on)p.dataset.ed=1;p.classList.toggle('ed',on);$('.popEd',p).textContent=on?'완료':'편집';popMode(on)};
  $('#tgN').onsubmit=ev=>{ev.preventDefault();const i=$('#tgN input'),A=S.list(),N=popK==='cat'?[i.value.trim()].filter(Boolean):cleanTags(i.value);if(!N.length)return;
   if(popK==='cat'){N.forEach(t=>A.includes(t)||A.splice(A.includes('기타')?A.indexOf('기타'):A.length,0,t));S.put(A);p.dataset.ed=1}else N.forEach(t=>A.includes(t)||A.push(t));
-  Store.touch();/* 만들기만 하고 글에 붙이지 않는다(사용자 요청). 붙이는 것은 태그를 눌렀을 때만 */if(popK==='note')drawNoteTags();else if(popK==='frag')drawTags();drawPop(p.classList.contains('ed'));$('#tgN input').focus({preventScroll:true})};
+  Store.touch();/* 만들기만 하고 글에 붙이지 않는다(사용자 요청). 붙이는 것은 태그를 눌렀을 때만 */if(popK==='note')drawNoteTags();else if(popK==='frag')drawTags();else drawSets();drawPop(p.classList.contains('ed'));$('#tgN input').focus({preventScroll:true})};
  $('.in',p).scrollTop=y;placePop()
 }
 function popMode(ed){$$('#pop .tgk').forEach(k=>{const x=$('button.tgd',k);if(x)x.tabIndex=ed?0:-1})}
 function popDel(k){const S=TS[popK],t=k.dataset.t,cat=popK==='cat';
  if(k.classList.contains('arm')&&now()-k.armAt<GAP)return;
  if(!k.classList.contains('arm')){k.armAt=now();$$('#pop .arm').forEach(x=>x.classList.remove('arm'));k.classList.add('arm');clearTimeout(k.armT);k.armT=setTimeout(()=>k.classList.remove('arm'),4000);toast(`한 번 더 누르면 ‘${t}’${josaEul(t)} 지웁니다`);return}
- if(cat){const n=setsOf(T()).filter(x=>kindOf(x)===t).length;S.swap(t,'');drawPop(true,true);toast(n?`설정 ${n}개는 ‘기타’로 옮겼습니다`:'종류를 지웠습니다');return}
- const was=S.list().slice(),old=S.on(t).map(s=>[s,S.get(s).slice()]);S.swap(t,'');drawPop(true,true);
+ if(cat){const n=setsOf(T()).filter(x=>kindOf(x)===t).length;S.swap(t,'');drawPop(true,true);S.draw();toast(n?`설정 ${n}개는 ‘기타’로 옮겼습니다`:'종류를 지웠습니다');return}
+ const was=S.list().slice(),old=S.on(t).map(s=>[s,S.get(s).slice()]);S.swap(t,'');drawPop(true,true);S.draw();
  toast(`태그를 지웠습니다. ${S.unit==='메모'?'메모는':'조각은'} 남아 있습니다`,'되돌리기',()=>{if(S===TS.note&&!T())return;S.put(was);old.forEach(([s,a])=>{const x=S.live(s);if(x)x.tags=a});Store.touch();if($('#pop')&&TS[popK]===S)drawPop($('#pop').classList.contains('ed'),true);S.draw()})}
 const josaEul=t=>{const c=t.charCodeAt(t.length-1)-0xAC00;return c>=0&&c<11172?(c%28?'을':'를'):'을(를)'};
 /* 이름 바꾸기: 태그 자리에서 바로 적는다. 숨긴 글자가 칸의 너비를 정한다 */
 function popName(k){const S=TS[popK],t=k.dataset.t;if(S.fixed?.(t))return;const b=$('.chip',k),i=document.createElement('input');i.value=t;i.dataset.tn='1';i.setAttribute('aria-label','이름 바꾸기');i.autocomplete='off';i.enterKeyHint='done';k.classList.add('rn');k.append(i);let end=false;
  const done=ok=>{if(end)return;end=true;const n=popK==='cat'?i.value.trim():cleanTags(i.value)[0];if(!ok||!n||n===t){b.textContent=t;k.classList.remove('rn');i.remove();return}
-  const had=S.list().includes(n);S.swap(t,n);toast(had?`‘${n}’에 합쳤습니다`:'이름을 바꿨습니다');if($('#pop')){const f=document.activeElement?.closest?.('#tgN');drawPop($('#pop').classList.contains('ed'),true);if(f)$('#tgN input').focus({preventScroll:true})}};
+  const had=S.list().includes(n);S.swap(t,n);toast(had?`‘${n}’에 합쳤습니다`:'이름을 바꿨습니다');S.draw();if($('#pop')){const f=document.activeElement?.closest?.('#tgN');drawPop($('#pop').classList.contains('ed'),true);if(f)$('#tgN input').focus({preventScroll:true})}};
  i.oninput=()=>{b.textContent=i.value||' '};i.onblur=()=>setTimeout(()=>done(true),0);i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();i.blur()}else if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();done(false)}};i.focus({preventScroll:true});i.setSelectionRange(t.length,t.length)}
 /* 두 번 두드려 끄는 첫 두드림이 이름 바꾸기나 인물 창을 열지 않게, 잠깐 기다렸다가 연다. 그사이 다시 누르면 그만둔다 */
 const TAP=280;let tapT=0;document.addEventListener('pointerdown',()=>clearTimeout(tapT),true);
@@ -1379,7 +1384,7 @@ document.addEventListener('pointerdown',e=>{
  const p=e.target.closest?.('#pop.ed'),k=p&&e.target.closest('.tgk');if(!k||e.button||k.classList.contains('rn')||TS[popK].fixed?.(k.dataset.t))return;
  const box=k.parentNode,fix=x=>TS[popK].fixed?.(x.dataset.t),sc=$('.in',p),was=[...box.children].map(x=>x.dataset.t).join('\n');let on=false,cx=e.clientX,cy=e.clientY,gx=0,gy=0,raf=0;delete k.dataset.moved;
  const home=()=>{k.style.transform='';const r=k.getBoundingClientRect();return r},put=()=>{const r=home();k.style.transform=`translate(${cx-gx-r.left}px,${cy-gy-r.top}px)`};
- const mv=v=>{if(v.pointerId!==e.pointerId)return;cx=v.clientX;cy=v.clientY;if(!on){if(Math.hypot(cx-e.clientX,cy-e.clientY)<6)return;on=true;k.classList.remove('arm');const r=k.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;k.classList.add('mvg');k.dataset.moved=1;raf=requestAnimationFrame(tick)}
+ const mv=v=>{if(v.pointerId!==e.pointerId)return;cx=v.clientX;cy=v.clientY;if(!on){if(Math.hypot(cx-e.clientX,cy-e.clientY)<(e.target.closest('.tgd')?12:6))return;on=true;k.classList.remove('arm');const r=k.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top;k.classList.add('mvg');k.dataset.moved=1;raf=requestAnimationFrame(tick)}
   step()};
  const step=()=>{const o=[...box.children].filter(x=>x!==k).find(x=>{const r=x.getBoundingClientRect();return cx>=r.left&&cx<=r.right&&cy>=r.top-6&&cy<=r.bottom+6});
   if(o){const L=[...box.children],r=o.getBoundingClientRect(),later=L.indexOf(o)>L.indexOf(k);if(later?cx>r.left+r.width*.4:cx<r.left+r.width*.6)later&&!fix(o)?o.after(k):o.before(k)}
@@ -1387,7 +1392,7 @@ document.addEventListener('pointerdown',e=>{
   put()};
  const tick=()=>{const b=sc.getBoundingClientRect(),d=sc.scrollHeight>sc.clientHeight?cy<b.top+18?-5:cy>b.bottom-18?5:0:0;if(d){sc.scrollTop+=d;step()}raf=requestAnimationFrame(tick)};
  const fin=v=>{if(v.pointerId!==e.pointerId)return;cancelAnimationFrame(raf);for(const [n,f] of [['pointermove',mv],['pointerup',fin],['pointercancel',fin]])document.removeEventListener(n,f);if(!on)return;k.classList.remove('mvg');k.style.transform='';setTimeout(()=>delete k.dataset.moved,60);
-  const L=[...box.children].map(x=>x.dataset.t);if(L.join('\n')===was)return;const S=TS[popK];S.put(L);if(popK==='frag'&&V.story)T().tagHand=1;Store.touch();if(popK==='note')drawNoteTags();else if(popK==='frag')drawTags()};
+  const L=[...box.children].map(x=>x.dataset.t);if(L.join('\n')===was)return;const S=TS[popK];S.put(L);if(popK==='frag'&&V.story)T().tagHand=1;Store.touch();if(popK==='note')drawNoteTags();else if(popK==='frag')drawTags();else drawSets()};
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',fin);document.addEventListener('pointercancel',fin)
 });
 function tagPop(d,b){
@@ -1743,7 +1748,7 @@ const CRAFT=`<details class="sample craft"><summary>첫 문장이 막힐 때</su
 let sceneEd=null;
 /* ×는 한 번 누르면 ‘삭제’로 바뀌고, 한 번 더 눌러야 지운다(사용자 요청) */
 /* 터치패드는 연달아 두 번 두드려 끈다. 그 두드림이 삭제가 되지 않게, 잠깐 사이를 두고 누른 것만 두 번째로 친다 */
-const GAP=600;
+const GAP=800;
 function sure(b,w='삭제'){if(b.classList.contains('sure'))return now()-b.sureAt>GAP;b.sureAt=now();const x=b.innerHTML;b.classList.add('sure');b.textContent=w;setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=x}},4000);return false}
 function sceneEdit(s){
  const w=V.mode==='weave',cur=curOf(CH())===s,id=s.id;
@@ -2614,6 +2619,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('#rail [data-t]')
  document.addEventListener('click',e=>{if(p&&e.target.closest?.(p.q))p=null},true);
  document.addEventListener('pointerup',e=>{const w=p;if(!w)return;if(Math.hypot(e.clientX-w.x,e.clientY-w.y)>14||now()-w.t>900){p=null;return}
   setTimeout(()=>{if(p!==w)return;p=null;const b=$(w.q);if(b&&!$('#sheet').classList.contains('on')&&!b.classList.contains('on'))A[w.a](w.d,b)},90)},true)}
+/* 작은 창의 편집과 ×도 눌렀다 뗀 것이 분명한데 click이 오지 않으면 대신 누른다 */
+{let p=null;const F='#pop .popEd,#pop.ed button.tgd';
+ document.addEventListener('pointerdown',e=>{const b=!e.button&&e.target.closest?.(F);p=b?{b,t:b.closest('.tgk')?.dataset.t,x:e.clientX,y:e.clientY,at:now()}:null},true);
+ for(const k of ['click','pointercancel'])document.addEventListener(k,()=>p=null,true);
+ document.addEventListener('pointerup',e=>{const w=p;if(!w||Math.hypot(e.clientX-w.x,e.clientY-w.y)>12||now()-w.at>900){p=null;return}
+  setTimeout(()=>{if(p!==w)return;p=null;const b=w.b.isConnected?w.b:w.t==null?$('#pop .popEd'):$$('#pop.ed .tgk').find(k=>k.dataset.t===w.t)?.querySelector('button.tgd');b?.click()},90)},true)}
 for(const k of ['mousedown','pointerdown'])document.addEventListener(k,e=>{if(e.target.closest('[data-keep]')&&k==='mousedown')e.preventDefault()});
 
 /* --- 화면 크기 · 키보드 · 확대 막기 --- */
