@@ -1064,7 +1064,7 @@ function nav(o,dir='fwd',push=true){
  const same=!!V.story===!!('story' in o?o.story:V.story);if('story' in o&&o.story!==V.story||'ch' in o&&o.ch!==V.ch)V.fix=null;
  leaveEditor();Object.assign(V,o);if(push)history.pushState(pick(),'');render(dir,same);
 }
-/* 이야기·인물·수첩·보관은 저마다 보던 자리를 기억한다. 첫 화면으로는 왼쪽 위 ‘여백’이나 새로고침으로 돌아간다(이 기억은 저장하지 않는다) */
+/* 이야기·인물·수첩·보관은 저마다 보던 자리를 기억한다. 지금 탭을 한 번 더 누르면 그 탭만, 왼쪽 위 ‘여백’이나 새로고침은 모두 첫 화면으로 돌아간다(이 기억은 저장하지 않는다) */
 let held=null;const spots={},spotKey=()=>V.story||V.tab==='new'?'story':V.tab;
 document.addEventListener('pointerdown',()=>held=document.activeElement,true);
 const SCR=['.scroll','#left','#side .sidein'].map(q=>'#main '+q),LOOSE=['[data-qa] input','[data-ex] input','[data-ls] input','#capP .tagf input'];
@@ -1086,7 +1086,8 @@ function settle(m){
  SCR.forEach((q,i)=>{const e=$(q);if(e)e.scrollTop=m.y[i]});
 }
 function goTab(k){
- if(k===spotKey()){if(!touch()&&held&&held===lastTA&&held.isConnected)held.focus({preventScroll:true});return}
+ /* 지금 있는 탭을 다시 누르면 그 탭의 첫 화면으로 간다. 다른 탭의 자리는 그대로 둔다 */
+ if(k===spotKey()){const at=V.story||V.person||V.tab!==k;if(k==='book'){V.bk='frag';V.ft='';wq=''}nav({tab:k,story:null,person:null,ptab:'',sc:null},'back',!!at);return}
  const m=spots[k],v=m&&{...m.v};
  if(!v||v.story&&(!R(v.story)||isLocked(R(v.story)))||v.person&&!P(v.person)){nav({tab:k,story:null,person:null,sc:null});return}
  nav(v);settle(m)
