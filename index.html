@@ -791,6 +791,10 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 #side .sceneLine small{color:var(--acc);opacity:.85}#side .who h3{font-size:16px;letter-spacing:.02em}#side .who dt,#side .prevEnd,#side .sidein>small{letter-spacing:.02em}
 #side .sceneWindow .ordr:has(>.here){border-radius:6px}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
+/* 구상의 장면 ↔ 수첩의 조각 끌어 옮기기(carry) */
+.fly{position:fixed;left:0;top:0;width:max-content;z-index:60;pointer-events:none;box-sizing:border-box;padding:11px 14px;max-height:104px;overflow:hidden;font:400 14.5px/1.75 var(--serif);color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;background:var(--paper);border-radius:6px;box-shadow:0 0 0 1px var(--line),0 16px 34px -18px rgba(0,0,0,.65);will-change:transform}
+.lifted{opacity:0!important}.lifted.gone{opacity:.28!important;transition:opacity .16s}.lifted.gone::after,.lifted.gone::before{display:none!important}.landing{visibility:hidden}
+.carrying,.carrying *{cursor:grabbing!important}#side .fragL{position:relative}#side .dropline{left:0;right:0}.dropline.cross{height:1px}.dropline[hidden]{display:none}
 </style>
 </head>
 <body spellcheck="false">
@@ -1812,14 +1816,15 @@ function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q
 document.addEventListener('pointerdown',e=>{
  const g=e.target.closest?.('[data-og]');if(!g||e.button)return;e.preventDefault();
  const row=g.closest('.ordr'),box=row.parentNode,sc=box.closest('.sidein,.in,.scroll'),kind=box.dataset.ord,rows=[...box.children],from=rows.indexOf(row),y0=e.clientY,s0=sc.scrollTop,b0=box.getBoundingClientRect().top,R0=rows.map(x=>{const b=x.getBoundingClientRect();return {top:b.top-b0,bot:b.bottom-b0,mid:(b.top+b.bottom)/2-b0}});
- let to=from,on=false,cy=y0,raf=0;const gap=R0[from+1]?R0[from+1].top-R0[from].top:from?R0[from].bot-R0[from-1].bot:0;try{g.setPointerCapture(e.pointerId)}catch(_){}
+ let to=from,on=false,cy=y0,raf=0;const X=kind==='frag'?carry(e,row,row.dataset.oid,false):null,gap=R0[from+1]?R0[from+1].top-R0[from].top:from?R0[from].bot-R0[from-1].bot:0;try{g.setPointerCapture(e.pointerId)}catch(_){}
  /* 끄는 글은 목록의 첫 자리와 끝 자리에서 멈춘다. 거기서는 화면도 더 밀지 않는다(사용자 신고) */const lo=R0[0].top-R0[from].top-8,hi=R0.at(-1).bot-R0[from].bot+8,raw=()=>cy-y0+sc.scrollTop-s0;
- const upd=()=>{const dy=Math.max(lo,Math.min(hi,raw()));if(!on&&Math.abs(raw())<5)return;if(!on){on=true;row.classList.add('drag');box.classList.add('sorting')}
+ const upd=()=>{const dy=Math.max(lo,Math.min(hi,raw()));if(!on&&Math.abs(raw())<5&&!X?.up)return;if(!on){on=true;row.classList.add('drag');box.classList.add('sorting')}
   row.style.transform=`translateY(${dy}px)`;const a=R0[from].top+dy,z=R0[from].bot+dy;to=from;if(dy>0)while(to<rows.length-1&&z>R0[to+1].mid)to++;else while(to>0&&a<R0[to-1].mid)to--;
   /* 다른 글은 자리를 비켜 준다. 감추는 것은 자리를 바꾸는 찰나뿐이고(길면 거슬린다, 사용자 요청), 그 밖에는 닿는 가장자리만 흐려진다(CSS .drag::after) */
   rows.forEach((x,i)=>{if(i===from)return;const d=i>from&&i<=to?-gap:i<from&&i>=to?gap:0;if((x.off||0)===d)return;x.off=d;x.style.transform=d?`translateY(${d}px)`:'';x.classList.add('under');clearTimeout(x.ut);x.ut=setTimeout(()=>x.classList.remove('under'),90)})};
- const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+50&&cy<y0&&(raw()>lo||row.getBoundingClientRect().top<b.top+8)?-8:cy>b.bottom-50&&cy>y0&&(raw()<hi||row.getBoundingClientRect().bottom>b.bottom-8)?8:0;if(on&&d){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
- const mv=v=>{const b=sc.getBoundingClientRect();cy=Math.max(b.top,Math.min(b.bottom,v.clientY));upd()},fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on)return;/* 이름을 끌어 옮긴 뒤의 클릭이 고치는 창을 열지 않게 한다 */const no=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60);box.classList.remove('sorting');rows.forEach(x=>{clearTimeout(x.ut);x.off=0;x.style.transform='';x.classList.remove('drag','under')});if(ok&&to!==from){const ids=rows.map(x=>x.dataset.oid);ids.splice(to,0,ids.splice(from,1)[0]);reorder(kind,ids);redrawList(kind)}};
+ const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+50&&cy<y0&&(raw()>lo||row.getBoundingClientRect().top<b.top+8)?-8:cy>b.bottom-50&&cy>y0&&(raw()<hi||row.getBoundingClientRect().bottom>b.bottom-8)?8:0;if(on&&d&&!X?.over){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+ const home=()=>{to=from;row.style.transform='';rows.forEach(x=>{if(x.off){x.off=0;x.style.transform=''}})};
+ const mv=v=>{if(X?.move(v)){if(on)home();return}const b=sc.getBoundingClientRect();cy=Math.max(b.top,Math.min(b.bottom,v.clientY));upd()},fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on&&!X?.up)return;/* 이름을 끌어 옮긴 뒤의 클릭이 고치는 창을 열지 않게 한다 */const no=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60);box.classList.remove('sorting');rows.forEach(x=>{clearTimeout(x.ut);x.off=0;x.style.transform='';x.classList.remove('drag','under')});if(X?.drop(ok))return;if(ok&&to!==from){const ids=rows.map(x=>x.dataset.oid);ids.splice(to,0,ids.splice(from,1)[0]);reorder(kind,ids);redrawList(kind)}X?.land()};
  const u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x);
 });
 function moveScene(id,chId,i){const r=T();r.chapters.forEach(c=>{const k=c.scenes.indexOf(id);if(k>=0){c.scenes.splice(k,1);if(c.id===chId&&k<i)i--}});r.chapters.find(c=>c.id===chId).scenes.splice(i,0,id);touchR(r);Store.touch()}
@@ -1827,15 +1832,91 @@ main.addEventListener('pointerdown',e=>{
  const g=e.target.closest('[data-grip]');if(!g||e.button)return;e.preventDefault();
  const card=g.closest('.card'),sc=$('.scroll',main),wv=$('#weave'),id=card.dataset.s,r=T(),y0=e.clientY,s0=sc.scrollTop,base=wv.getBoundingClientRect().top;
  const items=$$('.card,.chh',wv).filter(x=>x!==card).map(x=>{const b=x.getBoundingClientRect();return {ch:x.dataset.c,id:x.dataset.s,mid:(b.top+b.bottom)/2-base,top:b.top-base,bot:b.bottom-base}});
- const b0=card.getBoundingClientRect(),c0=(b0.top+b0.bottom)/2-base;let line=null,last=null,cy=y0,on=false,raf=0;
+ const b0=card.getBoundingClientRect(),c0=(b0.top+b0.bottom)/2-base;let line=null,last=null,cy=y0,on=false,raf=0;const X=carry(e,card,id,true);
  try{g.setPointerCapture(e.pointerId)}catch(_){}
  const t0=b0.top-base,lo=Math.min(0,(items[0]?.top??t0)-t0),hi=Math.max(0,(items.at(-1)?.bot??t0)+10-t0),raw=()=>cy-y0+sc.scrollTop-s0;
- const upd=()=>{const dy=Math.max(lo,Math.min(hi,raw()));if(!on&&Math.abs(raw())<5)return;if(!on){on=true;wv.classList.add('dragging');card.classList.add('drag');line=document.createElement('div');line.className='dropline';wv.append(line)}
+ const upd=()=>{const dy=Math.max(lo,Math.min(hi,raw()));if(!on&&Math.abs(raw())<5&&!X?.up)return;if(!on){on=true;wv.classList.add('dragging');card.classList.add('drag');line=document.createElement('div');line.className='dropline';wv.append(line)}line.hidden=false;
   card.style.transform=`translateY(${dy}px)`;const c=c0+dy;last=null;for(const it of items)if(it.mid<c)last=it;const n=last?last.bot+10:(items[0]?.top||0)-10;line.style.top=n+'px';};
- const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+70&&cy<y0&&(raw()>lo||card.getBoundingClientRect().top<b.top+8)?-9:cy>b.bottom-70&&cy>y0&&(raw()<hi||card.getBoundingClientRect().bottom>b.bottom-8)?9:0;if(on&&d){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
- const mv=v=>{const b=sc.getBoundingClientRect();cy=Math.max(b.top,Math.min(b.bottom,v.clientY));upd()};
- const fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on)return;if(ok){let ch,i;if(!last){ch=r.chapters[0].id;i=0}else if(last.ch){ch=last.ch;i=0}else{const c=chOf(r,last.id);ch=c.id;i=c.scenes.indexOf(last.id)+1}moveScene(id,ch,i)}vWeave();left()};
+ const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+70&&cy<y0&&(raw()>lo||card.getBoundingClientRect().top<b.top+8)?-9:cy>b.bottom-70&&cy>y0&&(raw()<hi||card.getBoundingClientRect().bottom>b.bottom-8)?9:0;if(on&&d&&!X?.over){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+ const mv=v=>{if(X?.move(v)){if(on){card.style.transform='';line.hidden=true}return}const b=sc.getBoundingClientRect();cy=Math.max(b.top,Math.min(b.bottom,v.clientY));upd()};
+ const fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on&&!X?.up)return;if(X?.drop(ok))return;if(ok&&on){let ch,i;if(!last){ch=r.chapters[0].id;i=0}else if(last.ch){ch=last.ch;i=0}else{const c=chOf(r,last.id);ch=c.id;i=c.scenes.indexOf(last.id)+1}moveScene(id,ch,i)}vWeave();left();X?.land()};
  const u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x);
+});
+/* 구상의 장면 ↔ 옆 칸 수첩의 조각(2026-12-27, 사용자 요청). PC의 구상 화면에서 수첩의 조각이 펼쳐져 있을 때만 된다.
+   옆으로 끌면 글이 손을 따라오고(.fly), 놓을 자리는 금색 선이 보인다. 자기 칸 안에서는 전처럼 순서만 바뀐다. 같은 글(scene)의 st·for만 바꾸므로 장면 메모와 태그가 함께 남는다 */
+const canCarry=()=>{const s=$('#side');return V.mode==='weave'&&wide()&&!!$('#weave')&&!!s&&!!$('.fragL',s)&&s.getBoundingClientRect().left<innerWidth-40};
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function toFragAt(id,near,after){
+ const r=T(),c=chOf(r,id),s=db.scenes[id];if(!c||!s)return false;
+ c.scenes.splice(c.scenes.indexOf(id),1);if(c.cur===id)delete c.cur;if(V.sc===id)V.sc=null;if(sceneEd===id)sceneEd=null;
+ s.st='';s.for=r.id;s.updated=now();delete s.used;if(V.ft&&!tagsOf(s).includes(V.ft))V.ft='';
+ const all=frags().filter(x=>x!==s),k=all.findIndex(x=>x.id===near);all.splice(k<0?0:k+(after?1:0),0,s);all.forEach((x,i)=>x.ord=i);
+ touchR(r);Store.touch();return true
+}
+function toSceneAt(id,chId,near){
+ const r=T(),c=r.chapters.find(k=>k.id===chId),s=db.scenes[id];if(!c||!s||s.st)return false;
+ s.st=r.id;s.for='';s.updated=now();if(fragEd===id)fragEd=null;V.sel.delete(id);if(!s.jot.trim()){s.jot=s.body;s.body='';Store.touch(id)}
+ c.scenes.splice(near?c.scenes.indexOf(near)+1:0,0,id);s.people.forEach(p=>{if(P(p)&&(!extra(P(p))||P(p).only===r.id)&&!r.cast.includes(p))r.cast.push(p)});
+ touchR(r);Store.touch();decouple();return true
+}
+function carry(e,row,id,out){
+ if(!canCarry())return null;
+ const sd=$('#side'),own=out?$('#weave'):$('.fragL',sd),host=out?$('.fragL',sd):$('#weave'),osc=$(out?'#main .scroll':'#side .sidein'),sc=$(out?'#side .sidein':'#main .scroll'),x0=e.clientX,edge=sd.getBoundingClientRect().left;
+ const rowsIn=h=>h.id==='weave'?$$('.card,.chh',h):$$('.olist[data-ord=frag]>.ordr',h),cardEl=()=>$(`#weave .card[data-s="${id}"]`),fragEl=()=>$(`#side .fragL [data-oid="${id}"]`);
+ let gh=null,line=null,raf=0,px=x0,py=e.clientY,gx=0,gy=0,W=0,H=0,near=null;
+ const aim=()=>{
+  const L=rowsIn(host).map(x=>[x,x.getBoundingClientRect()]),h=host.getBoundingClientRect();let nb=null;near=null;for(const [x,b] of L)if((b.top+b.bottom)/2<py){near=x;nb=b}
+  const head=$(out?'.tagbar':'.linkHead',host)?.getBoundingClientRect().bottom??h.top;
+  line.style.top=(nb?nb.bottom+(out?-1:5):L[0]?L[0][1].top-(out?1:5):head+6)-h.top+'px'
+ };
+ /* 글은 놓을 수 있는 자리 밖으로 멀리 나가지 않는다(사용자 신고: 우주 끝까지 올라간다) */
+ const goal=()=>{
+  const h=S.over?host:own,b=(S.over?sc:osc).getBoundingClientRect(),L=rowsIn(h),q=h.getBoundingClientRect(),a=L[0]?L[0].getBoundingClientRect().top:q.top,z=L.length?L.at(-1).getBoundingClientRect().bottom:q.top+60;
+  const lo=Math.max(b.top+4,a-H*.7),hi=Math.max(lo,Math.min(b.bottom-H-4,z-H*.3));
+  return [Math.max(8,Math.min(innerWidth-W-14,px-(out?26:W-26))),Math.max(lo,Math.min(hi,py-Math.min(H/2,30)))]
+ };
+ const put=()=>{gh.style.transform=`translate3d(${gx}px,${gy}px,0)`};
+ const tick=()=>{
+  const [x,y]=goal(),k=still()?1:.34;gx+=(x-gx)*k;gy+=(y-gy)*k;put();
+  if(S.over){const b=sc.getBoundingClientRect(),d=py<b.top+56?-8:py>b.bottom-56?8:0;if(d)sc.scrollTop+=d;aim()}
+  raf=requestAnimationFrame(tick)
+ };
+ const lift=()=>{
+  const t=$('.x,.s,textarea',row)||row;S.up=true;
+  gh=document.createElement('div');gh.className='fly';gh.setAttribute('aria-hidden','true');gh.textContent=t.tagName==='TEXTAREA'?t.value:t.textContent;/* 놓을 자리의 금색 선이 가리지 않게 글만큼만 넓다 */gh.style.maxWidth=(out?Math.min(270,sd.clientWidth-120):300)+'px';document.body.append(gh);W=Math.ceil(gh.getBoundingClientRect().width);gh.style.width=W+'px';H=gh.offsetHeight;gx=t.getBoundingClientRect().left-14;gy=t.getBoundingClientRect().top-11;put();
+  line=document.createElement('div');line.className='dropline cross';line.hidden=true;host.append(line);row.classList.add('lifted');app.classList.add('carrying');raf=requestAnimationFrame(tick)
+ };
+ const end=()=>{cancelAnimationFrame(raf);line?.remove();row.classList.remove('lifted','gone');app.classList.remove('carrying')};
+ /* 손을 떼면 글이 제자리로 미끄러져 들어간다 */
+ const glide=el=>{
+  const f=gh;gh=null;if(!f)return;if(!el||still()){f.remove();return}
+  const b=($('.x,.s,textarea',el)||el).getBoundingClientRect(),done=()=>{f.remove();el.classList.remove('landing')};el.classList.add('landing');
+  f.animate([{transform:f.style.transform},{transform:`translate3d(${b.left-14}px,${b.top-11}px,0)`}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).onfinish=done;setTimeout(done,260)
+ };
+ const S={up:false,over:false,
+  move(v){
+   px=v.clientX;py=v.clientY;if(!gh){if((out?px-x0:x0-px)<22)return false;lift()}
+   const o=out?px>=edge:px<edge;if(o!==S.over){S.over=o;line.hidden=!o;row.classList.toggle('gone',o)}if(o)aim();return o
+  },
+  land(){if(!S.up)return;end();glide(out?cardEl():fragEl())},
+  drop(ok){
+   if(!S.up||!S.over)return false;
+   if(!ok){if(out){end();vWeave();left();glide(cardEl())}else S.land();return true}
+   aim();const all=()=>[...$$('#weave .card').map(x=>['c'+x.dataset.s,x]),...$$('#side .fragL [data-oid]').map(x=>['f'+x.dataset.oid,x])],was=new Map(all().map(([k,x])=>[k,x.getBoundingClientRect().top]));
+   Hist.settle();const n=near||(out?rowsIn(host)[0]:null),done=out?toFragAt(id,n?.dataset.oid,!!near):toSceneAt(id,n?(n.dataset.c||chOf(T(),n.dataset.s).id):T().chapters[0].id,n?.dataset.s);
+   end();vWeave();left();drawFrags();if(!done){glide(null);return true}
+   Store.flush();Hist.settle();const top=Hist.undo.at(-1);
+   if(!still())all().forEach(([k,x])=>{const d=(was.get(k)??NaN)-x.getBoundingClientRect().top;if(Math.abs(d)>1&&Math.abs(d)<900)x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)'})});
+   glide(out?fragEl():cardEl());
+   toast(out?'조각으로 옮겼습니다':'장면으로 옮겼습니다','되돌리기',()=>{Hist.settle();if(top&&Hist.undo.at(-1)===top)Hist.go(true);else toast('그 뒤에 바뀐 글이 있어 되돌리지 않았습니다')});return true
+  }
+ };
+ return S
+}
+/* ‘다른 조각’은 순서가 없어 장면으로 끌어 옮기기만 한다 */
+document.addEventListener('pointerdown',e=>{
+ const g=e.target.closest?.('[data-fg]');if(!g||e.button)return;e.preventDefault();const row=g.closest('.ordr'),X=carry(e,row,row.dataset.oid,false);if(!X)return;try{g.setPointerCapture(e.pointerId)}catch(_){}
+ const mv=v=>X.move(v),fin=ok=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!X.drop(ok))X.land()},u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x)
 });
 const CRAFT=`<details class="sample craft"><summary>첫 문장이 막힐 때</summary>
  <p>눈앞에 보이는 행동 하나부터 적어 보세요. 감정에 어울리는 표현은 퇴고할 때 골라도 됩니다.</p>
@@ -2109,7 +2190,7 @@ const etcBox=(r,n,x)=>n?`<details class="fragEtc" ${etcOpen===r.id?'open':''}><s
 function fragList(r){const f0=frags(),own=f0.filter(s=>s.for===r.id),pool=new Map();own.forEach(s=>tagsOf(s).forEach(t=>pool.set(t,(pool.get(t)||0)+1)));
  const bar=fragBar([...pool].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'ko'))),all=own.filter(inTag),mine=all.filter(s=>!s.used),used=all.filter(s=>s.used),etc=f0.filter(s=>s.for!==r.id&&!s.used),
   row=(s,from)=>s.id===fragEd?fragEdit(s):`<div class="frow"><button class="note" data-a="fragOpen" data-id="${s.id}"><span class="s">${esc(s.jot||s.body||'아직 쓰지 않은 조각')}</span>${from||tagsOf(s).length?`<span class="t">${[from?fragFrom(s):'',...tagsOf(s)].filter(Boolean).map(esc).join(' · ')}</span>`:''}</button></div>`;
- return `${bar}${olist('frag',mine.map(s=>[s.id,row(s)]))}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>s.id===fragEd?fragEdit(s):`<button class="note" data-a="fragOpen" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}${etcBox(r,etc.length,etc.map(s=>row(s,1)).join(''))}`}
+ return `${bar}${olist('frag',mine.map(s=>[s.id,row(s)]))}${used.length?`<div class="lab" style="margin-top:16px">원고에 들어간 조각</div>${used.map(s=>s.id===fragEd?fragEdit(s):`<button class="note" data-a="fragOpen" data-id="${s.id}" style="color:var(--mute)">${esc(headOf(s))}</button>`).join('')}`:''}${etcBox(r,etc.length,etc.map(s=>V.mode==='weave'&&wide()?`<div class="ordr" data-oid="${s.id}">${row(s,1)}<button class="grip" data-fg tabindex="-1" aria-label="끌어서 장면으로 옮기기">${I.grip}</button></div>`:row(s,1)).join(''))}`}
 function fragHTML(r){fragEd=null;return `<div class="tagTop fr"><div class="frTags">${tagRow(V.capT)}</div></div>${ta('id="fragIn" class="add" aria-label="새 조각"',ls.get(FD)||'',touch()?'아직 쓸 곳을 모르는 장면이나 대사':'쓸 곳을 모르는 장면을 적고 Enter')}<div class="xtD">${chipX(V.capT,'fragX','')}</div><div class="row end tk" style="margin:0"><button class="a" data-a="addFrag" data-keep>담기</button></div><div class="fragL">${fragList(r)}</div>`}
 const NK={memo:'메모',thread:'복선',set:'설정'};
 let nk='memo',setCat='',setKey='';
