@@ -101,7 +101,7 @@ textarea.ttl{min-height:40px}
 .card .cb{flex:1;padding:16px 0 15px 18px;min-height:64px}
 .card .x{font:400 16.5px/1.7 var(--serif);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card .t{display:block;margin-top:5px;font-size:12.5px}
-.card.cur{box-shadow:0 0 0 1px var(--acc)}
+
 .grip{width:46px;display:grid;place-items:center;color:var(--mute);touch-action:none;cursor:grab;flex:none}
 .grip svg{width:18px}
 .join{display:block;width:100%;margin-left:26px;padding:11px 12px 11px 20px;border-left:1px solid var(--acc);font-size:13px;color:var(--mute);min-height:44px;max-width:calc(100% - 26px);position:relative}
@@ -587,7 +587,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 #sheet .memos.ed .tagTop{background:var(--paper);--pt:22px}.page .tagTop.fr.ed{background:var(--bg);--pt:0px}
 .edR{display:flex;gap:18px}
 /* 지금 쓰는 장면은 글이나 선 대신 바탕색으로 알아본다(사용자 요청) */
-.sceneWindow .ordr:has(>.here),.card.cur:not(.drag){background:var(--here);box-shadow:none;border-radius:8px;border-bottom-color:transparent;margin:0 -10px;padding:0 10px}
+.sceneWindow .ordr:has(>.here){background:var(--here);box-shadow:none;border-radius:8px;border-bottom-color:transparent;margin:0 -10px;padding:0 10px}
 /* 장면 잇기: 빈 곳은 점선과 빈 점, 이은 곳은 실선과 찬 점 */
 .sceneRun.lk .card{border-bottom-color:transparent}
 .lk .join,.lk .join.gap{margin:0 0 0 7px;max-width:none;width:auto;min-height:0;padding:7px 0 7px 22px;color:var(--ink);border-left:1px solid var(--acc)}
@@ -1773,7 +1773,7 @@ function strip(){const e=$('#strip');if(!e)return;const f=V.fix&&fixOf(V.fix);e.
 const titleBox=r=>ta('class="ttl" data-r="title" aria-label="이야기 제목"',r.title,'제목');
 
 /* 엮기 */
-const cardHTML=(s,on)=>s.id===sceneEd?`<div class="card ${on?'cur':''}" data-s="${s.id}">${sceneEdit(s)}</div>`:`<div class="card ${on?'cur':''}" data-s="${s.id}"><button class="cb" data-a="card" data-id="${s.id}" ${on?'aria-current="step"':''}><span class="x ${s.done?'dn':''}">${esc(headOf(s))}</span><span class="t">${[pn(s.people),s.place].filter(Boolean).map(esc).join(' · ')}</span></button><button class="grip" data-grip aria-label="끌어서 순서 바꾸기">${I.grip}</button></div>`;
+const cardHTML=(s,on)=>s.id===sceneEd?`<div class="card" data-s="${s.id}">${sceneEdit(s)}</div>`:`<div class="card" data-s="${s.id}"><button class="cb" data-a="card" data-id="${s.id}" ${on?'aria-current="step"':''}><span class="x ${s.done?'dn':''}">${esc(headOf(s))}</span><span class="t">${[pn(s.people),s.place].filter(Boolean).map(esc).join(' · ')}</span></button><button class="grip" data-grip aria-label="끌어서 순서 바꾸기">${I.grip}</button></div>`;
 /* 쓸 장면(카드)과 본문은 서로 연결하지 않는다. 카드 = 요약(jot)만, 본문 = body만 */
 const cardIds=c=>c.scenes.filter(id=>db.scenes[id].jot.trim());
 const qadd=c=>`<form class="qadd" data-qa="${c.id}"><textarea rows="1" writingsuggestions="false" placeholder="장면을 적고 Enter" aria-label="새 장면" enterkeyhint="enter" autocomplete="off"></textarea><button class="a">추가</button></form>`;
