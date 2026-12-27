@@ -1596,7 +1596,7 @@ function pStory(){
  if(wide()){
   const w=R(V.pk);if(!w||isLocked(w))V.pk=null;
   const it=r=>isLocked(r)?`<button class="dr" data-a="unlock" data-id="${r.id}"><span class="h" style="color:var(--mute)">${I.lock}잠긴 이야기</span></button>`:`<button class="dr" data-a="pickS" data-id="${r.id}"><span class="h">${esc(ttl(r))}</span><span class="t">${meta(r)}</span></button>`;
-  duo(topbar('이야기',`<button class="a" data-a="newStory" style="margin-right:6px">새 이야기</button>`),`${cur?it(cur.r):''}${(by['']||[]).map(it).join('')}${ks.map(k=>`<div class="lab"><span>${esc(k)}</span></div>${by[k].map(it).join('')}`).join('')}`);
+  duo(topbar('이야기'),`${cur?it(cur.r):''}${(by['']||[]).map(it).join('')}${ks.map(k=>`<div class="lab"><span>${esc(k)}</span></div>${by[k].map(it).join('')}`).join('')}`);
   return drawPick()
  }
  if(cur){const {r,ch}=cur,x=tailOf(chText(ch));hero=`<section class="hero"><div class="hero-t" data-a="open" data-id="${r.id}" style="cursor:pointer"><h2>${esc(ttl(r))}</h2><p class="t">${meta(r)}</p></div><button class="btn" data-a="resume">${revising(ch)?'이어서 고치기':ch.rev?'다시 읽기':x?'이어서 쓰기':'쓰기 시작'}</button>${x?`<p class="ex">${esc(x)}</p>`:''}</section>`}
@@ -1611,7 +1611,7 @@ const markRow=id=>$$('#main .dl .dr').forEach(b=>{const on=!!id&&b.dataset.id===
 const placeOf=r=>{const L=lastPlace();return L?.r===r?L:{r,ch:r.chapters.at(-1),sc:null}};
 const goLabel=(ch,x)=>revising(ch)?'이어서 고치기':ch.rev?'다시 읽기':x?'이어서 쓰기':'쓰기 시작';
 function drawPick(){
- const r=R(V.pk);markRow(V.pk);$('#main .top [data-a=newStory]').style.visibility=r?'':'hidden';
+ const r=R(V.pk);markRow(V.pk);
  if(!r){
   paper(`<h2 class="n">새 이야기</h2>${ta('id="np" class="s plotin big" aria-label="장면 또는 줄거리"',ls.get(NP)||'','한밤중에 초인종이 울린다.\n문 앞에 십 년 전 잃어버린 개가 서 있다.')}
   <div class="ft"><span>떠오른 장면이 있다면 한 줄에 하나씩</span><span class="go"><button class="a" data-a="mkStory" id="npPlot">줄거리로 시작</button><button class="btn" data-a="blankStory" id="npB"></button></span></div>`);return startLabel()
@@ -1620,6 +1620,15 @@ function drawPick(){
  paper(`<h2>${esc(ttl(r))}</h2>${B('줄거리',r.plot,'pl')}${B('나오는 인물',who)}${B('마지막으로 쓴 문장',x,'ex')||((r.plot||'').trim()||who?'':'<p class="none">아직 적은 것이 없습니다.</p>')}
  <div class="ft"><span>${all.length?d?`장면 ${all.length}개 가운데 ${d}개를 썼습니다`:`장면 ${all.length}개를 적어 두었습니다`:''}</span><button class="btn" data-a="resumeS" data-id="${r.id}">${goLabel(ch,x)}</button></div>`)
 }
+/* 목록과 종이 바깥의 빈 곳을 누르면 아무것도 고르지 않은 처음 모습으로 돌아간다(2026-12-27, 사용자 요청. PC에는 ‘새 이야기’ 단추를 두지 않는다).
+   인물은 적던 칸이 있으면 첫 번째 누르기는 적기만 끝낸다. 글을 긁어 고르다가 바깥에서 놓은 것은 치지 않는다 */
+let blankAt=null;const blank=t=>!!t.closest?.('#main .scroll')&&!t.closest('.pg,.dr,button,input,textarea,a');
+document.addEventListener('pointerdown',e=>blankAt=blank(e.target),true);
+document.addEventListener('click',e=>{
+ if(V.story||!wide()||!$('#main .duo .dl')||!blankAt||!blank(e.target)||$('#sheet').classList.contains('on')||!getSelection().isCollapsed)return;
+ if(V.tab==='people'){if(!V.person||held?.closest?.('.pg')&&/^(INPUT|TEXTAREA)$/.test(held.tagName))return;closePop();Store.flush();V.person=null;V.ptab='';history.replaceState(pick(),'');duoPeople()}
+ else if(V.pk){V.pk=null;drawPick()}
+});
 /* 고른 이야기를 한 번 더 누르면 바로 연다 */
 function pickS({id}){if(V.pk===id)return resumeS({id});V.pk=id;drawPick()}
 function resumeS({id}){const r=R(id);if(!r)return;const {ch,sc}=placeOf(r);nav({story:r.id,mode:ch.rev?'read':'write',ch:ch.id,sc});if(V.mode==='write')focusScene(V.sc)}
