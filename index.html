@@ -703,6 +703,31 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .olist.sorting>.ordr:not(.drag){transition:transform .16s var(--ease),opacity .06s}.under{opacity:0!important}
 .ordr.drag,.card.drag{background:none;box-shadow:none;border-color:transparent}.ordr.drag::before,.card.drag::before{content:"";position:absolute;inset:-1px -12px;z-index:-1;background:var(--paper);border-radius:8px;box-shadow:0 0 0 1px var(--acc),0 14px 30px -18px rgba(0,0,0,.7)}
 .ordr.drag::after,.card.drag::after{content:"";position:absolute;inset:-25px -12px;z-index:-2;pointer-events:none;--k:var(--bg);background:linear-gradient(transparent,var(--k) 24px,var(--k) calc(100% - 24px),transparent)}#side .ordr.drag::after{--k:var(--side)}#sheet .ordr.drag::after{--k:var(--paper)}
+/* 구상 화면(2026-12-27, 사용자 요청: 고급스럽게). 책의 속표지(제목·줄거리)와 차례(화·번호 붙은 장면)처럼 짠다.
+   번호는 CSS로만 붙이므로 순서가 바뀌면 저절로 맞는다. 고치는 모습(.scEd)과 보는 모습(.cb)의 왼쪽 여백은 같아야 한다 */
+#weave .front{position:relative;padding:46px 44px 40px;border:1px solid var(--line);margin-bottom:46px}
+#weave .front::before{content:"";position:absolute;inset:5px;border:1px solid var(--hair);pointer-events:none}
+#weave .ttl{text-align:center;margin:0;letter-spacing:.03em;position:relative}
+.orn{display:block;position:relative;height:7px;width:132px;margin:22px auto 30px;background:linear-gradient(90deg,transparent,var(--acc)) 0 3px/56px 1px no-repeat,linear-gradient(270deg,transparent,var(--acc)) 100% 3px/56px 1px no-repeat}
+.orn::before{content:"";position:absolute;left:50%;top:0;width:5px;height:5px;margin:1px 0 0 -2.5px;border:1px solid var(--acc);transform:rotate(45deg)}
+#weave .front .lab{margin:0 0 10px;justify-content:center;text-align:center;font-size:13.5px;letter-spacing:.32em;text-indent:.32em;color:var(--acc)}
+#weave .plotin{padding:0;position:relative;line-height:1.95}
+#weave .chh{position:relative;display:block;text-align:center;margin:64px 0 20px;padding:0 44px}
+#weave .front+.chh{margin-top:0}
+#weave .chh span{display:flex;align-items:center;justify-content:center;gap:16px;font-size:13.5px;letter-spacing:.16em;color:var(--acc)}
+#weave .chh span::before,#weave .chh span::after{content:"";width:34px;height:1px;background:var(--line)}
+#weave .chh input{text-align:center;font-size:23px;letter-spacing:.01em;min-height:48px}
+#weave .chh .ic{position:absolute;right:0;bottom:2px}
+#weave .linkHead{margin:0;min-height:44px;border-bottom:1px solid var(--line)}
+#weave .linkHead>span{font-size:15px;letter-spacing:.1em}
+#weave .sceneRun{counter-reset:sc}#weave .card{counter-increment:sc}
+#weave .card>.cb,#weave .card>.scEd{position:relative;padding-left:40px}
+#weave .card>.cb::before,#weave .card>.scEd::before{content:counter(sc);position:absolute;left:0;top:14px;width:22px;text-align:center;font:400 15px/28px var(--serif);color:var(--acc);font-variant-numeric:lining-nums}
+#weave .card:has(.dn)>.cb::before{opacity:.5}
+#weave .qadd[data-qa]{padding-left:40px;position:relative}#weave .qadd[data-qa]::before{content:"";position:absolute;left:7px;bottom:20px;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+#weave .lk .join,#weave .lk .join.gap{margin-left:11px;padding-left:29px}
+#weave .adds{padding-left:40px}
+@media(max-width:899px){#weave .front{padding:34px 24px 28px;margin-bottom:36px}#weave .front .ttl{font-size:27px}#weave .orn{margin:16px auto 22px}#weave .card>.cb,#weave .card>.scEd,#weave .qadd[data-qa],#weave .adds{padding-left:34px}#weave .lk .join,#weave .lk .join.gap{padding-left:23px}#weave .chh{margin-top:52px}#weave .chh input{font-size:21px}}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
 </style>
 </head>
@@ -1706,8 +1731,7 @@ document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if
 document.addEventListener('paste',e=>{const f=e.target.closest?.('[data-qa]'),t=e.clipboardData?.getData('text/plain')||'';if(!f||!/\n\s*\S/.test(t.trim()))return;e.preventDefault();quickAdd(f.dataset.qa,$('textarea',f).value+t)});
 function vWeave(){
  const r=T(),many=r.chapters.length>1,st=stage(),y=$('.scroll',st)?.scrollTop;
- st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" style="position:relative">${titleBox(r)}
- <div class="lab" style="margin:18px 0 0">줄거리</div>${plotBox(r)}
+ st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" style="position:relative"><div class="front">${titleBox(r)}<i class="orn" aria-hidden="true"></i><div class="lab">줄거리</div>${plotBox(r)}</div>
  ${many?r.chapters.map((c,i)=>`<div class="chh" data-c="${c.id}"><span>${i+1}화</span><input data-ct="${c.id}" value="${esc(c.title)}" placeholder="화 제목" aria-label="${i+1}화 제목"><button class="ic" data-a="chMenu" data-id="${c.id}" aria-label="${i+1}화 더 보기">${I.more}</button></div>${cardsHTML(c)}`).join(''):cardsHTML(r.chapters[0])}</div></div>`;
  if(y)$('.scroll',st).scrollTop=y;$$('textarea',st).forEach(grow);
 }
