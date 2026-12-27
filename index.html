@@ -703,31 +703,50 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .olist.sorting>.ordr:not(.drag){transition:transform .16s var(--ease),opacity .06s}.under{opacity:0!important}
 .ordr.drag,.card.drag{background:none;box-shadow:none;border-color:transparent}.ordr.drag::before,.card.drag::before{content:"";position:absolute;inset:-1px -12px;z-index:-1;background:var(--paper);border-radius:8px;box-shadow:0 0 0 1px var(--acc),0 14px 30px -18px rgba(0,0,0,.7)}
 .ordr.drag::after,.card.drag::after{content:"";position:absolute;inset:-25px -12px;z-index:-2;pointer-events:none;--k:var(--bg);background:linear-gradient(transparent,var(--k) 24px,var(--k) calc(100% - 24px),transparent)}#side .ordr.drag::after{--k:var(--side)}#sheet .ordr.drag::after{--k:var(--paper)}
-/* 구상 화면(2026-12-27, 사용자 요청: 고급스럽게). 책의 속표지(제목·줄거리)와 차례(화·번호 붙은 장면)처럼 짠다.
+/* 구상 화면(2026-12-27, 사용자 요청: 고급스럽게, 과하거나 유치하지 않게). 책의 속표지(제목·줄거리)와 차례(화·번호 붙은 장면)처럼 짠다.
    번호는 CSS로만 붙이므로 순서가 바뀌면 저절로 맞는다. 고치는 모습(.scEd)과 보는 모습(.cb)의 왼쪽 여백은 같아야 한다 */
-#weave .front{position:relative;padding:46px 44px 40px;border:1px solid var(--line);margin-bottom:46px}
-#weave .front::before{content:"";position:absolute;inset:5px;border:1px solid var(--hair);pointer-events:none}
-#weave .ttl{text-align:center;margin:0;letter-spacing:.03em;position:relative}
-.orn{display:block;position:relative;height:7px;width:132px;margin:22px auto 30px;background:linear-gradient(90deg,transparent,var(--acc)) 0 3px/56px 1px no-repeat,linear-gradient(270deg,transparent,var(--acc)) 100% 3px/56px 1px no-repeat}
-.orn::before{content:"";position:absolute;left:50%;top:0;width:5px;height:5px;margin:1px 0 0 -2.5px;border:1px solid var(--acc);transform:rotate(45deg)}
-#weave .front .lab{margin:0 0 10px;justify-content:center;text-align:center;font-size:13.5px;letter-spacing:.32em;text-indent:.32em;color:var(--acc)}
-#weave .plotin{padding:0;position:relative;line-height:1.95}
+#weave .front{padding:4px 0 0;margin-bottom:60px}
+#weave .ttl{text-align:center;margin:0;letter-spacing:.05em}
+.orn{display:block;height:1px;width:28px;margin:18px auto 40px;background:var(--acc);opacity:.7}
+#weave .front .lab{margin:0 0 8px;min-height:0;font-size:12.5px;letter-spacing:.08em;color:var(--mute)}
+#weave .plotin{padding:0;line-height:1.95}
 #weave .chh{position:relative;display:block;text-align:center;margin:64px 0 20px;padding:0 44px}
 #weave .front+.chh{margin-top:0}
-#weave .chh span{display:flex;align-items:center;justify-content:center;gap:16px;font-size:13.5px;letter-spacing:.16em;color:var(--acc)}
-#weave .chh span::before,#weave .chh span::after{content:"";width:34px;height:1px;background:var(--line)}
-#weave .chh input{text-align:center;font-size:23px;letter-spacing:.01em;min-height:48px}
+#weave .chh span{display:flex;align-items:center;justify-content:center;gap:14px;font-size:12.5px;letter-spacing:.12em;color:var(--mute)}
+#weave .chh span::before,#weave .chh span::after{content:"";width:22px;height:1px;background:var(--line)}
+#weave .chh input{text-align:center;font-size:19px;letter-spacing:.03em;min-height:44px}
 #weave .chh .ic{position:absolute;right:0;bottom:2px}
 #weave .linkHead{margin:0;min-height:44px;border-bottom:1px solid var(--line)}
-#weave .linkHead>span{font-size:15px;letter-spacing:.1em}
+#weave .linkHead>span{font-size:12.5px;letter-spacing:.08em;color:var(--mute)}#weave .linkHead .a{font-size:13px}
 #weave .sceneRun{counter-reset:sc}#weave .card{counter-increment:sc}
 #weave .card>.cb,#weave .card>.scEd{position:relative;padding-left:40px}
-#weave .card>.cb::before,#weave .card>.scEd::before{content:counter(sc);position:absolute;left:0;top:14px;width:22px;text-align:center;font:400 15px/28px var(--serif);color:var(--acc);font-variant-numeric:lining-nums}
+#weave .card>.cb::before,#weave .card>.scEd::before{content:counter(sc);position:absolute;left:0;top:14px;width:22px;text-align:center;font:400 13px/28px var(--serif);color:var(--acc);font-variant-numeric:lining-nums}
 #weave .card:has(.dn)>.cb::before{opacity:.5}
 #weave .qadd[data-qa]{padding-left:40px;position:relative}#weave .qadd[data-qa]::before{content:"";position:absolute;left:7px;bottom:20px;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
 #weave .lk .join,#weave .lk .join.gap{margin-left:11px;padding-left:29px}
 #weave .adds{padding-left:40px}
-@media(max-width:899px){#weave .front{padding:34px 24px 28px;margin-bottom:36px}#weave .front .ttl{font-size:27px}#weave .orn{margin:16px auto 22px}#weave .card>.cb,#weave .card>.scEd,#weave .qadd[data-qa],#weave .adds{padding-left:34px}#weave .lk .join,#weave .lk .join.gap{padding-left:23px}#weave .chh{margin-top:52px}#weave .chh input{font-size:21px}}
+@media(max-width:899px){#weave .front{margin-bottom:46px}#weave .card>.cb,#weave .card>.scEd,#weave .qadd[data-qa],#weave .adds{padding-left:34px}#weave .lk .join,#weave .lk .join.gap{padding-left:23px}#weave .chh{margin-top:50px}#weave .chh input{font-size:18px}}
+/* 앱 전체의 결(2026-12-27, 사용자 요청): 고급스럽고 우아하게, 유치한 장식 없이, 글씨는 작은 편. 작은 글씨·넉넉한 여백·가는 선으로만 다듬는다.
+   화면마다 쓰임에 맞게 다르게 짠다(이야기=서가의 목록, 인물=이름과 소개의 두 단, 어휘=사전). 같은 장식을 모든 화면에 되풀이하지 말 것. 옆 칸(#side)과 창(#sheet)은 건드리지 않는다 */
+.top h1{font-size:20px;letter-spacing:.06em}.ttl,.rd h2{font-size:24px;letter-spacing:.03em}.rd h2{margin-bottom:40px}.rd h3{font-size:17px;letter-spacing:.03em}
+.page .btn{font-size:13.5px;min-height:40px;padding:0 20px;letter-spacing:.06em}.page .top .a,.page>.a{font-size:13.5px}
+.page .t{font-size:12.5px}
+.hero{border-top-color:var(--hair);padding:30px 0 34px}.hero .hero-t h2,.it [data-a=open] .h{font-size:17px;letter-spacing:.01em}.hero .t,.it [data-a=open] .t{margin-top:7px;letter-spacing:.01em}
+.hero .ex{font-size:14px;line-height:2;margin-top:20px}.it>button[data-a=open]{padding:26px 0}
+.it .h{font-size:16px;letter-spacing:.02em}
+.it .x,.page .memoEd.frEd textarea{font-size:16px;letter-spacing:-.01em}#cap{font-size:16px}
+.page>.nm{font-size:22px!important;letter-spacing:.05em}.page>.f>small{font-size:12.5px}
+.word{padding:20px 0}.word b{font-size:16px;letter-spacing:.02em}.word p{font-size:14px}
+.page>.sheetseg+.t{margin-bottom:22px}
+.page .memoEd.frEd{padding-bottom:11.5px}.page .frEd .edFoot{min-height:0}.page .frEd .tagX{margin:-2px 0 0 -11px}
+.page>.lab{font-size:12.5px;letter-spacing:.08em;margin-top:48px}.page .li{font-size:14.5px;min-height:52px}
+#wc>.t:first-child{font-size:12.5px;letter-spacing:.03em}
+@media(min-width:900px){#weave .ttl{font-size:26px}
+ .it>button:has(>.h):not([data-a=open]){display:grid;grid-template-columns:148px 1fr;align-items:baseline;padding:22px 0}.it>button:has(>.h):not([data-a=open]) .t{margin:0;font-size:13.5px;line-height:1.8}
+ .word{display:grid;grid-template-columns:148px 1fr;align-items:baseline}.word>b{grid-column:1}.word>:not(b){grid-column:2}
+ .page>.f{display:grid;grid-template-columns:148px 1fr;align-items:baseline;border-bottom:1px solid var(--hair);margin:0;padding:10px 0}.page>.f:focus-within{border-bottom-color:var(--acc)}.page>.f>small{grid-column:1;grid-row:1/span 2;align-self:start;padding-top:6px;flex-wrap:wrap}.page>.f>:not(small){grid-column:2}.page>.f textarea{border-bottom:0}
+}
+@media(pointer:fine){.page .memoEd.frEd{padding-bottom:9.8px}#weave .scEd textarea:not([data-scj]),#weave .scEd input,#weave .scEd .note{font-size:14.5px}#weave .card>.cb::before,#weave .card>.scEd::before{line-height:25.5px}#weave .plotin,#weave .card .x,#weave .card .memoEd.scEd textarea[data-scj],#weave .qadd[data-qa] textarea{font-size:15px}.it .x,.page .memoEd.frEd textarea,#cap{font-size:15px}.page>.f textarea{font-size:14.5px;line-height:1.85}.page .qadd input,#wq{font-size:14.5px}}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
 </style>
 </head>
