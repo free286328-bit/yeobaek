@@ -791,6 +791,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 #side .sceneLine small{color:var(--acc);opacity:.85}#side .who h3{font-size:16px;letter-spacing:.02em}#side .who dt,#side .prevEnd,#side .sidein>small{letter-spacing:.02em}
 #side .sceneWindow .ordr:has(>.here){border-radius:6px}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
+.folding{overflow:hidden!important;position:relative}.folding>*{align-self:flex-start}.foldOut{position:absolute!important;left:0;right:0;top:0;pointer-events:none}.foldOut .scHead{visibility:hidden}#weave .card>.foldOut::before{content:none}
 /* 구상의 장면 ↔ 수첩의 조각 끌어 옮기기(carry) */
 .fly{position:fixed;left:0;top:0;width:max-content;z-index:60;pointer-events:none;box-sizing:border-box;padding:11px 14px;max-height:104px;overflow:hidden;font:400 14.5px/1.75 var(--serif);color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;background:var(--paper);border-radius:6px;box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 70%,transparent),0 16px 34px -18px rgba(0,0,0,.65);will-change:transform}
 .lifted{opacity:0!important}.lifted.gone{opacity:.28!important;transition:opacity .16s}.lifted.gone::after,.lifted.gone::before{display:none!important}.landing{visibility:hidden}
@@ -1997,14 +1998,32 @@ function drawScenes(){
  if(V.mode==='weave'){if(V.story)vWeave();return}
  const e=$('#side .sceneWindow');if(!e)return;const b=e.closest('.sidein'),y=b.scrollTop;e.innerHTML=sceneRows(CH());$$('textarea',e).forEach(grow);b.scrollTop=y
 }
-function sceneOpen({id}){
- if(sceneEd===id)return sceneClose();
+/* 장면을 고치려고 펼치고 접을 때 높이와 화면 위치가 함께 부드럽게 움직인다(2026-12-27, 사용자 요청). 글은 제자리에 있고 아래만 열린다.
+   다 그린 뒤에 겉모습만 움직이므로 적는 것과 저장에는 영향이 없다 */
+const FOLD={duration:320,easing:'cubic-bezier(.4,0,.2,1)'};let foldRaf=0;
+function unfold(fn){
+ const rows=()=>V.mode==='weave'?$$('#weave .card'):$$('#side .sceneWindow .olist[data-ord=scene]>.ordr'),key=x=>x.dataset.s||x.dataset.oid,box=()=>$(V.mode==='weave'?'#main .scroll':'#side .sidein');let sc=box();
+ if(still()||!sc)return fn();cancelAnimationFrame(foldRaf);
+ const was=new Map(rows().map(x=>[key(x),{h:x.getBoundingClientRect().height,ed:$('.scEd',x)}])),y0=sc.scrollTop;fn();
+ if(!(sc=box()))return;const y1=sc.scrollTop;let lead=null;
+ for(const x of rows()){
+  const w=was.get(key(x)),ed=$('.scEd',x);if(!w||!!ed===!!w.ed)continue;const h=x.getBoundingClientRect().height;
+  x.classList.add('folding');const a=x.animate([{height:w.h+'px'},{height:h+'px'}],FOLD),end=()=>x.classList.remove('folding');a.onfinish=a.oncancel=end;lead=a;
+  if(ed)[...ed.children].slice(1).forEach(c=>c.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:260,delay:50,easing:'ease-out',fill:'backwards'}));
+  else{const g=w.ed.cloneNode(true),tx=$$('textarea',w.ed);$$('textarea',g).forEach((t,i)=>{t.value=tx[i].value;t.tabIndex=-1});g.classList.add('foldOut');g.setAttribute('aria-hidden','true');g.inert=true;[g,...$$('[id],[data-scf],[data-memos],[data-scj],[data-memo],[data-a]',g)].forEach(n=>{n.removeAttribute('id');for(const k of ['scf','memos','scj','memo','a'])delete n.dataset[k]});g.style.height=w.h+'px';x.append(g);const o=g.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-out',fill:'forwards'});o.onfinish=()=>g.remove();setTimeout(()=>g.remove(),400)}
+ }
+ /* 화면 위치도 같은 빠르기로 옮긴다. 그사이 직접 밀면 멈춘다 */
+ if(!lead||Math.abs(y1-y0)<2)return;let last=y0;sc.scrollTop=y0;last=sc.scrollTop;
+ const go=()=>{if(!sc.isConnected||Math.abs(sc.scrollTop-Math.min(last,sc.scrollHeight-sc.clientHeight))>3)return;const k=lead.effect.getComputedTiming().progress;last=k==null?y1:y0+(y1-y0)*k;sc.scrollTop=last;if(k!=null)foldRaf=requestAnimationFrame(go)};foldRaf=requestAnimationFrame(go)
+}
+function sceneOpen({id}){if(sceneEd===id)return sceneClose();unfold(()=>openScene(id))}
+function openScene(id){
  memoTidy();sceneEd=id;drawScenes();const t=$(`[data-scf="${id}"] [data-scj]`);
  if(t){t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);t.closest('.scEd').scrollIntoView({block:'nearest'});const y=t.closest('.sidein,.scroll'),hd=$('.sceneHead',y),d=(hd?hd.getBoundingClientRect().bottom:y.getBoundingClientRect().top)+6-t.getBoundingClientRect().top;if(d>0)y.scrollTop-=d;revealField()}
 }
 /* 바깥을 눌러도 끝난다. 누른 것의 동작이 먼저 끝난 뒤에 닫는다 */
 document.addEventListener('click',e=>{const id=sceneEd;if(!id||e.composedPath().some(n=>n.matches?.('.scEd,.sceneMore,.sceneText,.cb,#toast,#pop')))return;setTimeout(()=>{if(sceneEd===id&&V.story)sceneClose()},0)});
-function sceneClose(){const t=$('[data-scj]'),no=t&&!t.value.trim();const id=sceneEd,s=db.scenes[id],e=V.mode==='weave'&&s&&$(`.card[data-s="${id}"]`,main);memoTidy();sceneEd=null;if(e)e.outerHTML=cardHTML(s,curOf(chOf(T(),id))===s);else drawScenes();if(no)toast('빈 글은 저장하지 않았습니다. 장면을 없애려면 삭제를 눌러 주세요')}
+function sceneClose(){const t=$('[data-scj]'),no=t&&!t.value.trim();const id=sceneEd,s=db.scenes[id],e=V.mode==='weave'&&s&&$(`.card[data-s="${id}"]`,main);unfold(()=>{memoTidy();sceneEd=null;if(e)e.outerHTML=cardHTML(s,curOf(chOf(T(),id))===s);else drawScenes()});if(no)toast('빈 글은 저장하지 않았습니다. 장면을 없애려면 삭제를 눌러 주세요')}
 
 document.addEventListener('input',e=>{const t=e.target;
  if(isQa(t)){grow(t);return}
