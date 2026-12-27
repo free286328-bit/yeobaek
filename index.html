@@ -703,31 +703,29 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .olist.sorting>.ordr:not(.drag){transition:transform .16s var(--ease),opacity .06s}.under{opacity:0!important}
 .ordr.drag,.card.drag{background:none;box-shadow:none;border-color:transparent}.ordr.drag::before,.card.drag::before{content:"";position:absolute;inset:-1px -12px;z-index:-1;background:var(--paper);border-radius:8px;box-shadow:0 0 0 1px var(--acc),0 14px 30px -18px rgba(0,0,0,.7)}
 .ordr.drag::after,.card.drag::after{content:"";position:absolute;inset:-25px -12px;z-index:-2;pointer-events:none;--k:var(--bg);background:linear-gradient(transparent,var(--k) 24px,var(--k) calc(100% - 24px),transparent)}#side .ordr.drag::after{--k:var(--side)}#sheet .ordr.drag::after{--k:var(--paper)}
-/* 구상 화면(2026-12-27, 사용자 요청: 고급스럽게, 과하거나 유치하지 않게). 책의 속표지(제목·줄거리)와 차례(화·번호 붙은 장면)처럼 짠다.
+/* 구상 화면(2026-12-27, 사용자 요청: 고급스럽게, 과하거나 유치하지 않게). 제목과 줄거리, 그 아래에 화와 번호 붙은 장면. 자리는 맨 끝의 ‘여백의 틀’에서 정한다.
    번호는 CSS로만 붙이므로 순서가 바뀌면 저절로 맞는다. 고치는 모습(.scEd)과 보는 모습(.cb)의 왼쪽 여백은 같아야 한다 */
-#weave .front{padding:4px 0 0;margin-bottom:60px}
-#weave .ttl{text-align:center;margin:0;letter-spacing:.05em}
-.orn{display:block;height:1px;width:28px;margin:18px auto 40px;background:var(--acc);opacity:.7}
-#weave .front .lab{margin:0 0 8px;min-height:0;font-size:12.5px;letter-spacing:.08em;color:var(--mute)}
+#weave .front{position:relative;padding:0;margin-bottom:52px}
+#weave .ttl{margin:0}
+#weave .front .lab{margin:24px 0 6px;min-height:0;font-size:12.5px;letter-spacing:.08em;color:var(--mute)}
 #weave .plotin{padding:0;line-height:1.95}
-#weave .chh{position:relative;display:block;text-align:center;margin:64px 0 20px;padding:0 44px}
+#weave .chh{position:relative;display:block;margin:52px 0 12px;padding:0 44px 0 0}
 #weave .front+.chh{margin-top:0}
-#weave .chh span{display:flex;align-items:center;justify-content:center;gap:14px;font-size:12.5px;letter-spacing:.12em;color:var(--mute)}
-#weave .chh span::before,#weave .chh span::after{content:"";width:22px;height:1px;background:var(--line)}
-#weave .chh input{text-align:center;font-size:19px;letter-spacing:.03em;min-height:44px}
+#weave .chh span{display:block;font-size:12.5px;letter-spacing:.06em;color:var(--mute)}
+#weave .chh input{font-size:19px;letter-spacing:.03em;min-height:44px}
 #weave .chh .ic{position:absolute;right:0;bottom:2px}
 #weave .linkHead{margin:0;min-height:44px;border-bottom:1px solid var(--line)}
 #weave .linkHead>span{font-size:12.5px;letter-spacing:.08em;color:var(--mute)}#weave .linkHead .a{font-size:13px}
 #weave .sceneRun{counter-reset:sc}#weave .card{counter-increment:sc}
 #weave .card>.cb,#weave .card>.scEd{position:relative;padding-left:40px}
-#weave .card>.cb::before,#weave .card>.scEd::before{content:counter(sc);position:absolute;left:0;top:14px;width:22px;text-align:center;font:400 13px/28px var(--serif);color:var(--acc);font-variant-numeric:lining-nums}
+#weave .card>.cb::before,#weave .card>.scEd::before{content:counter(sc);position:absolute;left:0;top:14px;width:22px;font:400 13px/28px var(--serif);color:var(--acc);font-variant-numeric:lining-nums}
 #weave .card:has(.dn)>.cb::before{opacity:.5}
-#weave .qadd[data-qa]{padding-left:40px;position:relative}#weave .qadd[data-qa]::before{content:"";position:absolute;left:7px;bottom:20px;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
-#weave .lk .join,#weave .lk .join.gap{margin-left:11px;padding-left:29px}
+#weave .qadd[data-qa]{padding-left:40px;position:relative}#weave .qadd[data-qa]::before{content:"";position:absolute;left:0;bottom:20px;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+#weave .lk .join,#weave .lk .join.gap{margin-left:3px;padding-left:36px}
 #weave .adds{padding-left:40px}
-@media(max-width:899px){#weave .front{margin-bottom:46px}#weave .card>.cb,#weave .card>.scEd,#weave .qadd[data-qa],#weave .adds{padding-left:34px}#weave .lk .join,#weave .lk .join.gap{padding-left:23px}#weave .chh{margin-top:50px}#weave .chh input{font-size:18px}}
+@media(max-width:899px){#weave .front{margin-bottom:46px}#weave .card>.cb,#weave .card>.scEd,#weave .qadd[data-qa],#weave .adds{padding-left:34px}#weave .lk .join,#weave .lk .join.gap{padding-left:30px}#weave .chh{margin-top:46px}#weave .chh input{font-size:18px}}
 /* 앱 전체의 결(2026-12-27, 사용자 요청): 고급스럽고 우아하게, 유치한 장식 없이, 글씨는 작은 편. 작은 글씨·넉넉한 여백·가는 선으로만 다듬는다.
-   화면마다 쓰임에 맞게 다르게 짠다(이야기=서가의 목록, 인물=이름과 소개의 두 단, 어휘=사전). 같은 장식을 모든 화면에 되풀이하지 말 것. 옆 칸(#side)과 창(#sheet)은 건드리지 않는다 */
+   화면마다 쓰임에 맞게 다르게 짠다(이야기=서가의 목록, 인물=이름과 소개의 두 단, 어휘=사전). 같은 장식을 모든 화면에 되풀이하지 말 것. 창(#sheet)은 건드리지 않는다 */
 .top h1{font-size:20px;letter-spacing:.06em}.ttl,.rd h2{font-size:24px;letter-spacing:.03em}.rd h2{margin-bottom:40px}.rd h3{font-size:17px;letter-spacing:.03em}
 .page .btn{font-size:13.5px;min-height:40px;padding:0 20px;letter-spacing:.06em}.page .top .a,.page>.a{font-size:13.5px}
 .page .t{font-size:12.5px}
@@ -741,12 +739,45 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .page .memoEd.frEd{padding-bottom:11.5px}.page .frEd .edFoot{min-height:0}.page .frEd .tagX{margin:-2px 0 0 -11px}
 .page>.lab{font-size:12.5px;letter-spacing:.08em;margin-top:48px}.page .li{font-size:14.5px;min-height:52px}
 #wc>.t:first-child{font-size:12.5px;letter-spacing:.03em}
-@media(min-width:900px){#weave .ttl{font-size:26px}
- .it>button:has(>.h):not([data-a=open]){display:grid;grid-template-columns:148px 1fr;align-items:baseline;padding:22px 0}.it>button:has(>.h):not([data-a=open]) .t{margin:0;font-size:13.5px;line-height:1.8}
- .word{display:grid;grid-template-columns:148px 1fr;align-items:baseline}.word>b{grid-column:1}.word>:not(b){grid-column:2}
- .page>.f{display:grid;grid-template-columns:148px 1fr;align-items:baseline;border-bottom:1px solid var(--hair);margin:0;padding:10px 0}.page>.f:focus-within{border-bottom-color:var(--acc)}.page>.f>small{grid-column:1;grid-row:1/span 2;align-self:start;padding-top:6px;flex-wrap:wrap}.page>.f>:not(small){grid-column:2}.page>.f textarea{border-bottom:0}
+@media(min-width:900px){
+ .it>button:has(>.h):not([data-a=open]){display:grid;grid-template-columns:120px 1fr;align-items:baseline;padding:22px 0}.it>button:has(>.h):not([data-a=open]) .t{margin:0;font-size:13.5px;line-height:1.8}
+ .word{display:grid;grid-template-columns:120px 1fr;align-items:baseline}.word>b{grid-column:1}.word>:not(b){grid-column:2}
+ .page>.f{display:grid;grid-template-columns:120px 1fr;align-items:baseline;border-bottom:1px solid var(--hair);margin:0;padding:10px 0}.page>.f:focus-within{border-bottom-color:var(--acc)}.page>.f>small{grid-column:1;grid-row:1/span 2;align-self:start;padding-top:6px;flex-wrap:wrap}.page>.f>:not(small){grid-column:2}.page>.f textarea{border-bottom:0}
 }
 @media(pointer:fine){.page .memoEd.frEd{padding-bottom:9.8px}#weave .scEd textarea:not([data-scj]),#weave .scEd input,#weave .scEd .note{font-size:14.5px}#weave .card>.cb::before,#weave .card>.scEd::before{line-height:25.5px}#weave .plotin,#weave .card .x,#weave .card .memoEd.scEd textarea[data-scj],#weave .qadd[data-qa] textarea{font-size:15px}.it .x,.page .memoEd.frEd textarea,#cap{font-size:15px}.page>.f textarea{font-size:14.5px;line-height:1.85}.page .qadd input,#wq{font-size:14.5px}}
+/* 여백의 틀(2026-12-27, 사용자가 시안 ‘다-2’를 고름). 어느 화면이나 왼쪽을 비우고 옅어지는 금빛 세로선 하나를 두며, 글은 모두 같은 줄에서 시작한다.
+   화면 이름은 메뉴와 탭에 이미 있으니 다시 쓰지 않는다(사용자: 같은 글자가 두 번 반복되는 것이 걸린다). PC의 구상에서만 원래 있던 이름표 줄거리·장면·1화를 여백으로 옮기고, 줄거리와 장면은 세로로 쓴다 */
+.page{position:relative}.rd{position:relative}
+.top.quiet h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.top.quiet{justify-content:flex-end;margin-bottom:10px}.top.quiet:not(:has(.ics)){display:none}
+.top+.hero{border-top:0;padding-top:0}
+.page::after,#weave::after,#wc::after,.rd::after{content:"";position:absolute;left:9px;top:calc(var(--st) + 84px);width:1px;height:220px;background:linear-gradient(var(--acc),transparent);opacity:.5;pointer-events:none}
+#weave::after,#wc::after,.rd::after{top:26px}
+@media(min-width:900px){
+ .page{max-width:800px;padding:84px 40px 90px 136px;min-height:460px}.page::after{left:51px;top:88px;height:260px}
+ .page>.top{position:static;margin:0;min-height:0}.page>.top .ics{position:absolute;right:32px;top:26px;display:flex;align-items:center}.page>.top:not(.quiet){margin:0 0 30px}
+ .page>.top+.a{margin:-11px 0 8px -4px}.page>.booksg{margin:-12px 0 24px -2px}
+ .page>.btw:first-child{position:absolute;left:38px;right:32px;top:22px;margin:0!important}.page>.nm{margin-top:-9px}
+ .weave.col,#wc{max-width:738px;padding-left:92px;padding-right:34px}.rd{max-width:718px;padding-left:92px;padding-right:34px}
+ #weave::after{display:none}#wc::after,.rd::after{left:37px;top:54px;height:260px}.rd::after{top:38px}
+ .dropline{left:92px;right:34px}
+ #weave .front .lab{position:absolute;left:-62px;margin-top:29px;margin-bottom:0}#weave .plotin{margin-top:24px;min-height:100px}
+ #weave .linkHead>span{position:absolute;left:-62px;top:58px}
+ #weave .front .lab,#weave .linkHead>span{display:block;writing-mode:vertical-rl;font:400 13px/1 var(--serif);letter-spacing:.36em;color:var(--acc)}
+ #weave .front .lab::after{content:"";position:absolute;left:6px;top:calc(100% + 6px);width:1px;height:58px;background:linear-gradient(var(--acc),transparent);opacity:.5}
+ #weave .sceneRun{position:relative}#weave .sceneRun::after{content:"";position:absolute;left:-56px;top:104px;bottom:0;width:1px;max-height:190px;background:linear-gradient(var(--acc),transparent);opacity:.5}
+ #weave .linkHead{justify-content:flex-end;min-height:40px}
+ #weave .chh{margin-bottom:0}#weave .chh span{position:absolute;left:-80px;top:0;width:49px;text-align:center;line-height:44px;font-size:13px;letter-spacing:0;color:var(--acc)}
+ /* 옆 칸도 같은 틀(2026-12-27, 사용자 요청) */
+ #side .sidein{padding-left:50px}
+ #side .roughPad{position:relative}#side .roughPad>.btw>span{position:absolute;left:-34px;top:20px;writing-mode:vertical-rl;font:400 13px/1 var(--serif);letter-spacing:.3em;color:var(--acc)}#side .roughPad>.btw{justify-content:flex-end}
+ #side .roughPad::after{content:"";position:absolute;left:-28px;top:100px;bottom:0;width:1px;max-height:110px;background:linear-gradient(var(--acc),transparent);opacity:.5;pointer-events:none}
+}
+#side .sidein{position:relative}#side .sidein::after{content:"";position:absolute;z-index:4;left:6px;top:22px;width:1px;height:150px;background:linear-gradient(var(--acc),transparent);opacity:.5;pointer-events:none}
+@media(min-width:900px){#side .sidein::after{left:22px;top:30px;height:200px}#side .sidein:has(.roughPad)::after{height:96px}}
+/* 창이 좁고 양옆 칸이 열려 있으면 여백을 줄인다 */
+@media(min-width:900px) and (max-width:1240px){.weave.col,#wc,.rd{padding-left:52px;padding-right:20px}#wc::after,.rd::after{left:20px}#weave .front .lab,#weave .linkHead>span{left:-38px}#weave .sceneRun::after{left:-32px}#weave .chh span{left:-52px;width:41px}.dropline{left:52px;right:20px}}
+#side .sceneLine small{color:var(--acc);opacity:.85}#side .who h3{font-size:16px;letter-spacing:.02em}#side .who dt,#side .prevEnd,#side .sidein>small{letter-spacing:.02em}
+#side .sceneWindow .ordr:has(>.here){border-radius:6px}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
 </style>
 </head>
@@ -1317,7 +1348,7 @@ function render(dir,soft){
  if(dir&&main.firstElementChild){const e=$('.scroll',main);if(e){e.classList.remove('fwd','back');void e.offsetWidth;e.classList.add(dir);e.onanimationend=()=>e.classList.remove('fwd','back')}}
 }
 const page=(h,t='')=>main.innerHTML=`<div class="scroll"><div class="page">${h}</div></div>${t}`;
-const topbar=(t,x='')=>`<div class="top"><h1>${t}</h1><div class="ics">${x}<button class="ic" data-a="search" aria-label="찾기">${I.find}</button></div></div>`;
+const topbar=(t,x='')=>`<div class="top quiet"><h1>${t}</h1><div class="ics">${x}<button class="ic" data-a="search" aria-label="찾기">${I.find}</button></div></div>`;
 /* --- 수첩: 조각 · 어휘 · 배운 점 --- */
 const BK=[['frag','조각'],['word','어휘'],['lesson','배운 점']];
 function pBook(){({frag:pFrag,word:pWord,lesson:pLesson})[V.bk]()}
@@ -1750,7 +1781,7 @@ document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if
 document.addEventListener('paste',e=>{const f=e.target.closest?.('[data-qa]'),t=e.clipboardData?.getData('text/plain')||'';if(!f||!/\n\s*\S/.test(t.trim()))return;e.preventDefault();quickAdd(f.dataset.qa,$('textarea',f).value+t)});
 function vWeave(){
  const r=T(),many=r.chapters.length>1,st=stage(),y=$('.scroll',st)?.scrollTop;
- st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" style="position:relative"><div class="front">${titleBox(r)}<i class="orn" aria-hidden="true"></i><div class="lab">줄거리</div>${plotBox(r)}</div>
+ st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" style="position:relative"><div class="front">${titleBox(r)}<div class="lab">줄거리</div>${plotBox(r)}</div>
  ${many?r.chapters.map((c,i)=>`<div class="chh" data-c="${c.id}"><span>${i+1}화</span><input data-ct="${c.id}" value="${esc(c.title)}" placeholder="화 제목" aria-label="${i+1}화 제목"><button class="ic" data-a="chMenu" data-id="${c.id}" aria-label="${i+1}화 더 보기">${I.more}</button></div>${cardsHTML(c)}`).join(''):cardsHTML(r.chapters[0])}</div></div>`;
  if(y)$('.scroll',st).scrollTop=y;$$('textarea',st).forEach(grow);
 }
@@ -2627,7 +2658,7 @@ function searchSheet(){sheet(`<input id="sq" placeholder="이야기, 조각, 인
 
 /* --- 보관 --- */
 function pKeep(){const s=db.settings,sg=(k,l)=>`<div class="seg">${l.map(([v,n])=>`<button class="${s[k]===v?'on':''}" data-a="set" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
- page(`<div class="top"><h1>보관</h1></div>
+ page(`<div class="top quiet"><h1>보관</h1></div>
  <button class="btn" data-a="backup">백업 파일 저장</button><p class="t" style="margin-top:12px">${s.lastBackup?`마지막 백업 ${ago(s.lastBackup)}. `:'아직 백업한 적이 없습니다. '}${Sync.on()?'글은 이 기기와 맞추기 서버에 저장됩니다.':'글은 이 기기에만 저장됩니다.'} 가끔 파일로 남겨 두세요.</p>
  <div style="margin-top:14px"><label class="li" style="cursor:pointer"><span>백업 파일에서 복원</span><input type="file" id="rf" accept=".json,.txt,application/json,text/plain" hidden></label>
  ${V.before?`<button class="li" data-a="undoRestore"><span>복원하기 전으로 되돌리기</span></button>`:''}${V.v4?'<button class="li" data-a="origin"><span>새로 고치기 전 원본 받기</span></button>':''}<button class="li" data-a="trash"><span>휴지통</span><small>${db.trash.length?db.trash.length+'개':'비어 있음'}</small></button>${s.lock?`<button class="li" data-a="pinCh"><span>잠금 비밀번호 바꾸기</span></button>${V.open.size?'<button class="li" data-a="relock"><span>연 이야기 다시 잠그기</span></button>':''}`:''}</div>
