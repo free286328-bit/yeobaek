@@ -222,8 +222,10 @@ input[type=range]{height:44px;accent-color:var(--acc);-webkit-appearance:auto;ap
  #left button.l span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  #left button.l.on{color:var(--ink);box-shadow:inset 1.5px 0 var(--acc)}
  #left button.l.c{font-family:var(--serif);font-size:15.5px;color:var(--ink);margin-top:10px}
- :root{--lw:204px;--sw:clamp(336px,29vw,460px)}
- #side{width:var(--sw);height:auto!important;border-top:0;border-left:1px solid var(--hair);background:var(--bg)}
+ :root{--lw:204px}
+ /* 옆 칸 너비: 끌어서 정한 값(--swu, 이 기기에만 저장)이 있으면 그 값, 없으면 창 너비에 맞춘다. 가운데는 440px 아래로 좁아지지 않는다 */
+ #story{--lead:196px;--sw:max(320px,min(var(--swu,clamp(336px,29vw,460px)),calc(100vw - var(--lead) - 440px)))}#story:has(>#left:not([style*=none])){--lead:calc(196px + var(--lw))}.noL #story#story{--lead:0px}
+ #side{position:relative;width:var(--sw);height:auto!important;border-top:0;border-left:1px solid var(--hair);background:var(--bg)}
  .col{padding-top:34px}
  #sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(520px,92%);max-height:84%;transform:translate(-50%,-48%);opacity:0;border-radius:6px;transition:opacity .16s,transform .2s var(--ease),visibility 0s .2s}
  #sheet.on{transform:translate(-50%,-50%);opacity:1;transition:opacity .16s,transform .2s var(--ease)}
@@ -749,15 +751,16 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 /* 여백의 틀(2026-12-27, 사용자가 시안 ‘다-2’를 고름). 어느 화면이나 왼쪽을 비우고 옅어지는 금빛 세로선 하나를 두며, 글은 모두 같은 줄에서 시작한다.
    화면 이름은 메뉴와 탭에 이미 있으니 다시 쓰지 않는다(사용자: 같은 글자가 두 번 반복되는 것이 걸린다). PC의 구상에서만 원래 있던 이름표 줄거리·장면·1화를 여백으로 옮기고, 줄거리와 장면은 세로로 쓴다 */
 .page{position:relative}.rd{position:relative}
-.top.quiet h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.top.quiet{justify-content:flex-end;margin-bottom:10px}.top.quiet:not(:has(.ics)){display:none}
+.top.quiet h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.top.quiet{justify-content:flex-end;margin-bottom:26px;border-bottom:1px solid var(--line)}.top.quiet:not(:has(.ics)){display:none}
+@media(max-width:899px){.page>.btw:first-child{margin:0 0 26px!important;border-bottom:1px solid var(--line)}.page>.btw:first-child .ic:first-child{margin-left:-12px!important}.page>.btw:first-child .ic:last-child{margin-right:-12px!important}.page>.top:not(.quiet){border-bottom:1px solid var(--line)}}
 .top+.hero{border-top:0;padding-top:0}
-.page::after,#weave::after,#wc::after,.rd::after{content:"";position:absolute;left:9px;top:calc(var(--st) + 84px);width:1px;height:220px;background:linear-gradient(var(--acc),transparent);opacity:.5;pointer-events:none}
+.page::after,#weave::after,#wc::after,.rd::after{content:"";position:absolute;left:9px;top:calc(var(--st) + 30px);width:1px;height:260px;background:linear-gradient(var(--acc),transparent);opacity:.5;pointer-events:none}
 #weave::after,#wc::after,.rd::after{top:26px}
 @media(min-width:900px){
- .page{max-width:800px;padding:84px 40px 90px 136px;min-height:460px}.page::after{left:51px;top:88px;height:260px}
- .page>.top{position:static;margin:0;min-height:0}.page>.top .ics{position:absolute;right:32px;top:26px;display:flex;align-items:center}.page>.top:not(.quiet){margin:0 0 30px}
+ .page{max-width:800px;padding:46px 40px 90px 136px;min-height:460px}.page::after{left:51px;top:54px;height:290px}
+ .page>.top,.page>.btw:first-child{height:44px;min-height:0;margin:0 0 34px!important;border-bottom:1px solid var(--line);align-items:center}.page>.top .ics{display:flex;align-items:center;margin-right:-8px}
  .page>.top+.a{margin:-11px 0 8px -4px}.page>.booksg{margin:-12px 0 24px -2px}
- .page>.btw:first-child{position:absolute;left:38px;right:32px;top:22px;margin:0!important}.page>.nm{margin-top:-9px}
+ .page>.btw:first-child .ic:first-child{margin-left:-12px!important}.page>.btw:first-child .ic:last-child{margin-right:-12px!important}.page>.nm{margin-top:-9px}
  .weave.col,#wc{max-width:738px;padding-left:92px;padding-right:34px}.rd{max-width:718px;padding-left:92px;padding-right:34px}
  #weave::after{display:none}#wc::after,.rd::after{left:37px;top:54px;height:260px}.rd::after{top:38px}
  .dropline{left:92px;right:34px}
@@ -772,7 +775,13 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
  #side .sidein{padding-left:40px;padding-right:22px}
  #side .roughPad{position:relative}#side .roughPad>.btw>span{position:absolute;left:-29px;top:20px;writing-mode:vertical-rl;font:400 13px/1 var(--serif);letter-spacing:.3em;color:var(--acc)}#side .roughPad>.btw{justify-content:flex-end}
  #side .roughPad::after{content:"";position:absolute;left:-23px;top:100px;bottom:0;width:1px;max-height:110px;background:linear-gradient(var(--acc),transparent);opacity:.5;pointer-events:none}
+ /* 경계선을 끌어 옆 칸 너비를 정한다(2026-12-27, 사용자 요청) */
+ .grab{position:absolute;left:-7px;top:0;bottom:0;width:13px;z-index:20;cursor:col-resize;touch-action:none;outline:0}
+ .grab::after{content:"";position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--acc);opacity:0;transition:opacity .16s}
+ .grab:focus-visible::after,.sizing .grab::after{opacity:.9}.sizing,.sizing *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}.sizing #side{transition:none}
 }
+@media(min-width:900px) and (hover:hover){.grab:hover::after{opacity:.55}}
+@media(max-width:899px){.grab{display:none}}
 #side .sidein{position:relative}#side .sidein::after{content:"";position:absolute;z-index:4;left:6px;top:22px;width:1px;height:150px;background:linear-gradient(var(--acc),transparent);opacity:.5;pointer-events:none}
 @media(min-width:900px){#side .sidein::after{left:17px;top:30px;height:200px}#side .sidein:has(.roughPad)::after{height:96px}}
 /* 창이 좁고 양옆 칸이 열려 있으면 여백을 줄인다 */
@@ -2051,7 +2060,31 @@ function side(k){if(wide())V.sidew=k;else V.side=k;let e=$('#side');if(!k){close
  if(!e){e=document.createElement('aside');e.id='side';wide()?$('#story').append(e):$('#sidebox')?.replaceWith(e)}
  /* 구상 화면에서는 가운데에 장면이 있으니 옆에서는 뺀다 */
  const tabs=TABS.filter(t=>V.mode!=='weave'||t[0]!=='plot');V.cur=tabs.some(t=>t[0]===k)?k:'people';
- e.innerHTML=`<div class="sidetop">${tabs.map(([a,n])=>`<button data-a="sideTab" data-k="${a}" data-keep class="${a===V.cur?'on':''}">${n}</button>`).join('')}${wide()?'':`<button class="ic" data-a="sideX" data-keep aria-label="닫기">${I.x}</button>`}</div><div class="sidein"></div>`;$('[data-a=side]')?.classList.add('on');sideIn();strip();if(!wide()&&lastTA)keep(lastTA)}
+ e.innerHTML=`<div class="sidetop">${tabs.map(([a,n])=>`<button data-a="sideTab" data-k="${a}" data-keep class="${a===V.cur?'on':''}">${n}</button>`).join('')}${wide()?'':`<button class="ic" data-a="sideX" data-keep aria-label="닫기">${I.x}</button>`}</div><div class="sidein"></div><div class="grab" role="separator" aria-orientation="vertical" tabindex="0" aria-label="오른쪽 칸 너비. 왼쪽, 오른쪽 화살표 키로 바꿀 수 있습니다"></div>`;$('[data-a=side]')?.classList.add('on');sideIn();strip();if(!wide()&&lastTA)keep(lastTA)}
+/* 옆 칸 너비 바꾸기. 글이 새로 접혀도 보던 자리(커서가 보이면 커서, 아니면 화면 안의 문단)를 제자리에 붙잡아 둔다. 초점은 옮기지 않으므로 쓰던 커서와 고치던 칸이 그대로다 */
+const SWK='yeobaek3-sw',swSet=w=>w?document.documentElement.style.setProperty('--swu',w+'px'):document.documentElement.style.removeProperty('--swu');
+swSet(Math.round(+ls.get(SWK))||0);
+function hold(sc){
+ if(!sc)return()=>{};const b=sc.getBoundingClientRect(),a=document.activeElement;
+ if(a?.matches?.('textarea')&&sc.contains(a)){const at=()=>a.getBoundingClientRect().top+caretY(a),y=at();if(y>=b.top&&y<=b.bottom)return()=>{if(a.isConnected)sc.scrollTop+=at()-y}}
+ const y=b.top+b.height*.3,e=[...sc.querySelectorAll('textarea,p,.card,.ordr,.who')].filter(x=>{const r=x.getBoundingClientRect();return r.height&&r.top<=y&&r.bottom>=y}).pop();
+ if(!e||!sc.scrollTop)return()=>{};const r=e.getBoundingClientRect(),k=(y-r.top)/r.height;return()=>{if(e.isConnected){const n=e.getBoundingClientRect();sc.scrollTop+=n.top+n.height*k-y}}
+}
+const holds=()=>{const f=[$('#stage .scroll'),$('#side .sidein')].map(hold);return()=>{if(!FS)$$('#story textarea').filter(t=>t.clientWidth).forEach(regrow);f.forEach(x=>x())}};
+const swFit=w=>Math.round(Math.max(320,Math.min(w,$('#side').offsetWidth+$('#mid').offsetWidth-440)));
+document.addEventListener('mousedown',e=>{if(e.target.closest?.('.grab'))e.preventDefault()});
+/* 경계선을 누른 것은 ‘바깥 누르기’가 아니다. 고치던 메모가 닫히지 않게 한다 */
+addEventListener('click',e=>{if(e.target.closest?.('.grab')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('pointerdown',e=>{
+ const g=e.target.closest?.('.grab');if(!g||e.button||!e.isPrimary||!wide())return;e.preventDefault();
+ const x0=e.clientX,w0=$('#side').offsetWidth,was=Math.round(+ls.get(SWK))||0;let on=false,w=w0,raf=0,back=null,done=false;try{g.setPointerCapture(e.pointerId)}catch(_){}
+ const draw=()=>{raf=0;if(done||!$('#side'))return;swSet(w);back()};
+ const mv=v=>{if(v.pointerId!==e.pointerId)return;const d=x0-v.clientX;if(!on){if(Math.abs(d)<4)return;on=true;back=holds();app.classList.add('sizing')}if($('#side'))w=swFit(w0+d);if(!raf)raf=requestAnimationFrame(draw)};
+ const end=v=>{if(done||v.pointerId!==e.pointerId)return;const ok=v.type!=='pointercancel';if(on){cancelAnimationFrame(raf);swSet(ok?w:was);back();if(ok)ls.set(SWK,w)}done=true;['pointermove','pointerup','pointercancel','lostpointercapture'].forEach(k=>removeEventListener(k,k==='pointermove'?mv:end,true));app.classList.remove('sizing');
+  if(on){const no=c=>{c.stopPropagation();c.preventDefault()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60)}};
+ addEventListener('pointermove',mv,true);['pointerup','pointercancel','lostpointercapture'].forEach(k=>addEventListener(k,end,true));
+});
+document.addEventListener('keydown',e=>{if(!e.target.matches?.('.grab')||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const back=holds(),w=swFit($('#side').offsetWidth+(e.key==='ArrowLeft'?16:-16));swSet(w);ls.set(SWK,w);back()});
 function closeSide(){V.side=null;const e=$('#side');if(e){const d=document.createElement('div');d.id='sidebox';e.replaceWith(d)}$('[data-a=side]')?.classList.remove('on');strip()}
 let sbk='frag';
 /* 옆 칸 인물의 차례. 손으로 옮긴 뒤에는(castBy) 어느 장면에서나 그 차례이고, 새로 넣은 인물은 맨 아래에 온다 */
