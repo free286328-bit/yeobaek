@@ -1786,7 +1786,7 @@ function joinHTML(id,prev){
 function cardsHTML(c){
  const q=curOf(c),ids=cardIds(c),lk=ids.length>1&&V.lk===c.id;
  return `<div class="sceneRun ${lk?'lk':''}"><div class="linkHead"><span>장면</span>${ids.length>1?`<button class="a" data-a="linkMode" data-id="${c.id}" aria-expanded="${lk}">${lk?'잇기 마치기':'장면 잇기'}</button>`:''}</div>
- ${ids.map((id,i)=>(lk&&i?joinHTML(id,ids[i-1]):'')+cardHTML(db.scenes[id],q?.id===id)).join('')}${qadd(c)}<div class="adds">${frags().length?`<button class="a" data-a="fromFrag" data-id="${c.id}">수첩의 조각에서 가져오기</button>`:''}${c===CH()&&!q?'<button class="a" data-a="askPart">쓸 장면 고르기</button>':''}</div></div>`
+ ${ids.map((id,i)=>(lk&&i?joinHTML(id,ids[i-1]):'')+cardHTML(db.scenes[id],q?.id===id)).join('')}${qadd(c)}<div class="adds">${!wide()&&frags().length?`<button class="a" data-a="fromFrag" data-id="${c.id}">수첩의 조각에서 가져오기</button>`:''}${c===CH()&&!q?'<button class="a" data-a="askPart">쓸 장면 고르기</button>':''}</div></div>`
 }
 const reJoin=(a,id)=>{vWeave();$(`[data-a=${a}][data-id="${id}"]`)?.focus({preventScroll:true})};
 function linkMode({id}){V.lk=V.lk===id?null:id;V.lo=null;reJoin('linkMode',id)}
