@@ -1411,7 +1411,7 @@ const TAGN=6;let barOpen=false,fragEd=null;
 function fragTags(){
  const L=db.settings.ftags??=[],used=allTags().map(x=>x[0]);
  /* 잠깐 미리 넣어 두었던 태그 가운데 쓰지 않은 것은 한 번만 걷어낸다(사용자 요청: 미리 만들어 두지 않는다) */
- if(!db.settings.ft1){db.settings.ft1=1;const on=new Set(looseFrags().flatMap(tagsOf));for(const [t] of MEMOT)if(!on.has(t)&&L.includes(t))L.splice(L.indexOf(t),1);Store.touch()}
+ if(!db.settings.ft1){db.settings.ft1=1;const on=new Set(looseFrags().flatMap(tagsOf));for(const [t] of MEMOT)if(t!=='상황'&&!on.has(t)&&L.includes(t))L.splice(L.indexOf(t),1);Store.touch()}
  used.forEach(t=>L.includes(t)||L.push(t));
  if(!V.story)return L.slice();
  if(T()?.tagHand)return L.slice();
@@ -2367,7 +2367,7 @@ function sceneRows(c){
 }
 /* 장면 메모: 한 장면에 여러 개. scene.memos[{id,x,tags}]가 원본이고 scene.note에는 같은 글을 이어 붙여 둔다.
    찾기·예전 판·백업은 note를 읽으므로 둘을 늘 함께 고친다(setMemos). 예전에 한 칸에 적은 메모는 줄바꿈째 메모 하나가 된다 */
-const MEMOT=[['행동'],['대사'],['감정'],['변화']];
+const MEMOT=[['상황'],['행동'],['대사'],['감정'],['변화']];
 const joinMemos=L=>L.map(m=>m.x).join('\n');
 function memosOf(s){
  const L=Array.isArray(s.memos)?s.memos:[],j=joinMemos(L),mk=x=>({id:uid(),x,tags:[]});
