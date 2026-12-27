@@ -381,7 +381,7 @@ nav#rail button.on::before{display:none}
 #aE{margin-top:22px}#aE .tip,#aE .a{grid-column:1/-1;justify-self:start}
 .tip{padding-top:22px;border-top:1px solid var(--hair);width:100%}
 .who{border:0;margin-bottom:22px;padding:0}.who dl{grid-template-columns:78px 1fr;gap:6px 16px}
-.weave>.lab,.now>.lab,.sidein>.lab,.flowL>.lab{color:var(--ink);font-weight:500;font-size:14px}
+.weave>.lab,.now>.lab,.sidein>.lab{color:var(--ink);font-weight:500;font-size:14px}
 .now{border-color:var(--hair);padding:28px 0 32px;border-top:1px solid var(--hair)}
 .weave .plotin{font-size:17px;line-height:1.95}
 .now .part{padding-top:10px}
@@ -412,8 +412,8 @@ input[type=range]::-moz-range-track{height:1px;background:var(--mute)}input[type
 }
 @media(hover:hover){.btn:hover{opacity:.86}.a:hover{color:var(--ink);opacity:.62}.chip.on:hover{color:var(--on)}}
 /* 소제목은 명조로, 누르는 글씨는 가는 밑줄로 구별한다 */
-.weave>.lab,.now>.lab,.sidein>.lab,.flowL>.lab{font:400 17px/1.5 var(--serif);letter-spacing:-.015em}
-.sidein>.lab,.flowL>.lab{font-size:16px}
+.weave>.lab,.now>.lab,.sidein>.lab{font:400 17px/1.5 var(--serif);letter-spacing:-.015em}
+.sidein>.lab{font-size:16px}
 .a{font-weight:400;font-family:var(--ui);letter-spacing:-.012em;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1px;text-underline-offset:6px}
 .fxs button:last-child{border:0}
 #toast{text-wrap:balance}
@@ -563,7 +563,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 @media(max-width:360px){.rv .btw button{font-size:14px;padding-inline:5px}.rd .rv .stg{gap:8px}.rv .stg button{font-size:13px}}
 
 .sceneWindow .toRough{font-size:13px;padding:0 5px;flex:none;min-height:42px}
-.roughPad{margin-top:17px;border-top:1px solid var(--hair);padding-top:10px}
+.roughPad{margin-top:20px}.rpN{display:block;font-size:12.5px;letter-spacing:.04em;color:var(--mute);margin-bottom:8px}
 
 .roughPad .a,.prevEnd summary{font-size:14px;color:var(--acc);min-height:40px}
 
@@ -748,36 +748,29 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
  .page>.f{display:grid;grid-template-columns:120px 1fr;align-items:baseline;border-bottom:1px solid var(--hair);margin:0;padding:10px 0}.page>.f:focus-within{border-bottom-color:var(--acc)}.page>.f>small{grid-column:1;grid-row:1/span 2;align-self:start;padding-top:6px;flex-wrap:wrap}.page>.f>:not(small){grid-column:2}.page>.f textarea{border-bottom:0}
 }
 @media(pointer:fine){.page .memoEd.frEd{padding-bottom:9.8px}#weave .scEd textarea:not([data-scj]),#weave .scEd input,#weave .scEd .note{font-size:14.5px}#weave .card>.cb::before,#weave .card>.scEd::before{line-height:25.5px}#weave .plotin,#weave .card .x,#weave .card .memoEd.scEd textarea[data-scj],#weave .qadd[data-qa] textarea{font-size:15px}.it .x,.page .memoEd.frEd textarea,#cap{font-size:15px}.page>.f textarea{font-size:14.5px;line-height:1.85}.page .qadd input,#wq{font-size:14.5px}}
-/* 여백의 틀(2026-12-27, 사용자가 시안 ‘다-2’를 고름). 어느 화면이나 왼쪽을 비우고 옅어지는 금빛 세로선 하나를 두며, 글은 모두 같은 줄에서 시작한다.
+/* 여백의 틀(2026-12-27, 사용자가 시안 ‘다-2’를 고름). 어느 화면이나 왼쪽을 비우고 글은 모두 같은 줄에서 시작한다. 여백에 세로선을 긋지 않는다(사용자: 머리카락이 늘어진 것 같다).
    화면 이름은 메뉴와 탭에 이미 있으니 다시 쓰지 않는다(사용자: 같은 글자가 두 번 반복되는 것이 걸린다). PC의 구상에서만 원래 있던 이름표 줄거리·장면·1화를 여백으로 옮기고, 줄거리와 장면은 세로로 쓴다 */
 .page{position:relative}.rd{position:relative}
 .top.quiet h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.top.quiet{justify-content:flex-end;margin-bottom:26px;border-bottom:1px solid var(--line)}.top.quiet:not(:has(.ics)){display:none}
 @media(max-width:899px){.page>.btw:first-child{margin:0 0 26px!important;border-bottom:1px solid var(--line)}.page>.btw:first-child .ic:first-child{margin-left:-12px!important}.page>.btw:first-child .ic:last-child{margin-right:-12px!important}.page>.top:not(.quiet){border-bottom:1px solid var(--line)}}
 .top+.hero{border-top:0;padding-top:0}
-/* 선의 길이(--h)는 글 길이를 재어 LINE이 넣는다. 처음 그릴 때는 바로 제 길이로, 그 뒤에는 부드럽게 자라고 줄어든다(사용자 요청). 끝에서만 옅어진다 */
-@property --h{syntax:'<length>';inherits:false;initial-value:0px}
-.page::after,#weave::after,#wc::after,.rd::after,#weave .plotw::after,#weave .sceneRun::after,#side .flowL::after,#side .plotw::after,#side .sceneWindow::after,#side .roughPad::after{content:"";position:absolute;width:1px;--h:inherit;height:var(--h);background:var(--acc);-webkit-mask:linear-gradient(#000,rgba(0,0,0,.4) calc(100% - 56px),transparent);mask:linear-gradient(#000,rgba(0,0,0,.4) calc(100% - 56px),transparent);opacity:.5;pointer-events:none}
-[data-ln]::after{transition:height .5s cubic-bezier(.22,.7,.2,1)}.sizing [data-ln]::after{transition:none}@media(prefers-reduced-motion:reduce){[data-ln]::after{transition:none}}
-.page::after,#weave::after,#wc::after,.rd::after{left:9px;top:calc(var(--st) + 30px)}
-#weave::after,#wc::after,.rd::after{top:26px}#weave .plotw,#weave .sceneRun{position:relative}#weave .plotw::after,#weave .sceneRun::after{display:none}
+#weave .sceneRun{position:relative}
 @media(min-width:900px){
- .page{max-width:800px;padding:46px 40px 90px 136px}.page::after{left:51px;top:54px}
+ .page{max-width:800px;padding:46px 40px 90px 136px}
  .page>.top,.page>.btw:first-child{height:44px;min-height:0;margin:0 0 34px!important;border-bottom:1px solid var(--line);align-items:center}.page>.top .ics{display:flex;align-items:center;margin-right:-8px}
  .page>.top+.a{margin:-11px 0 8px -4px}.page>.booksg{margin:-12px 0 24px -2px}
  .page>.btw:first-child .ic:first-child{margin-left:-12px!important}.page>.btw:first-child .ic:last-child{margin-right:-12px!important}.page>.nm{margin-top:-9px}
  .weave.col,#wc{max-width:738px;padding-left:92px;padding-right:34px}.rd{max-width:718px;padding-left:92px;padding-right:34px}
- #weave::after{display:none}#wc::after,.rd::after{left:37px;top:54px}.rd::after{top:38px}
  .dropline{left:92px;right:34px}
  #weave .front .lab{position:absolute;left:-62px;margin-top:29px;margin-bottom:0}#weave .plotb{margin-top:24px;min-height:100px}
  #weave .linkHead>span{position:absolute;left:-62px;top:58px}
  #weave .front .lab,#weave .linkHead>span{display:block;writing-mode:vertical-rl;font:400 13px/1 var(--serif);letter-spacing:.36em;color:var(--acc)}
- #weave .plotw::after{display:block;left:-56px;top:74px}
- #weave .sceneRun::after{display:block;left:-56px;top:104px}
+ 
  #weave .linkHead{justify-content:flex-end;min-height:40px}
  #weave .chh{margin-bottom:0}#weave .chh span{position:absolute;left:-80px;top:0;width:49px;text-align:center;line-height:44px;font-size:13px;letter-spacing:0;color:var(--acc)}
  /* 옆 칸도 같은 틀(2026-12-27, 사용자 요청). 글을 많이 적는 곳이라 칸을 창 너비에 따라 넓히고 여백은 좁게 둔다(사용자 요청) */
  #side .sidein{padding-left:40px;padding-right:22px}
- #side .roughPad{position:relative}#side .roughPad>.btw>span{position:absolute;left:-29px;top:20px;writing-mode:vertical-rl;font:400 13px/1 var(--serif);letter-spacing:.3em;color:var(--acc)}#side .roughPad>.btw{justify-content:flex-end}
+ #side .roughPad{position:relative}#side .roughPad{margin-top:26px}#side .rpN{position:absolute;left:-29px;top:5px;margin:0;writing-mode:vertical-rl;font:400 13px/1 var(--serif);letter-spacing:.3em;color:var(--acc)}
  /* 경계선을 끌어 옆 칸 너비를 정한다(2026-12-27, 사용자 요청) */
  .grab{position:absolute;left:-7px;top:0;bottom:0;width:13px;z-index:20;cursor:col-resize;touch-action:none;outline:0}
  .grab::after{content:"";position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--acc);opacity:0;transition:opacity .16s}
@@ -785,12 +778,16 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 }
 @media(min-width:900px) and (hover:hover){.grab:hover::after{opacity:.55}}
 @media(max-width:899px){.grab{display:none}}
-#side .flowL,#side .plotw,#side .sceneWindow,#side .roughPad{position:relative}
-#side .flowL::after,#side .plotw::after,#side .sceneWindow::after,#side .roughPad::after{z-index:4;left:-14px;top:6px}
-@media(min-width:900px){#side .flowL::after,#side .plotw::after,#side .sceneWindow::after,#side .roughPad::after{left:-23px}#side .roughPad::after{top:100px}}
+
 /* 창이 좁고 양옆 칸이 열려 있으면 여백을 줄인다 */
-@media(min-width:900px) and (max-width:1240px){.weave.col,#wc,.rd{padding-left:52px;padding-right:20px}#wc::after,.rd::after{left:20px}#weave .front .lab,#weave .linkHead>span{left:-38px}#weave .sceneRun::after,#weave .plotw::after{left:-32px}#weave .chh span{left:-52px;width:41px}.dropline{left:52px;right:20px}}
-#side .sceneLine small{color:var(--acc);opacity:.85}#side .who h3{font-size:16px;letter-spacing:.02em}#side .who dt,#side .prevEnd,#side .flowL>small{letter-spacing:.02em}
+@media(min-width:900px) and (max-width:1240px){.weave.col,#wc,.rd{padding-left:52px;padding-right:20px}#weave .front .lab,#weave .linkHead>span{left:-38px}#weave .chh span{left:-52px;width:41px}.dropline{left:52px;right:20px}}
+/* 체크 동그라미: 작고 가는 금빛 테, 고르면 옅은 금빛 바탕에 가는 체크(2026-12-27, 사용자 요청: 고급스럽게, 더 작게). 누르는 자리의 크기는 그대로다 */
+.ck,.pick i{width:13px;height:13px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--mute);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent);transition:background .2s,box-shadow .2s}
+.ck{margin-top:7px}.pl .ck,.li .ck{margin-top:0}
+.ck.on,.pick.on i{background:var(--tag)}
+.ck.on::after,.pick.on i::after{width:6px;height:3px;border-left:1px solid var(--acc);border-bottom:1px solid var(--acc);transform:translateY(-1px) rotate(-45deg)}
+@media(hover:hover){.sceneCheck:hover .ck:not(.on),.pick:hover:not(.on) i{box-shadow:inset 0 0 0 1px var(--acc)}}
+#side .sceneLine small{color:var(--acc);opacity:.85}#side .who h3{font-size:16px;letter-spacing:.02em}#side .who dt,#side .prevEnd,#side .sidein>small{letter-spacing:.02em}
 #side .sceneWindow .ordr:has(>.here){border-radius:6px}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
 </style>
@@ -2065,18 +2062,6 @@ function side(k){if(wide())V.sidew=k;else V.side=k;let e=$('#side');if(!k){close
  /* 구상 화면에서는 가운데에 장면이 있으니 옆에서는 뺀다 */
  const tabs=TABS.filter(t=>V.mode!=='weave'||t[0]!=='plot');V.cur=tabs.some(t=>t[0]===k)?k:'people';
  e.innerHTML=`<div class="sidetop">${tabs.map(([a,n])=>`<button data-a="sideTab" data-k="${a}" data-keep class="${a===V.cur?'on':''}">${n}</button>`).join('')}${wide()?'':`<button class="ic" data-a="sideX" data-keep aria-label="닫기">${I.x}</button>`}</div><div class="sidein"></div><div class="grab" role="separator" aria-orientation="vertical" tabindex="0" aria-label="오른쪽 칸 너비. 왼쪽, 오른쪽 화살표 키로 바꿀 수 있습니다"></div>`;$('[data-a=side]')?.classList.add('on');sideIn();strip();if(!wide()&&lastTA)keep(lastTA)}
-/* 왼쪽 세로선을 글 길이에 맞춘다. 줄이 늘거나 줄면 부드럽게 따라간다. 목록을 새로 그려도 앞의 길이(LN)에서 이어진다 */
-const LINE='.page,#weave,#wc,.rd,#weave .plotw,#weave .sceneRun,#side .flowL,#side .plotw,#side .sceneWindow,#side .roughPad',LN=new Map(),lnSeen=new WeakSet();
-const lnKey=e=>[V.tab,V.story||'',V.mode||'',V.person||'',V.bk||'',e.id||e.className.split(' ')[0],e.closest('#side')?V.cur+plk:'',e.matches('.sceneRun')?$$('#weave .sceneRun').indexOf(e):'',e.matches('#wc,.rd')?V.ch??'':''].join('|');
-function lnFit(e){
- if(!e.isConnected||!e.offsetHeight)return;
- const top=parseFloat(getComputedStyle(e,'::after').top)||0,main_=e.matches('.page,#weave,#wc,.rd'),raw=e.offsetHeight-top-(main_?parseFloat(getComputedStyle(e).paddingBottom)||0:4),
-  h=Math.round(main_?Math.max(40,raw):raw<24?0:raw),k=lnKey(e),was=LN.get(k);
- if(e.dataset.ln===undefined){const set=()=>{if(!e.isConnected)return;e.dataset.ln='';lnFit(e)};e.style.setProperty('--h',(was??h)+'px');if(was===undefined)LN.set(k,h);requestAnimationFrame(set);return}
- if(was!==h||e.style.getPropertyValue('--h')!==h+'px'){LN.set(k,h);e.style.setProperty('--h',h+'px')}
-}
-const lnRO=new ResizeObserver(L=>L.forEach(x=>lnFit(x.target)));
-new MutationObserver(()=>$$(LINE).forEach(e=>{if(!lnSeen.has(e)){lnSeen.add(e);lnRO.observe(e)}})).observe(main,{childList:true,subtree:true});
 /* 옆 칸 너비 바꾸기. 글이 새로 접혀도 보던 자리(커서가 보이면 커서, 아니면 화면 안의 문단)를 제자리에 붙잡아 둔다. 초점은 옮기지 않으므로 쓰던 커서와 고치던 칸이 그대로다 */
 const SWK='yeobaek3-sw',swSet=w=>w?document.documentElement.style.setProperty('--swu',w+'px'):document.documentElement.style.removeProperty('--swu');
 swSet(Math.round(+ls.get(SWK))||0);
@@ -2111,8 +2096,6 @@ function sideIn(){drawn++;const el=$('#side .sidein'),r=T();if(!el)return;el.sty
  else if(k==='set'){el.innerHTML=setHTML(r,s);setKey=hitKey(r,s)}
  else if(k==='memo')el.innerHTML=notesHTML(r,1)
  else el.innerHTML=`<div class="seg sheetseg">${BK.slice(0,2).map(([a,n])=>`<button data-a="sbk" data-k="${a}" data-keep class="${sbk===a?'on':''}">${n}</button>`).join('')}</div>`+(sbk==='frag'?fragHTML(r):db.words.length?`<p class="t">누르면 커서 자리에 들어갑니다.</p>${db.words.map(w=>`<button class="note" data-a="useWord" data-id="${w.id}" data-keep><span class="s" style="font-size:17px">${esc(w.w)}</span>${w.mean?`<span class="t">${esc(w.mean)}</span>`:''}</button>`).join('')}`:'<p class="empty">수첩에 담은 어휘를 여기서 꺼내 쓸 수 있습니다.</p>');
- /* 세로선이 글 길이를 따라가게 글 전체를 한 틀에 담는다(구상 탭은 장면과 장면 메모에 따로 있다) */
- if(k!=='plot'){const d=document.createElement('div');d.className='flowL';d.append(...el.childNodes);el.append(d)}
  const f=V.mode==='write'&&V.fix&&fixOf(V.fix);
  if(wide()&&f&&!f.done)el.insertAdjacentHTML('afterbegin',`<div class="activeFeedback"><div class="btw"><small>반영 중 · ${esc(STG[f.stage]?.n||'피드백')}</small>${f.quote?'<button class="a" data-a="fixMore" data-keep>위치 보기</button>':''}</div><p>${esc(f.note||f.quote)}</p></div>`);
  $$('textarea',el).forEach(grow)}
@@ -2181,7 +2164,7 @@ function catPop(d,b){
 function catPick(d){const e=popAt?.ed,k=d.t;closePop();if(e&&stBox())setKind({k});else newSet({k})}
 /* 메모(나를 위한 말, 거둘 복선)와 설정(쓰면서 찾아보는 자료)은 쓰임이 달라 칸을 나눈다 */
 const setRow=n=>`<button class="note" data-a="setOpen" data-id="${n.id}"><span class="s${n.t.trim()?'':' noT'}" style="font-size:16px">${esc(n.t.trim()||'무제')}</span>${n.x.trim()?`<span class="stX">${esc(n.x.trim())}</span>`:''}</button>`;
-const plotBox=(r,ph='어떤 이야기인지, 어디로 향하는지 떠오르는 만큼만')=>`<div class="plotb"><div class="plotw">${ta('data-r="plot" class="s plotin" aria-label="줄거리"',r.plot,ph)}</div></div>`;
+const plotBox=(r,ph='어떤 이야기인지, 어디로 향하는지 떠오르는 만큼만')=>`<div class="plotb">${ta('data-r="plot" class="s plotin" aria-label="줄거리"',r.plot,ph)}</div>`;
 /* 쓰면서 보는 줄거리: 이번 화에 쓸 것, 아직 쓰지 않은 카드, 전체 줄거리, 바로 앞의 글 */
 let expandedChapter=null;
 /* `…`은 아직 고르지 않은 장면에만 둔다. 거기서는 글을 누르면 골라지므로, 고르지 않고 고치거나 지우는 길이 이것뿐이다. 지금 쓰는 장면과 다 쓴 장면은 글을 누르면 고친다 */
@@ -2302,7 +2285,7 @@ function memoDel(d,b){if(!sure(b))return;const s=memoScene(b);if(!s)return;const
 function roughPad(c){
  const q=curOf(c);
  if(!q)return `<p class="roughEmpty">${cardIds(c).length?'장면을 고르면 바로 아래에 메모를 남길 수 있습니다.':'장면을 한 줄 적고 고르면 행동이나 대사부터 메모할 수 있습니다.'}</p>`;
- return `<section class="roughPad"><div class="btw"><span>장면 메모</span><button class="a" data-a="roughBack">원고로</button></div>${memoBox(q)}${CRAFT}</section>`
+ return `<section class="roughPad"><span class="rpN">장면 메모</span>${memoBox(q)}${CRAFT}</section>`
 }
 function toRough(){
  const t=$('#side .roughPad #memoIn');if(!t)return;
@@ -2311,14 +2294,6 @@ function toRough(){
  t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);
  if(t.offsetHeight>box.clientHeight-96)box.scrollTop+=t.getBoundingClientRect().bottom-box.getBoundingClientRect().bottom+10;
  revealField()
-}
-function roughBack(){
- if(V.mode!=='write'){nav({mode:'write',side:null});focusScene(V.sc);return}
- const t=lastTA?.isConnected?lastTA:$(`textarea[data-b="${V.sc}"]`);
- if(!wide())closeSide();
- if(!t)return;
- const i=t===lastTA?t.selectionEnd:t.value.length;
- t.focus({preventScroll:true});t.setSelectionRange(i,i);keep(t)
 }
 /* 옆 칸 ‘구상’: 장면과 줄거리(사용자 확정). 줄거리는 구상 화면과 같은 글이다 */
 let plk='scene';
@@ -2729,7 +2704,7 @@ function trashSheet(){const K={scene:'장면',story:'이야기',person:'인물',
 async function backup(){await Store.flush();const ok=await give(`여백 백업 ${stamp()}.json`,new Blob([JSON.stringify(backupObj())],{type:'application/json'}));if(ok){db.settings.lastBackup=now();Store.touch();toast('백업 파일을 저장했습니다')}if(V.tab==='keep'&&!V.story)pKeep()}
 
 /* --- 누르기 --- */
-const A={whoX,perX,sceneSel,toRough,roughBack,addMemo,memoTag,memoX,memoOpen,memoClose,memoDel,sceneView,linkMode,join,joinSet,between,shut,up,only,panL(){pan(!db.settings.hideL,!!db.settings.hideR)},panR(){pan(!!db.settings.hideL,!db.settings.hideR)},search:searchSheet,capture,bk(d){V.bk=d.k;render()},sbk(d){sbk=d.k;sideIn()},plk(d){plk=d.k;sceneEd=null;memoTidy();sideIn()},lesson:d=>lessonSheet(d.id),unpick(){V.sel.clear();pFrag()},weave:weaveSel,newStory:()=>nav({tab:'new',story:null}),blankStory:()=>beginDraft(false),mkStory:()=>beginDraft(true),
+const A={whoX,perX,sceneSel,toRough,addMemo,memoTag,memoX,memoOpen,memoClose,memoDel,sceneView,linkMode,join,joinSet,between,shut,up,only,panL(){pan(!db.settings.hideL,!!db.settings.hideR)},panR(){pan(!!db.settings.hideL,!db.settings.hideR)},search:searchSheet,capture,bk(d){V.bk=d.k;render()},sbk(d){sbk=d.k;sideIn()},plk(d){plk=d.k;sceneEd=null;memoTidy();sideIn()},lesson:d=>lessonSheet(d.id),unpick(){V.sel.clear();pFrag()},weave:weaveSel,newStory:()=>nav({tab:'new',story:null}),blankStory:()=>beginDraft(false),mkStory:()=>beginDraft(true),
  syOpen(){V.syF=true;pKeep();$('#syF input')?.focus()},syNow(){Sync.say('맞추는 중입니다');Sync.fails=0;Sync.idx=null;Sync.listen();Sync.run()},syOut(d,b){if(!sure(b))return;Sync.out();pKeep();toast('로그아웃했습니다. 글은 이 기기에 그대로 있습니다')},async syCopy(d){const x=db.clash.find(x=>x.id===d.id);if(x)toast(await copy(x.x)?'복사했습니다':'복사하지 못했습니다')},syDrop(d,b){if(!sure(b))return;db.clash=db.clash.filter(x=>x.id!==d.id);Store.touch();pKeep();const e=$('.syC');if(e)e.open=true},
  resume(){const {r,ch,sc}=lastPlace();nav({story:r.id,mode:ch.rev?'read':'write',ch:ch.id,sc});if(V.mode==='write')focusScene(V.sc)},
  askPart:pickPart,nextPart:pickPart,askSc(d){const field=$('#sheet.on [data-s=jot]');if(field&&!field.value.trim()){toast('장면을 한 줄 적어 주세요');field.focus();return}if(!db.scenes[d.id]?.jot.trim())return;sheetClose=null;sheetFrom=null;shut();setCur(d.id)},beat(){V.bi++;strip()},foldStuck(){T().parts.filter(p=>p.ch===CH().id&&p.kind==='stuck').forEach(p=>p.done=true);V.bi=0;Store.touch();if($('#side'))sideIn();strip()},part:d=>partSheet(d.id),
