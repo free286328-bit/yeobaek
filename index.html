@@ -782,11 +782,12 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 /* 창이 좁고 양옆 칸이 열려 있으면 여백을 줄인다 */
 @media(min-width:900px) and (max-width:1240px){.weave.col,#wc,.rd{padding-left:52px;padding-right:20px}#weave .front .lab,#weave .linkHead>span{left:-38px}#weave .chh span{left:-52px;width:41px}.dropline{left:52px;right:20px}}
 /* 체크 동그라미: 작고 가는 금빛 테, 고르면 옅은 금빛 바탕에 가는 체크(2026-12-27, 사용자 요청: 고급스럽게, 더 작게). 누르는 자리의 크기는 그대로다 */
-.ck,.pick i{width:13px;height:13px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--mute);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent);transition:background .2s,box-shadow .2s}
+.ck,.pick i{width:13px;height:13px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px #858585;transition:background .2s,box-shadow .2s}
 .ck{margin-top:7px}.pl .ck,.li .ck{margin-top:0}
 .ck.on,.pick.on i{background:var(--tag)}
 .ck.on::after,.pick.on i::after{width:6px;height:3px;border-left:1px solid var(--acc);border-bottom:1px solid var(--acc);transform:translateY(-1px) rotate(-45deg)}
-@media(hover:hover){.sceneCheck:hover .ck:not(.on),.pick:hover:not(.on) i{box-shadow:inset 0 0 0 1px var(--acc)}}
+@media(hover:hover){.sceneCheck:hover .ck:not(.on),.pick:hover:not(.on) i,.li:hover .pick:not(.on) i{box-shadow:inset 0 0 0 1px var(--acc)}}
+.sceneCheck:active .ck:not(.on),.pick:active:not(.on) i,.li:active .pick:not(.on) i{box-shadow:inset 0 0 0 1px var(--acc)}
 #side .sceneLine small{color:var(--acc);opacity:.85}#side .who h3{font-size:16px;letter-spacing:.02em}#side .who dt,#side .prevEnd,#side .sidein>small{letter-spacing:.02em}
 #side .sceneWindow .ordr:has(>.here){border-radius:6px}
 #side .sceneWindow .toRough{min-width:36px;justify-content:center}
