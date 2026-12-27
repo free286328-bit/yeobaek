@@ -794,7 +794,7 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 .folding{overflow:hidden!important;position:relative}.folding>*{align-self:flex-start}.foldOut{position:absolute!important;left:0;right:0;top:0;pointer-events:none}.foldOut .scHead{visibility:hidden}#weave .card>.foldOut::before{content:none}
 /* 구상의 장면 ↔ 수첩의 조각 끌어 옮기기(carry) */
 .fly{position:fixed;left:0;top:0;width:max-content;z-index:60;pointer-events:none;box-sizing:border-box;padding:11px 14px;max-height:104px;overflow:hidden;font:400 14.5px/1.75 var(--serif);color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;background:var(--paper);border-radius:6px;box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 70%,transparent),0 16px 34px -18px rgba(0,0,0,.65);will-change:transform}
-.lifted{opacity:0!important}.lifted.gone{opacity:.28!important;transition:opacity .16s}.lifted.gone::after,.lifted.gone::before{display:none!important}.landing{visibility:hidden}
+.lifted{opacity:0!important}.lifted.gone{opacity:.28!important;transition:opacity .16s}.lifted.gone::after,.lifted.gone::before{display:none!important}@keyframes flyBack{from{opacity:0}}.back :is(.t,.grip,.pick,.ic){animation:flyBack .2s ease-out}.landing{visibility:hidden}
 .carrying,.carrying *{cursor:grabbing!important}#side .fragL{position:relative}#side .dropline{left:0;right:0}.dropline{height:1px}.dropline[hidden]{display:none}
 /* 펼친 두 면(PC의 이야기·인물·수첩). 왼쪽 목록(.dl)과 오른쪽 종이(.pg). 수첩의 조각은 왼쪽이 적는 종이다(.rev) */
 @media(min-width:900px){
@@ -1876,7 +1876,7 @@ function redrawList(kind){const S=['.sidein','#sheet .in','#main .scroll'].map(q
 document.addEventListener('pointerdown',e=>{
  const g=e.target.closest?.('[data-og]');if(!g||e.button)return;e.preventDefault();
  const row=g.closest('.ordr'),box=row.parentNode,sc=box.closest('.sidein,.in,.scroll'),kind=box.dataset.ord,rows=[...box.children],from=rows.indexOf(row),y0=e.clientY,s0=sc.scrollTop,b0=box.getBoundingClientRect().top,R0=rows.map(x=>{const b=x.getBoundingClientRect();return {top:b.top-b0,bot:b.bottom-b0,mid:(b.top+b.bottom)/2-b0}});
- let to=from,on=false,cy=y0,raf=0;const X=kind==='frag'||kind==='scene'?carry(e,row,row.dataset.oid,false):null,gap=R0[from+1]?R0[from+1].top-R0[from].top:from?R0[from].bot-R0[from-1].bot:0;try{g.setPointerCapture(e.pointerId)}catch(_){}
+ let to=from,on=false,cy=y0,raf=0;const X=kind==='frag'?carry(e,row,row.dataset.oid,false):null,gap=R0[from+1]?R0[from+1].top-R0[from].top:from?R0[from].bot-R0[from-1].bot:0;try{g.setPointerCapture(e.pointerId)}catch(_){}
  /* 끄는 글은 목록의 첫 자리와 끝 자리에서 멈춘다. 거기서는 화면도 더 밀지 않는다(사용자 신고) */const lo=R0[0].top-R0[from].top-8,hi=R0.at(-1).bot-R0[from].bot+8,raw=()=>cy-y0+sc.scrollTop-s0;
  const upd=()=>{const dy=Math.max(lo,Math.min(hi,raw()));if(!on&&Math.abs(raw())<5&&!X?.up)return;if(!on){on=true;row.classList.add('drag');box.classList.add('sorting')}
   row.style.transform=`translateY(${dy}px)`;const a=R0[from].top+dy,z=R0[from].bot+dy;to=from;if(dy>0)while(to<rows.length-1&&z>R0[to+1].mid)to++;else while(to>0&&a<R0[to-1].mid)to--;
@@ -1884,9 +1884,13 @@ document.addEventListener('pointerdown',e=>{
   rows.forEach((x,i)=>{if(i===from)return;const d=i>from&&i<=to?-gap:i<from&&i>=to?gap:0;if((x.off||0)===d)return;x.off=d;x.style.transform=d?`translateY(${d}px)`:'';x.classList.add('under');clearTimeout(x.ut);x.ut=setTimeout(()=>x.classList.remove('under'),90)})};
  const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+50&&cy<y0&&(raw()>lo||row.getBoundingClientRect().top<b.top+8)?-8:cy>b.bottom-50&&cy>y0&&(raw()<hi||row.getBoundingClientRect().bottom>b.bottom-8)?8:0;if(on&&d&&!X?.over){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
  const home=()=>{to=from;row.style.transform='';rows.forEach(x=>{if(x.off){x.off=0;x.style.transform=''}})};
- const mv=v=>{if(X?.move(v)){if(on)home();return}const b=sc.getBoundingClientRect();cy=Math.max(b.top,Math.min(b.bottom,v.clientY));upd()},fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on&&!X?.up)return;/* 이름을 끌어 옮긴 뒤의 클릭이 고치는 창을 열지 않게 한다 */const no=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60);box.classList.remove('sorting');rows.forEach(x=>{clearTimeout(x.ut);x.off=0;x.style.transform='';x.classList.remove('drag','under')});if(X?.drop(ok))return;if(ok&&to!==from){const ids=rows.map(x=>x.dataset.oid);ids.splice(to,0,ids.splice(from,1)[0]);reorder(kind,ids);redrawList(kind)}X?.land()};
+ const mv=v=>{if(X?.move(v)){if(on)home();return}const b=sc.getBoundingClientRect();cy=Math.max(b.top,Math.min(b.bottom,v.clientY));upd()},fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on&&!X?.up)return;/* 이름을 끌어 옮긴 뒤의 클릭이 고치는 창을 열지 않게 한다 */const no=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',no,{capture:true,once:true});setTimeout(()=>removeEventListener('click',no,true),60);const was=topsNow();box.classList.remove('sorting');rows.forEach(x=>{clearTimeout(x.ut);x.off=0;x.style.transform='';x.classList.remove('drag','under')});if(X?.drop(ok))return;if(ok&&to!==from){const ids=rows.map(x=>x.dataset.oid);ids.splice(to,0,ids.splice(from,1)[0]);reorder(kind,ids);redrawList(kind)}X?.land();slideFrom(was)};
  const u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x);
 });
+/* 순서를 바꾸고 놓으면 손에 있던 자리에서 새 자리로 부드럽게 들어간다. 모든 목록이 함께 쓴다 */
+const spotsNow=()=>new Map($$('#weave .card,#side .ordr[data-oid],#sheet .ordr[data-oid],#main .fragL .ordr[data-oid]').map(x=>[(x.closest('#side,#sheet,#main')?.id)+(x.dataset.s||x.dataset.oid),x]));
+function slideFrom(was){if(still())return;spotsNow().forEach((x,k)=>{const d=(was.get(k)??NaN)-x.getBoundingClientRect().top;if(Math.abs(d)>1&&Math.abs(d)<900)x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)'})})}
+const topsNow=()=>new Map([...spotsNow()].map(([k,x])=>[k,x.getBoundingClientRect().top]));
 function moveScene(id,chId,i){const r=T();r.chapters.forEach(c=>{const k=c.scenes.indexOf(id);if(k>=0){c.scenes.splice(k,1);if(c.id===chId&&k<i)i--}});r.chapters.find(c=>c.id===chId).scenes.splice(i,0,id);touchR(r);Store.touch()}
 main.addEventListener('pointerdown',e=>{
  const g=e.target.closest('[data-grip]');if(!g||e.button)return;e.preventDefault();
@@ -1896,10 +1900,10 @@ main.addEventListener('pointerdown',e=>{
  try{g.setPointerCapture(e.pointerId)}catch(_){}
  const t0=b0.top-base,lo=Math.min(0,(items[0]?.top??t0)-t0),hi=Math.max(0,(items.at(-1)?.bot??t0)+10-t0),raw=()=>cy-y0+sc.scrollTop-s0;
  const upd=()=>{const dy=Math.max(lo,Math.min(hi,raw()));if(!on&&Math.abs(raw())<5&&!X?.up)return;if(!on){on=true;wv.classList.add('dragging');card.classList.add('drag');line=document.createElement('div');line.className='dropline';wv.append(line)}
-  const c=c0+dy;last=null;for(const it of items)if(it.mid<c)last=it;const n=last?last.bot-1:(items[0]?.top||0)-1;line.style.top=n+'px';/* 제자리일 때는 옮기는 글 위에 선을 긋지 않는다(사용자 요청) */line.hidden=(last?.id||last?.ch)===was};
+  card.style.transform=`translateY(${dy}px)`;const c=c0+dy;last=null;for(const it of items)if(it.mid<c)last=it;const n=last?last.bot-1:(items[0]?.top||0)-1;line.style.top=n+'px';/* 제자리일 때는 옮기는 글 위에 선을 긋지 않는다(사용자 요청) */line.hidden=(last?.id||last?.ch)===was};
  const tick=()=>{const b=sc.getBoundingClientRect(),d=cy<b.top+70&&cy<y0&&(raw()>lo||card.getBoundingClientRect().top<b.top+8)?-9:cy>b.bottom-70&&cy>y0&&(raw()<hi||card.getBoundingClientRect().bottom>b.bottom-8)?9:0;if(on&&d&&!X?.over){sc.scrollTop+=d;upd()}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
  const mv=v=>{if(X?.move(v)){if(on){card.style.transform='';line.hidden=true}return}const b=sc.getBoundingClientRect();cy=Math.max(b.top,Math.min(b.bottom,v.clientY));upd()};
- const fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on&&!X?.up)return;if(X?.drop(ok))return;if(ok&&on){let ch,i;if(!last){ch=r.chapters[0].id;i=0}else if(last.ch){ch=last.ch;i=0}else{const c=chOf(r,last.id);ch=c.id;i=c.scenes.indexOf(last.id)+1}moveScene(id,ch,i)}vWeave();left();X?.land()};
+ const fin=ok=>{cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!on&&!X?.up)return;if(X?.drop(ok))return;const at=topsNow();if(ok&&on){let ch,i;if(!last){ch=r.chapters[0].id;i=0}else if(last.ch){ch=last.ch;i=0}else{const c=chOf(r,last.id);ch=c.id;i=c.scenes.indexOf(last.id)+1}moveScene(id,ch,i)}vWeave();left();X?.land();slideFrom(at)};
  const u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x);
 });
 /* 구상의 장면 ↔ 옆 칸 수첩의 조각(2026-12-27, 사용자 요청). PC의 구상 화면에서 수첩의 조각이 펼쳐져 있을 때만 된다.
@@ -1920,10 +1924,12 @@ function toSceneAt(id,chId,near){
  touchR(r);Store.touch();decouple();return true
 }
 function carry(e,row,id,out){
- /* 같은 칸 안에서 순서를 바꿀 때도 똑같은 상자가 따라온다(2026-12-27, 사용자 요청). 건너편으로 갈 수 있는 것은 to일 때뿐이다 */
- const sd=$('#side'),inS=!!row.closest('#side'),list=row.closest('.olist')||row.parentNode,to=canCarry()&&(out||!!row.closest('.fragL')),own=out?$('#weave'):list,host=!to?null:out?$('.fragL',sd):$('#weave'),osc=row.closest('.sidein,.scroll'),sc=!to?null:$(out?'#side .sidein':'#main .scroll'),x0=e.clientX,y0=e.clientY,edge=to?sd.getBoundingClientRect().left:0;
+ /* 같은 칸 안에서 순서만 바꿀 때는 원래 모습 그대로 위아래로 움직이고, 건너편으로 끌 때만 작은 상자가 된다.
+    되돌아오면 작은 상자가 다시 원래 모습으로 커진다(2026-12-28, 사용자 요청). small=작은 상자인가, over=건너편 위인가, m=얼마나 작아졌나(0~1) */
+ if(!canCarry()||!out&&!row.closest('.fragL'))return null;
+ const sd=$('#side'),inS=!!row.closest('#side'),list=row.closest('.olist')||row.parentNode,own=out?$('#weave'):list,host=out?$('.fragL',sd):$('#weave'),osc=row.closest('.sidein,.scroll'),sc=$(out?'#side .sidein':'#main .scroll'),x0=e.clientX,edge=sd.getBoundingClientRect().left,far=Math.max(18,Math.min(56,Math.abs(edge-x0)*.6));
  const rowsIn=h=>h.id==='weave'?$$('.card,.chh',h):h===list?[...h.children]:$$('.olist[data-ord=frag]>.ordr',h),cardEl=()=>$(`#weave .card[data-s="${id}"]`),fragEl=()=>$(`${inS?'#side':'#main'} .ordr[data-oid="${id}"]`);
- let gh=null,line=null,raf=0,px=x0,py=e.clientY,gx=0,gy=0,W=0,H=0,near=null;
+ let gh=null,line=null,raf=0,px=x0,py=e.clientY,gx=0,gy=0,W=0,H=0,near=null,m=0,small=false;const txt=x=>$('.x,.s,textarea',x)||x;
  const aim=()=>{
   const L=rowsIn(host).map(x=>[x,x.getBoundingClientRect()]),h=host.getBoundingClientRect();let nb=null;near=null;for(const [x,b] of L)if((b.top+b.bottom)/2<py){near=x;nb=b}
   const head=$(out?'.tagbar':'.linkHead',host)?.getBoundingClientRect().bottom??h.top;
@@ -1935,28 +1941,35 @@ function carry(e,row,id,out){
   const lo=Math.max(b.top+4,a-H*.7),hi=Math.max(lo,Math.min(b.bottom-H-4,z-H*.3));
   return [Math.max(8,Math.min(innerWidth-W-14,px-(out&&S.over?26:W-26))),Math.max(lo,Math.min(hi,py-Math.min(H/2,30)))]
  };
- const put=()=>{gh.style.transform=`translate3d(${gx}px,${gy}px,0)`};
+ /* 원래 모습(row)과 작은 상자 사이를 이어서 그린다 */
+ const put=()=>{
+  const b=row.getBoundingClientRect(),t=txt(row).getBoundingClientRect(),F=[b.left-12,b.top-1,b.width+24,b.height+2,t.top-b.top+1,b.right+12-t.right,t.left-b.left+12],Z=[gx,gy,W,H,11,14,14],v=F.map((f,i)=>f+(Z[i]-f)*m);
+  gh.style.transform=`translate3d(${v[0]}px,${v[1]}px,0)`;gh.style.width=v[2]+'px';gh.style.height=v[3]+'px';gh.style.padding=`${Math.max(0,v[4])}px ${Math.max(0,v[5])}px 0 ${Math.max(0,v[6])}px`
+ };
  const tick=()=>{
-  const [x,y]=goal(),k=still()?1:.34;gx+=(x-gx)*k;gy+=(y-gy)*k;put();
+  const [x,y]=goal(),k=still()?1:.34;gx+=(x-gx)*k;gy+=(y-gy)*k;m+=((small?1:0)-m)*(still()?1:.2);
+  if(!small&&m<.012){end();gh.remove();gh=null;S.up=false;m=0;row.classList.add('back');setTimeout(()=>row.classList.remove('back'),220);return}
   if(S.over){const b=sc.getBoundingClientRect(),d=py<b.top+56?-8:py>b.bottom-56?8:0;if(d)sc.scrollTop+=d;aim()}
-  raf=requestAnimationFrame(tick)
+  put();raf=requestAnimationFrame(tick)
  };
  const lift=()=>{
-  const t=$('.x,.s,.sceneLine,textarea',row)||row;S.up=true;
-  gh=document.createElement('div');gh.className='fly';gh.setAttribute('aria-hidden','true');gh.textContent=t.tagName==='TEXTAREA'?t.value:t.matches('.sceneLine')?db.scenes[id]?.jot||'':t.textContent;/* 놓을 자리의 금색 선이 가리지 않게 글만큼만 넓다 */gh.style.maxWidth=Math.min(out&&to?270:300,osc.clientWidth-110,out&&to?sd.clientWidth-120:300)+'px';document.body.append(gh);W=Math.ceil(gh.getBoundingClientRect().width);gh.style.width=W+'px';H=gh.offsetHeight;gx=t.getBoundingClientRect().left-14;gy=t.getBoundingClientRect().top-11;put();
-  line=document.createElement('div');line.className='dropline cross';line.hidden=true;host?.append(line);row.classList.add('lifted');if(out)row.classList.add('gone');app.classList.add('carrying');raf=requestAnimationFrame(tick)
+  const t=txt(row),c=getComputedStyle(t);S.up=true;m=0;
+  gh=document.createElement('div');gh.className='fly';gh.setAttribute('aria-hidden','true');gh.textContent=t.tagName==='TEXTAREA'?t.value:t.textContent;Object.assign(gh.style,{fontSize:c.fontSize,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color});
+  /* 놓을 자리의 금색 선이 가리지 않게 글만큼만 넓다 */gh.style.maxHeight=22+6*parseFloat(c.lineHeight)+'px';gh.style.maxWidth=Math.min(out?270:300,osc.clientWidth-110,out?sd.clientWidth-120:300)+'px';document.body.append(gh);W=Math.ceil(gh.getBoundingClientRect().width);gh.style.width=W+'px';H=gh.offsetHeight;gh.style.maxWidth=gh.style.maxHeight='none';[gx,gy]=goal();put();
+  line=document.createElement('div');line.className='dropline cross';line.hidden=true;host.append(line);row.classList.add('lifted');app.classList.add('carrying');raf=requestAnimationFrame(tick)
  };
  const end=()=>{cancelAnimationFrame(raf);line?.remove();row.classList.remove('lifted','gone');app.classList.remove('carrying')};
  /* 손을 떼면 글이 제자리로 미끄러져 들어간다 */
  const glide=el=>{
   const f=gh;gh=null;if(!f)return;if(!el||still()){f.remove();return}
-  const b=($('.x,.s,.sceneLine,textarea',el)||el).getBoundingClientRect(),done=()=>{f.remove();el.classList.remove('landing')};el.classList.add('landing');
-  f.animate([{transform:f.style.transform},{transform:`translate3d(${b.left-14}px,${b.top-11}px,0)`}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).onfinish=done;setTimeout(done,260)
+  const b=txt(el).getBoundingClientRect(),q=gh0(f),done=()=>{f.remove();el.classList.remove('landing')};el.classList.add('landing');
+  f.animate([{transform:f.style.transform},{transform:`translate3d(${b.left-q[0]}px,${b.top-q[1]}px,0)`}],{duration:190,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).onfinish=done;setTimeout(done,260)
  };
+ const gh0=f=>[parseFloat(f.style.paddingLeft),parseFloat(f.style.paddingTop)];
  const S={up:false,over:false,
   move(v){
-   px=v.clientX;py=v.clientY;if(!gh){if(Math.hypot(px-x0,py-y0)<5)return false;lift()}
-   const o=to&&(out?px>=edge:px<edge);if(o!==S.over){S.over=o;line.hidden=!o;row.classList.toggle('gone',o||out)}if(o)aim();return o
+   px=v.clientX;py=v.clientY;const d=out?px-x0:x0-px;S.over=out?px>=edge:px<edge;small=S.over||d>(small?far*.65:far);
+   if(small&&!gh)lift();if(!gh)return false;line.hidden=!S.over;row.classList.toggle('gone',S.over);if(S.over)aim();return S.over
   },
   land(){if(!S.up)return;end();glide(out?cardEl():fragEl())},
   drop(ok){
@@ -1975,7 +1988,7 @@ function carry(e,row,id,out){
 }
 /* ‘다른 조각’은 순서가 없어 장면으로 끌어 옮기기만 한다 */
 document.addEventListener('pointerdown',e=>{
- const g=e.target.closest?.('[data-fg]');if(!g||e.button)return;e.preventDefault();const row=g.closest('.ordr'),X=canCarry()&&carry(e,row,row.dataset.oid,false);if(!X)return;try{g.setPointerCapture(e.pointerId)}catch(_){}
+ const g=e.target.closest?.('[data-fg]');if(!g||e.button)return;e.preventDefault();const row=g.closest('.ordr'),X=carry(e,row,row.dataset.oid,false);if(!X)return;try{g.setPointerCapture(e.pointerId)}catch(_){}
  const mv=v=>X.move(v),fin=ok=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',u);g.removeEventListener('pointercancel',x);if(!X.drop(ok))X.land()},u=()=>fin(true),x=()=>fin(false);g.addEventListener('pointermove',mv);g.addEventListener('pointerup',u);g.addEventListener('pointercancel',x)
 });
 const CRAFT=`<details class="sample craft"><summary>첫 문장이 막힐 때</summary>
@@ -2001,6 +2014,11 @@ function drawScenes(){
 /* 장면을 고치려고 펼치고 접을 때 높이와 화면 위치가 함께 부드럽게 움직인다(2026-12-27, 사용자 요청). 글은 제자리에 있고 아래만 열린다.
    다 그린 뒤에 겉모습만 움직이므로 적는 것과 저장에는 영향이 없다 */
 const FOLD={duration:320,easing:'cubic-bezier(.4,0,.2,1)'};let foldRaf=0;
+/* 화면 위치도 같은 빠르기로 옮긴다. 그사이 직접 밀면 멈춘다 */
+function rideTo(sc,y0,y1,lead){
+ cancelAnimationFrame(foldRaf);if(Math.abs(y1-y0)<2)return;sc.scrollTop=y0;let last=sc.scrollTop;
+ const go=()=>{if(!sc.isConnected||Math.abs(sc.scrollTop-Math.min(last,sc.scrollHeight-sc.clientHeight))>3)return;const k=lead.effect.getComputedTiming().progress;last=k==null?y1:y0+(y1-y0)*k;sc.scrollTop=last;if(k!=null)foldRaf=requestAnimationFrame(go)};foldRaf=requestAnimationFrame(go)
+}
 function unfold(fn){
  const rows=()=>V.mode==='weave'?$$('#weave .card'):$$('#side .sceneWindow .olist[data-ord=scene]>.ordr'),key=x=>x.dataset.s||x.dataset.oid,box=()=>$(V.mode==='weave'?'#main .scroll':'#side .sidein');let sc=box();
  if(still()||!sc)return fn();cancelAnimationFrame(foldRaf);
@@ -2012,9 +2030,7 @@ function unfold(fn){
   if(ed)[...ed.children].slice(1).forEach(c=>c.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:260,delay:50,easing:'ease-out',fill:'backwards'}));
   else{const g=w.ed.cloneNode(true),tx=$$('textarea',w.ed);$$('textarea',g).forEach((t,i)=>{t.value=tx[i].value;t.tabIndex=-1});g.classList.add('foldOut');g.setAttribute('aria-hidden','true');g.inert=true;[g,...$$('[id],[data-scf],[data-memos],[data-scj],[data-memo],[data-a]',g)].forEach(n=>{n.removeAttribute('id');for(const k of ['scf','memos','scj','memo','a'])delete n.dataset[k]});g.style.height=w.h+'px';x.append(g);const o=g.animate([{opacity:1},{opacity:0}],{duration:170,easing:'ease-out',fill:'forwards'});o.onfinish=()=>g.remove();setTimeout(()=>g.remove(),400)}
  }
- /* 화면 위치도 같은 빠르기로 옮긴다. 그사이 직접 밀면 멈춘다 */
- if(!lead||Math.abs(y1-y0)<2)return;let last=y0;sc.scrollTop=y0;last=sc.scrollTop;
- const go=()=>{if(!sc.isConnected||Math.abs(sc.scrollTop-Math.min(last,sc.scrollHeight-sc.clientHeight))>3)return;const k=lead.effect.getComputedTiming().progress;last=k==null?y1:y0+(y1-y0)*k;sc.scrollTop=last;if(k!=null)foldRaf=requestAnimationFrame(go)};foldRaf=requestAnimationFrame(go)
+ if(lead)rideTo(sc,y0,y1,lead)
 }
 function sceneOpen({id}){if(sceneEd===id)return sceneClose();unfold(()=>openScene(id))}
 function openScene(id){
@@ -2334,16 +2350,28 @@ function sceneSel({id}){
  if(p&&c.wrote===p.id&&chText(c))p.done=true;delete c.wrote;s.done=false;c.cur=id;sceneEd=null;memoTidy();
  r.parts.forEach(y=>{if(y.ch===c.id&&y.kind!=='part')y.done=true});V.bi=0;touchR(r);Store.touch();
  const e=$('#side .sidein'),y=e?.scrollTop||0,q=$('[data-qa] textarea',e)?.value;if(e){sideIn();e.scrollTop=y;const i=$('[data-qa] textarea',e);if(i&&q){i.value=q;grow(i)}}
- const t=$$('textarea.b',main);if(t.length===1&&!t[0].value){t[0].placeholder=`‘${s.jot.replace(/\n/g,' ').slice(0,60)}’에서 시작해 보세요`;grow(t[0])}$('#inv')?.remove();strip()
+ const t=$$('textarea.b',main);if(t.length===1&&!t[0].value){t[0].placeholder=`‘${s.jot.replace(/\n/g,' ').slice(0,60)}’에서 시작해 보세요`;grow(t[0])}$('#inv')?.remove();strip();
+ /* 모두 펼친 채로 고르면 접는다(2026-12-28, 사용자 요청). 접히는 동안 이어 누른 것이 다른 장면을 고르지 않게 잠깐 막는다 */
+ if(expandedChapter===c){sceneView();const w=$('#side .sceneWindow');if(w&&!still()){w.style.pointerEvents='none';setTimeout(()=>w.style.pointerEvents='',FOLD.duration+30)}}
 }
 function sceneView(){
  const c=CH(),box=$('#side .sceneWindow');if(!box)return;
  expandedChapter=expandedChapter===c?null:c;
  /* 펼치거나 접어도 화면을 저절로 옮기지 않는다. 누른 단추가 그 자리에 있게 한다(사용자 요청) */
- const scroll=box.closest('.sidein'),y=scroll?.scrollTop||0;box.innerHTML=sceneRows(c);$$('textarea',box).forEach(grow);
+ const scroll=box.closest('.sidein'),y=scroll?.scrollTop||0,old=$$('.olist[data-ord=scene]>*',box).map(x=>[x.dataset.oid||x.gid,x,x.getBoundingClientRect().height]);box.innerHTML=sceneRows(c);$$('textarea',box).forEach(grow);
  if(scroll)scroll.scrollTop=Math.min(y,Math.max(0,box.getBoundingClientRect().top-scroll.getBoundingClientRect().top+scroll.scrollTop-parseFloat(getComputedStyle(scroll).paddingTop)));
- $('.sceneView',box)?.focus({preventScroll:true})
+ $('.sceneView',box)?.focus({preventScroll:true});rollRows(box,old,scroll,y)
 }
+/* ‘전체 N개’와 ‘접기’: 나타나는 줄은 키가 자라며 열리고, 사라지는 줄은 본뜬 것(.goner)이 줄어들며 닫힌다(2026-12-28, 사용자 요청) */
+function rollRows(box,old,sc,y0){
+ if(still())return;const L=$('.olist[data-ord=scene]',box);if(!L)return;const now_=new Map([...L.children].map(x=>[x.dataset.oid,x])),was=new Map(old.map(o=>[o[0],o[2]])),y1=sc?.scrollTop;let lead=null,after=null;
+ const roll=(x,a,b,end)=>{x.classList.add('folding');const n=x.animate([{height:a+'px',opacity:a<b?.0:1},{height:b+'px',opacity:a<b?1:0}],FOLD);n.onfinish=n.oncancel=()=>{x.classList.remove('folding');end?.()};lead=n};
+ const add=[...L.children].map(x=>[x,was.get(x.dataset.oid)??0,x.getBoundingClientRect().height]).filter(([,a,b])=>Math.abs(a-b)>1);
+ for(const [id,x,h] of old){const e=now_.get(id);if(e){after=e;continue}
+  const g=x.cloneNode(true);g.gid=id;g.classList.remove('folding');g.classList.add('goner');g.inert=true;g.setAttribute('aria-hidden','true');[g,...$$('*',g)].forEach(n=>{n.removeAttribute('id');for(const k of Object.keys(n.dataset))delete n.dataset[k]});after?after.after(g):L.prepend(g);after=g;roll(g,h,0,()=>g.remove())}
+ add.forEach(([x,a,b])=>roll(x,a,b));if(lead&&sc)rideTo(sc,y0,y1,lead)
+}
+document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-og]'))$$('.goner').forEach(x=>x.remove())},true);
 const pickName=c=>curOf(c)?'다음 장면 고르기':'쓸 장면 고르기';
 /* 넷 이상이면 세 개만 보인다. 아직 쓰지 않은 장면 가운데 지금 쓰는 장면과 그 위아래 하나씩을 보이고(맨 앞이나 맨 끝이면 그쪽으로 붙인다), 고른 장면이 없으면 앞에서부터 셋이다. 셋이 안 되면 가까운 다 쓴 장면으로 채운다(사용자 확정). 고치는 장면이 그 셋에 없으면 한 줄 더 보인다 */
 function scenePick(list,q){
