@@ -1379,12 +1379,14 @@ addEventListener('popstate',e=>{if($('#sheet').classList.contains('on')){shut();
 function up(){if(V.mode==='cmp'&&V.story)nav({mode:'read',snap:null},'back');else if(V.story)nav({story:null,tab:'story',sc:null},'back');else if(V.person)nav({person:null},'back');else nav({tab:'story'},'back')}
 function leaveEditor(){if(lastTA){lastTA=null}Store.flush()}
 function render(dir,soft){
+ /* 같은 이야기의 구상 화면을 다시 그릴 때는 보던 자리를 지킨다(2026-12-29, 사용자 신고: 장면을 지우면 화면이 위로 올라간다) */
+ const at=!dir&&V.story&&V.mode==='weave'&&$('#weave')?.dataset.r===V.story?SCR.map(q=>$(q)?.scrollTop||0):null;
  document.documentElement.style.setProperty('--fs',db.settings.fs+'px');document.documentElement.style.setProperty('--lh',db.settings.lh);document.documentElement.style.setProperty('--body',db.settings.font==='sans'?'var(--sans)':'var(--serif)');
  const r=T();if(V.story&&(!r||isLocked(r))){V.story=null;V.tab='story'}
  app.classList.toggle('instory',!!V.story&&!wide());
  $$('#rail button').forEach(b=>{b.classList.toggle('on',V.story||V.tab==='new'?b.dataset.t==='story':b.dataset.t===V.tab);if(b.dataset.t==='keep')b.classList.toggle('due',!!backupDue())});
  if(V.story)story();else pans(),({story:pStory,new:wide()?pStory:pNew,people:V.person?pPerson:pPeople,book:pBook,keep:pKeep}[V.tab]||pStory)();
- $$('textarea',main).forEach(grow);
+ $$('textarea',main).forEach(grow);if(at&&V.story)SCR.forEach((q,i)=>{const e=$(q);if(e&&at[i])e.scrollTop=at[i]});
  if(dir&&main.firstElementChild){const e=$('.scroll',main);if(e){e.classList.remove('fwd','back');void e.offsetWidth;e.classList.add(dir);e.onanimationend=()=>e.classList.remove('fwd','back')}}
 }
 const page=(h,t='')=>main.innerHTML=`<div class="scroll"><div class="page">${h}</div></div>${t}`;
@@ -1857,9 +1859,9 @@ document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if
 document.addEventListener('paste',e=>{const f=e.target.closest?.('[data-qa]'),t=e.clipboardData?.getData('text/plain')||'';if(!f||!/\n\s*\S/.test(t.trim()))return;e.preventDefault();quickAdd(f.dataset.qa,$('textarea',f).value+t)});
 function vWeave(){
  const r=T(),many=r.chapters.length>1,st=stage(),y=$('.scroll',st)?.scrollTop;
- st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" style="position:relative"><div class="front">${titleBox(r)}<div class="lab">줄거리</div>${plotBox(r)}</div>
+ st.innerHTML=`<div class="scroll"><div class="col weave" id="weave" data-r="${r.id}" style="position:relative"><div class="front">${titleBox(r)}<div class="lab">줄거리</div>${plotBox(r)}</div>
  ${many?r.chapters.map((c,i)=>`<div class="chh" data-c="${c.id}"><span>${i+1}화</span><input data-ct="${c.id}" value="${esc(c.title)}" placeholder="화 제목" aria-label="${i+1}화 제목"><button class="ic" data-a="chMenu" data-id="${c.id}" aria-label="${i+1}화 더 보기">${I.more}</button></div>${cardsHTML(c)}`).join(''):cardsHTML(r.chapters[0])}</div></div>`;
- if(y)$('.scroll',st).scrollTop=y;$$('textarea',st).forEach(grow);
+ $$('textarea',st).forEach(grow);if(y)$('.scroll',st).scrollTop=y;
 }
 /* 끌어서 순서 바꾸기: 장면·메모·복선·설정·조각이 함께 쓴다. 묶음 안에서만 자리를 바꾼다 */
 const ogrip=`<button class="grip" data-og aria-label="끌어서 순서 바꾸기. 위아래 화살표 키로도 옮길 수 있습니다">${I.grip}</button>`;
