@@ -819,6 +819,16 @@ input[type=range]::-moz-range-track{background:var(--line)}input[type=range]::-m
 }
 @media(min-width:900px) and (max-width:1080px){.duo .cols{grid-template-columns:1fr}}
 @media(min-width:900px) and (hover:hover){.dl .dr:not(.on):hover .h{opacity:.72}}
+/* 아이패드(2027-01-01, 사용자 요청). html.pad는 아이패드에서만 붙는다. 세로(900px 미만)는 휴대폰 짜임, 가로는 PC 짜임을 쓴다.
+   홈 화면 앱에서는 시계 줄(--st)이 화면 위에 겹치므로 옆 칸과 화 목록을 그만큼 내린다 */
+@media(min-width:900px){
+ #alarm{padding-top:calc(var(--st) + 10px)}.sidetop{padding-top:var(--st)}#left{padding-top:calc(var(--st) + 14px)}
+ .pad .seg button{white-space:nowrap}
+ .pad .kb nav#rail{display:flex}/* 자판이 올라올 때 메뉴가 사라지면 적던 칸이 옆으로 밀린다 */
+ .pad .grab{left:-13px;width:26px}.pad .grab::after{left:12px}
+}
+/* 메뉴·화 목록·옆 칸이 모두 열리면 원고가 300px까지 좁아져서, 이야기 안에서는 메뉴를 접는다(‹로 나가면 다시 보인다) */
+@media(min-width:900px) and (max-width:1240px){.pad #app:has(#story) nav#rail{display:none}.pad #story{--lead:0px}.pad #app:not(.noL) #story:has(>#left:not([style*=none])){--lead:var(--lw)}.pad #story:has(>#left[style*=none]) [data-a=panL]{visibility:hidden}}
 </style>
 </head>
 <body spellcheck="false">
@@ -1836,11 +1846,15 @@ function quickAdd(cid,txt,one){const r=T(),c=r.chapters.find(k=>k.id===cid),L=(o
  L.forEach(j=>{const s=putScene(mkScene({st:r.id,jot:j}));c.scenes.push(s.id)});touchR(r);Store.touch();V.mode==='weave'?vWeave():sideIn();if(V.mode!=='weave'&&cardIds(c).length>3&&expandedChapter!==c){const label=$('.sceneView');if(label){label.textContent='추가됨 · '+cardIds(c).length;setTimeout(()=>{if(label.isConnected)label.textContent='전체 '+cardIds(c).length+'개'},1100)}}const f=$(`[data-qa="${cid}"]`),i=$('textarea',f),s=f.closest('.scroll,.sidein');i.focus({preventScroll:true});const b=f.getBoundingClientRect(),q=s.getBoundingClientRect();if(b.bottom>q.bottom-24)s.scrollTop+=b.bottom-q.bottom+24}
 /* 짧게 적는 칸(메모·조각): PC에서는 Enter로 남기고 Ctrl+Enter로 줄을 바꾼다. 휴대폰에는 Ctrl이 없어 Enter가 줄바꿈이다 */
 const touch=()=>matchMedia('(pointer:coarse)').matches;
+/* 아이패드는 자기를 맥이라고 알린다. 맥에는 손가락으로 누르는 화면이 없다 */
+const PAD=/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;document.documentElement.classList.toggle('pad',PAD);
+/* 화면 자판으로 적는 중인가. 아이패드에 키보드를 이으면 화면 자판이 없으니 PC처럼 Enter로 남긴다(⌘·Ctrl+Enter = 다음 줄) */
+const soft=()=>touch()&&!(PAD&&!app.classList.contains('kb'));
 const QUICK={memoIn:()=>addMemo(),noteIn:()=>A.addNote(),fragIn:()=>A.addFrag(),cap:()=>capture()};let nlOK=false;
 /* 한글을 조합하던 중의 Enter는 글자만 맺고 끝나는 일이 있다. 조합이 끝났는데 Enter가 따로 오지 않으면 대신 마무리한다.
    Enter가 뒤따라 왔으면 칸이 비었거나 닫혔거나 초점이 옮겨 가 있어 두 번 처리되지 않는다. 원고처럼 Enter가 줄바꿈인 칸은 건드리지 않는다 */
 let enterIn=null;
-const enterTa=t=>t.id==='fbInput'||quickOf(t)&&(isQa(t)||t.id==='memoIn'||t.dataset.memo||t.dataset.scj||t.dataset.sk||!touch());
+const enterTa=t=>t.id==='fbInput'||quickOf(t)&&(isQa(t)||t.id==='memoIn'||t.dataset.memo||t.dataset.scj||t.dataset.sk||!soft());
 document.addEventListener('keydown',e=>{const t=e.target,en=e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter';enterIn=e.isComposing&&en&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'&&enterTa(t))?t:null},true);
 document.addEventListener('compositionend',e=>{
  const t=enterIn;enterIn=null;if(!t||t!==e.target)return;const v=t.value;
@@ -1853,7 +1867,7 @@ document.addEventListener('compositionend',e=>{
 /* 새 장면 칸은 길게 적으면 아래로 늘어난다(사용자 요청). 한 줄 입력칸으로 되돌리지 말 것 */
 const isQa=t=>t.matches?.('[data-qa] textarea');
 const quickOf=t=>QUICK[t.id]||(isQa(t)?()=>t.form.requestSubmit():t.dataset?.memo?memoClose:t.dataset?.fj?fragClose:t.dataset?.scj?sceneClose:t.dataset?.nj?noteClose:t.dataset?.sk&&t.dataset.sk!=='x'?setNext:null);
-document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(isQa(e.target)||e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||e.target.dataset.sk||!touch())){e.preventDefault();f()}});
+document.addEventListener('beforeinput',e=>{const f=quickOf(e.target);if(f&&/^insert(LineBreak|Paragraph)$/.test(e.inputType)&&!e.isComposing&&!nlOK&&(isQa(e.target)||e.target.id==='memoIn'||e.target.dataset.memo||e.target.dataset.scj||e.target.dataset.sk||!soft())){e.preventDefault();f()}});
 /* 질문 칸에서는 Enter가 다음 질문. 한글 조합이 끝난 뒤에만 온다 */
 document.addEventListener('submit',e=>{const xf=e.target.closest('[data-ex]');if(xf){e.preventDefault();const i=$('input',xf),v=i.value.trim();if(!v)return i.focus();addExtra(v);sideIn();const f=$('[data-ex] input');f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'});return}const tg=e.target.closest('[data-tg]');if(tg){e.preventDefault();addTags(tg);return}const l=e.target.closest('[data-ls]');if(l){e.preventDefault();const i=$('input',l);if(!i.value.trim())return;addLesson(i.value,null);pLesson();$('[data-ls] input').focus({preventScroll:true});return}const f=e.target.closest('[data-qa]');if(!f)return;e.preventDefault();quickAdd(f.dataset.qa,$('textarea',f).value,true)});
 document.addEventListener('paste',e=>{const f=e.target.closest?.('[data-qa]'),t=e.clipboardData?.getData('text/plain')||'';if(!f||!/\n\s*\S/.test(t.trim()))return;e.preventDefault();quickAdd(f.dataset.qa,$('textarea',f).value+t)});
